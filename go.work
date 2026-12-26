@@ -1,0 +1,18 @@
+go 1.26.0
+
+use (
+	./agent-jk
+	./daemon
+	./engines/einohand
+	./shards/memory
+	./shards/tools
+	./third_party/go-ladybug
+	./zh
+)
+
+// desktop/ (the Karta window, 11) is deliberately NOT a workspace member: its
+// Wails v3.1.0 graph selects charmbracelet/x/ansi v0.11.4 -> clipperhouse/
+// displaywidth v0.7.0 for EVERY module, and that pair does not type-check on
+// this toolchain — the cross-module deadcode run over the other modules
+// failed the day desktop joined. The window builds standalone (GOWORK=off),
+// like every binary; the gates measure it from its own directory.

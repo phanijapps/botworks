@@ -1,0 +1,49 @@
+# Scratch / progress files written by agent workflows
+progress.md
+AGENTS.local.md
+
+# Review checkouts & reports (e.g. .review/deepseek-harness)
+.review/
+
+
+# Task runner
+.task/
+
+# Frontend
+agent-jk/ui/node_modules
+agent-jk/ui/node_modules/   # the dir; the bare name also covers a symlink (13: one was committed and the merge replaced the real dir)
+agent-jk/ui/dist/
+agent-jk/ui/test-results/
+agent-jk/ui/playwright-report/
+agent-jk/ui/.vite/
+
+# Desktop build outputs
+
+# Local env & secrets
+.env
+.env.*
+
+# Local databases / data (never commit local state)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Go
+
+# OS noise
+.DS_Store
+Thumbs.db
+third_party
+third_party/   # the dir; the bare name also covers a worktree symlink
+
+# compiled test binaries (go test -c)
+
+# archify generated receipts only; the .html and candidate.json are source
+.archify/**/*.browser-check.json
+.archify/**/*.delivery.json
+.archify/**/*.finalize.json
+.archify/**/*.finalize-summary.json
+daemon/bin/
+agent-jk/bin/
+desktop/bin/

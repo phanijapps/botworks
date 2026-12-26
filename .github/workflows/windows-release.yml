@@ -1,0 +1,95 @@
+name: Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional release tag (for example v0.1.0). Blank builds only.
+        required: false
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: agent-jk/go.mod
+          cache: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-ca-certificates
+            libarchive
+      - name: Build release package
+        shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: ./scripts/build-windows.ps1 -OutputDir dist -MsysRoot $env:MSYS2_ROOT
+      - name: Test packaged installation
+        shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          if (Test-Path "$env:USERPROFILE/.lbdb/extension") { throw "Build polluted the runtime extension cache" }
+          ./scripts/install-windows.ps1 -PackageFile dist/Botworks-windows-x64.zip -InstallDir "$env:RUNNER_TEMP/Botworks" -MsysRoot $env:MSYS2_ROOT -SkipEmbeddings
+          if (-not (Test-Path "$env:RUNNER_TEMP/Botworks/Botworks.cmd")) { throw 'Missing launcher' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Botworks-windows-x64
+          path: |
+            dist/Botworks-windows-x64.zip
+            dist/Botworks-windows-x64.zip.sha256
+            scripts/install-windows.ps1
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && inputs.release_tag != '')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: Botworks-windows-x64
+          path: release
+      - name: Publish tested assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected a vMAJOR.MINOR.PATCH release tag"; exit 1; }
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            target=(--verify-tag)
+          else
+            if gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+              echo "Tag already exists; choose a new release tag"
+              exit 1
+            fi
+            target=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$RELEASE_TAG" "${target[@]}" --title "Botworks $RELEASE_TAG" --generate-notes \
+            release/dist/Botworks-windows-x64.zip \
+            release/dist/Botworks-windows-x64.zip.sha256 \
+            release/scripts/install-windows.ps1

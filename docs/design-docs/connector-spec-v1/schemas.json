@@ -1,0 +1,974 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Karta Connector Spec v1 payload schemas",
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9]",
+      "not": {"pattern": "[^A-Za-z0-9._-]"}
+    },
+    "ProviderId": {"type": "string", "minLength": 1, "maxLength": 256},
+    "Timestamp": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24,
+      "format": "date-time",
+      "pattern": "^(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{3})?Z(?![\\s\\S])"
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536,
+      "pattern": "[^\\u0009-\\u000d\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+    },
+    "EventType": {"type": "string", "enum": ["message.received", "resource.changed"]},
+    "LeaseMode": {"type": "string", "enum": ["execute", "reconcile"]},
+    "JobKind": {
+      "type": "string",
+      "enum": [
+        "reply",
+        "action"
+      ]
+    },
+    "ActionVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "ActionPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "scope",
+        "input",
+        "deadline"
+      ],
+      "properties": {
+        "operation": {
+          "$ref": "#/$defs/ActionVersion"
+        },
+        "scope": {
+          "$ref": "#/$defs/ProviderId"
+        },
+        "input": {
+          "$ref": "#/$defs/ActionData"
+        },
+        "deadline": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      }
+    },
+    "ActionData": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "JSON object validated by the daemon against the registered schema and byte limit."
+    },
+    "Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "event_types",
+        "job_kinds"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "event_types": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/EventType"
+          }
+        },
+        "job_kinds": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/JobKind"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ActionVersion"
+          }
+        }
+      }
+    },
+    "EffectiveCapabilities": {
+      "type": "object",
+      "required": [
+        "event_types",
+        "job_kinds"
+      ],
+      "properties": {
+        "event_types": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/EventType"
+          }
+        },
+        "job_kinds": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/JobKind"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ActionVersion"
+          }
+        }
+      }
+    },
+    "Limits": {
+      "type": "object",
+      "properties": {
+        "event_bytes": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "reply_bytes": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "pending_events": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "pending_jobs": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "lease_seconds": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "drain_seconds": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "retention_seconds": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "max_execute_attempts": {"type": "integer", "minimum": 1, "maximum": 2147483647}
+      },
+      "required": [
+        "event_bytes",
+        "reply_bytes",
+        "pending_events",
+        "pending_jobs",
+        "lease_seconds",
+        "drain_seconds",
+        "retention_seconds",
+        "max_execute_attempts"
+      ],
+      "additionalProperties": true
+    },
+    "Self": {
+      "type": "object",
+      "properties": {
+        "connection_id": {"$ref": "#/$defs/Identifier"},
+        "protocol_version": {"const": 1},
+        "capabilities": {"$ref": "#/$defs/EffectiveCapabilities"},
+        "limits": {"$ref": "#/$defs/Limits"}
+      },
+      "required": ["connection_id", "protocol_version", "capabilities", "limits"],
+      "additionalProperties": true
+    },
+    "MessageEvent": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "message.received"},
+        "source": {
+          "type": "object",
+          "properties": {
+            "scope_id": {"$ref": "#/$defs/ProviderId"},
+            "conversation_id": {"$ref": "#/$defs/ProviderId"},
+            "thread_id": {"$ref": "#/$defs/ProviderId"},
+            "sender_id": {"$ref": "#/$defs/ProviderId"}
+          },
+          "required": ["conversation_id"],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {"message_id": {"$ref": "#/$defs/ProviderId"}, "text": {"$ref": "#/$defs/Text"}},
+          "required": ["message_id", "text"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["type", "source", "data"],
+      "additionalProperties": false
+    },
+    "ResourceEvent": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "resource.changed"},
+        "source": {
+          "type": "object",
+          "properties": {"scope_id": {"$ref": "#/$defs/ProviderId"}},
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "resource": {
+              "type": "object",
+              "properties": {"kind": {"$ref": "#/$defs/Identifier"}, "id": {"$ref": "#/$defs/ProviderId"}},
+              "required": ["kind", "id"],
+              "additionalProperties": false
+            },
+            "change": {"type": "string", "enum": ["created", "updated", "deleted"]}
+          },
+          "required": ["resource", "change"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["type", "source", "data"],
+      "additionalProperties": false
+    },
+    "Event": {"oneOf": [{"$ref": "#/$defs/MessageEvent"}, {"$ref": "#/$defs/ResourceEvent"}]},
+    "Receipt": {
+      "type": "object",
+      "properties": {
+        "event_id": {"$ref": "#/$defs/Identifier"},
+        "status": {
+          "type": "string",
+          "enum": ["queued", "running", "completed", "failed", "interrupted", "cancelled", "ignored"]
+        },
+        "run_id": {"$ref": "#/$defs/Identifier"},
+        "job_id": {"$ref": "#/$defs/Identifier"},
+        "error_code": {"$ref": "#/$defs/Identifier"}
+      },
+      "required": ["event_id", "status"],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {"status": {"type": "string", "enum": ["running", "completed", "interrupted"]}},
+            "required": ["status"]
+          },
+          "then": {"type": "object", "properties": {"run_id": true}, "required": ["run_id"]}
+        },
+        {
+          "if": {
+            "properties": {"status": {"type": "string", "enum": ["queued", "ignored"]}},
+            "required": ["status"]
+          },
+          "then": {"type": "object", "properties": {"run_id": false}}
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["queued", "running", "failed", "interrupted", "cancelled", "ignored"]
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {"type": "object", "properties": {"job_id": false}}
+        }
+      ]
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {"claim_id": {"$ref": "#/$defs/Identifier"}, "mode": {"$ref": "#/$defs/LeaseMode"}},
+      "required": ["claim_id", "mode"],
+      "additionalProperties": false
+    },
+    "LeaseProof": {
+      "type": "object",
+      "properties": {
+        "lease_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {"pattern": "[^A-Za-z0-9_-]"}
+        },
+        "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647}
+      },
+      "required": ["lease_token", "attempt"],
+      "additionalProperties": false
+    },
+    "Lease": {
+      "type": "object",
+      "properties": {
+        "lease_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {"pattern": "[^A-Za-z0-9_-]"}
+        },
+        "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "mode": {"$ref": "#/$defs/LeaseMode"},
+        "lease_expires_at": {"$ref": "#/$defs/Timestamp"}
+      },
+      "required": ["lease_token", "attempt", "mode", "lease_expires_at"],
+      "additionalProperties": true
+    },
+    "ReplyTarget": {
+      "type": "object",
+      "properties": {
+        "scope_id": {"$ref": "#/$defs/ProviderId"},
+        "conversation_id": {"$ref": "#/$defs/ProviderId"},
+        "thread_id": {"$ref": "#/$defs/ProviderId"},
+        "reply_to_message_id": {"$ref": "#/$defs/ProviderId"}
+      },
+      "required": ["conversation_id", "reply_to_message_id"],
+      "additionalProperties": true
+    },
+    "ClaimedJob": {
+      "type": "object",
+      "properties": {
+        "execution_attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "The original execute attempt for synthetic reconciliation evidence."
+        },
+        "job_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "$ref": "#/$defs/JobKind"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "origin_event_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "invocation_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/ReplyTarget"
+            },
+            "text": {
+              "$ref": "#/$defs/Text"
+            },
+            "action": {
+              "$ref": "#/$defs/ActionPayload"
+            }
+          },
+          "additionalProperties": true
+        },
+        "lease": {
+          "$ref": "#/$defs/Lease"
+        }
+      },
+      "required": [
+        "job_id",
+        "kind",
+        "idempotency_key",
+        "payload",
+        "lease"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "action"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "invocation_id"
+            ],
+            "properties": {
+              "origin_event_id": false,
+              "execution_attempt": false,
+              "payload": {
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "target": false,
+                  "text": false
+                }
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "origin_event_id"
+            ],
+            "properties": {
+              "invocation_id": false,
+              "payload": {
+                "required": [
+                  "target",
+                  "text"
+                ],
+                "properties": {
+                  "action": false
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "JobStatus": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "origin_event_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "invocation_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "error_code": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "$ref": "#/$defs/JobKind"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "leased",
+            "begun",
+            "succeeded",
+            "failed",
+            "unknown",
+            "cancelled"
+          ]
+        },
+        "provider_receipt_id": {
+          "$ref": "#/$defs/ProviderId"
+        }
+      },
+      "required": [
+        "job_id",
+        "kind",
+        "status"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "action"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "invocation_id"
+            ],
+            "properties": {
+              "origin_event_id": false,
+              "provider_receipt_id": false
+            }
+          },
+          "else": {
+            "required": [
+              "origin_event_id"
+            ],
+            "properties": {
+              "invocation_id": false,
+              "error_code": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "leased",
+                  "begun",
+                  "failed",
+                  "unknown",
+                  "cancelled"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "provider_receipt_id": false
+            }
+          }
+        }
+      ]
+    },
+    "BeginAck": {
+      "type": "object",
+      "properties": {
+        "job_id": {"$ref": "#/$defs/Identifier"},
+        "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "status": {"const": "begun"}
+      },
+      "required": ["job_id", "attempt", "status"],
+      "additionalProperties": true
+    },
+    "Result": {
+      "type": "object",
+      "properties": {
+        "lease_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "[^A-Za-z0-9_-]"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "retryable",
+            "failed",
+            "unknown"
+          ]
+        },
+        "provider_receipt_id": {
+          "$ref": "#/$defs/ProviderId"
+        },
+        "result": {
+          "$ref": "#/$defs/ActionData"
+        },
+        "error_code": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "no_effect_evidence_ref": {
+          "$ref": "#/$defs/ProviderId"
+        }
+      },
+      "required": [
+        "lease_token",
+        "attempt",
+        "outcome"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "error_code": false,
+              "detail": false,
+              "no_effect_evidence_ref": false
+            }
+          },
+          "else": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "error_code": true
+                },
+                "required": [
+                  "error_code"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "provider_receipt_id": false,
+                  "result": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "retryable"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "no_effect_evidence_ref": true
+            },
+            "required": [
+              "no_effect_evidence_ref"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "no_effect_evidence_ref": false
+            }
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "result",
+              "provider_receipt_id"
+            ]
+          }
+        }
+      ]
+    },
+    "Reconciliation": {
+      "type": "object",
+      "properties": {
+        "lease_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {"pattern": "[^A-Za-z0-9_-]"}
+        },
+        "attempt": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "outcome": {
+          "type": "string",
+          "enum": ["confirmed_succeeded", "confirmed_unsent", "inconclusive"]
+        },
+        "evidence_ref": {"$ref": "#/$defs/ProviderId"},
+        "provider_receipt_id": {"$ref": "#/$defs/ProviderId"},
+        "detail": {"type": "string", "minLength": 1, "maxLength": 512}
+      },
+      "required": ["lease_token", "attempt", "outcome"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {"type": "string", "enum": ["confirmed_succeeded", "confirmed_unsent"]}
+            },
+            "required": ["outcome"]
+          },
+          "then": {
+            "type": "object",
+            "properties": {"evidence_ref": true},
+            "required": ["evidence_ref"]
+          }
+        },
+        {
+          "if": {
+            "properties": {"outcome": {"type": "string", "enum": ["confirmed_unsent", "inconclusive"]}},
+            "required": ["outcome"]
+          },
+          "then": {"type": "object", "properties": {"provider_receipt_id": false}}
+        }
+      ]
+    },
+    "Problem": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^urn:karta:connector:problem:[a-z_]+$"
+        },
+        "title": {"type": "string", "minLength": 1, "maxLength": 120},
+        "status": {"type": "integer", "minimum": 400, "maximum": 599},
+        "detail": {"type": "string", "minLength": 1, "maxLength": 512},
+        "code": {
+          "type": "string",
+          "enum": [
+            "invalid_input",
+            "unauthenticated",
+            "forbidden",
+            "route_not_allowed",
+            "not_found",
+            "idempotency_conflict",
+            "stale_lease",
+            "claim_expired",
+            "ambiguous_route",
+            "unsupported_version",
+            "payload_too_large",
+            "unsupported_media_type",
+            "backpressure",
+            "unavailable"
+          ]
+        }
+      },
+      "required": ["type", "title", "status", "detail", "code"],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {"properties": {"code": {"const": "invalid_input"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 400},
+              "type": {"const": "urn:karta:connector:problem:invalid_input"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "unauthenticated"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 401},
+              "type": {"const": "urn:karta:connector:problem:unauthenticated"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "forbidden"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 403},
+              "type": {"const": "urn:karta:connector:problem:forbidden"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "route_not_allowed"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 403},
+              "type": {"const": "urn:karta:connector:problem:route_not_allowed"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "not_found"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 404},
+              "type": {"const": "urn:karta:connector:problem:not_found"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "idempotency_conflict"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 409},
+              "type": {"const": "urn:karta:connector:problem:idempotency_conflict"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "stale_lease"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 409},
+              "type": {"const": "urn:karta:connector:problem:stale_lease"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "claim_expired"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 409},
+              "type": {"const": "urn:karta:connector:problem:claim_expired"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "ambiguous_route"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 409},
+              "type": {"const": "urn:karta:connector:problem:ambiguous_route"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "unsupported_version"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 409},
+              "type": {"const": "urn:karta:connector:problem:unsupported_version"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "payload_too_large"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 413},
+              "type": {"const": "urn:karta:connector:problem:payload_too_large"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "unsupported_media_type"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 415},
+              "type": {"const": "urn:karta:connector:problem:unsupported_media_type"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "backpressure"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 429},
+              "type": {"const": "urn:karta:connector:problem:backpressure"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"code": {"const": "unavailable"}}, "required": ["code"]},
+          "then": {
+            "properties": {
+              "status": {"const": 503},
+              "type": {"const": "urn:karta:connector:problem:unavailable"}
+            }
+          }
+        }
+      ]
+    },
+    "Route": {
+      "type": "object",
+      "properties": {
+        "route_id": {"$ref": "#/$defs/Identifier"},
+        "revision": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "connection_id": {"$ref": "#/$defs/Identifier"},
+        "enabled": {"type": "boolean"},
+        "event_type": {"$ref": "#/$defs/EventType"},
+        "match": {
+          "type": "object",
+          "properties": {
+            "scope_id": {"$ref": "#/$defs/ProviderId"},
+            "conversation_id": {"$ref": "#/$defs/ProviderId"},
+            "thread_id": {"$ref": "#/$defs/ProviderId"},
+            "sender_id": {"$ref": "#/$defs/ProviderId"},
+            "resource_kind": {"$ref": "#/$defs/Identifier"}
+          },
+          "additionalProperties": false
+        },
+        "agent_ref": {"type": "string", "minLength": 1, "maxLength": 256},
+        "session_policy": {"type": "string", "enum": ["per_origin", "per_sender"]},
+        "reply_mode": {"type": "string", "enum": ["none", "same_origin"]}
+      },
+      "required": [
+        "route_id",
+        "revision",
+        "connection_id",
+        "enabled",
+        "event_type",
+        "match",
+        "agent_ref",
+        "session_policy",
+        "reply_mode"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {"event_type": {"const": "resource.changed"}},
+            "required": ["event_type"]
+          },
+          "then": {
+            "properties": {
+              "reply_mode": {"const": "none"},
+              "session_policy": {"const": "per_origin"},
+              "match": {
+                "type": "object",
+                "properties": {"conversation_id": false, "thread_id": false, "sender_id": false}
+              }
+            }
+          },
+          "else": {
+            "properties": {"match": {"type": "object", "properties": {"resource_kind": false}}}
+          }
+        }
+      ]
+    },
+    "SetupDescriptor": {
+      "type": "object",
+      "properties": {
+        "schema_version": {"const": 1},
+        "connector_id": {"$ref": "#/$defs/Identifier"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 120},
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {"$ref": "#/$defs/Identifier"},
+              "label": {"type": "string", "minLength": 1, "maxLength": 120},
+              "scope": {"type": "string", "enum": ["app", "connection"]},
+              "kind": {
+                "type": "string",
+                "enum": ["text", "url", "boolean", "integer", "secret_reference"]
+              },
+              "required": {"type": "boolean"}
+            },
+            "required": ["key", "label", "scope", "kind", "required"],
+            "additionalProperties": false
+          },
+          "maxItems": 64
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {"$ref": "#/$defs/Identifier"},
+              "label": {"type": "string", "minLength": 1, "maxLength": 120},
+              "scope": {"type": "string", "enum": ["app", "connection"]},
+              "kind": {"type": "string", "enum": ["manual", "oauth", "webhook"]}
+            },
+            "required": ["key", "label", "scope", "kind"],
+            "additionalProperties": false
+          },
+          "maxItems": 64
+        }
+      },
+      "required": ["schema_version", "connector_id", "label", "fields", "steps"],
+      "additionalProperties": false
+    }
+  }
+}

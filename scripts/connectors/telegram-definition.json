@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "label": "Telegram Bot",
+  "fields": [
+    {"key": "bot_token", "label": "Bot token", "scope": "connection", "kind": "secret_reference", "required": true},
+    {"key": "bot_id", "label": "Verified numeric bot ID", "scope": "connection", "kind": "text", "required": true}
+  ],
+  "steps": [
+    {"key": "verify_bot", "label": "Verify the bot identity and polling mode", "scope": "connection", "kind": "manual"},
+    {"key": "allow_chats", "label": "Authorize specific chats, forum topics, and senders", "scope": "connection", "kind": "manual"}
+  ]
+}

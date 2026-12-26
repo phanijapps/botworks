@@ -1,0 +1,8 @@
+{
+  "displayName": "Botworks",
+  "shortName": "Botworks",
+  "description": "A local-first agent workspace",
+  "wordmark": "BW",
+  "icon192": "assets/icon-192.png",
+  "icon512": "assets/icon-512.png"
+}

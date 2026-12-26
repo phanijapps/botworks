@@ -1,0 +1,64 @@
+{
+  "$comment": "Frozen synthetic extractions for the ontology governance check (knowledge-ontology D-O11): replayed through the REAL validation and promotion with no LLM. Sessions run in order; accept_between[i] lists type ids the operator accepts after session i; expect.types is keyed by type id.",
+  "cases": [
+    {
+      "name": "paraphrase-pair-then-the-third-matches",
+      "sessions": [
+        {"id": "p1", "proposals": [{"kind": "entity", "name": "text_editor", "definition": "A program for editing text.", "parent": "tool"}]},
+        {"id": "p2", "proposals": [{"kind": "entity", "name": "text_editor", "definition": "A program for editing text.", "parent": "tool"}]},
+        {"id": "p3", "proposals": [{"kind": "entity", "name": "text_editor", "definition": "A program for editing text.", "parent": "tool"}]}
+      ],
+      "expect": {"types": {"entity:text_editor": {"status": "accepted", "support": 3, "origin": "proposal"}}}
+    },
+    {
+      "name": "retry-duplicate-is-one-vote",
+      "sessions": [
+        {"id": "r1", "proposals": [{"kind": "entity", "name": "db", "definition": "A database.", "parent": "tool"}]}
+      ],
+      "expect": {"rerun_refused": "already distilled", "types": {"entity:db": {"status": "proposed", "support": 1}}}
+    },
+    {
+      "name": "synonyms-stay-two-types",
+      "sessions": [
+        {"id": "s1", "proposals": [{"kind": "entity", "name": "editor", "definition": "A text editor.", "parent": "tool"}]},
+        {"id": "s2", "proposals": [{"kind": "entity", "name": "text_editor", "definition": "A text editor.", "parent": "tool"}]}
+      ],
+      "expect": {"types": {"entity:editor": {"status": "proposed", "support": 1}, "entity:text_editor": {"status": "proposed", "support": 1}}}
+    },
+    {
+      "name": "conflicting-definition-does-not-count",
+      "sessions": [
+        {"id": "c1", "proposals": [{"kind": "entity", "name": "editor", "definition": "A text editor.", "parent": "tool"}]},
+        {"id": "c2", "proposals": [{"kind": "entity", "name": "editor", "definition": "A text editor.", "parent": "tool"}]},
+        {"id": "c3", "proposals": [{"kind": "entity", "name": "editor", "definition": "A person who edits.", "parent": "tool"}]}
+      ],
+      "expect": {"types": {"entity:editor": {"status": "proposed", "support": 2, "proposals": 3, "last_valid": false}}}
+    },
+    {
+      "name": "invalid-unknown-parent",
+      "sessions": [{"id": "i1", "proposals": [{"kind": "entity", "name": "widget", "definition": "A widget.", "parent": "software"}]}],
+      "expect": {"refused": "not an accepted entity type", "types": {"entity:widget": {"exists": false}}}
+    },
+    {
+      "name": "invalid-bad-name",
+      "sessions": [{"id": "i2", "proposals": [{"kind": "entity", "name": "Data Base!", "definition": "A database.", "parent": "tool"}]}],
+      "expect": {"refused": "snake_case"}
+    },
+    {
+      "name": "invalid-too-deep",
+      "sessions": [
+        {"id": "d1", "proposals": [{"kind": "entity", "name": "level1", "definition": "one.", "parent": "tool"}]},
+        {"id": "d2", "proposals": [{"kind": "entity", "name": "level2", "definition": "two.", "parent": "level1"}]},
+        {"id": "d3", "proposals": [{"kind": "entity", "name": "level3", "definition": "three.", "parent": "level2"}]},
+        {"id": "d4", "proposals": [{"kind": "entity", "name": "level4", "definition": "four.", "parent": "level3"}]}
+      ],
+      "accept_between": [["entity:level1"], ["entity:level2"], ["entity:level3"], []],
+      "expect": {"refused": "deeper", "types": {"entity:level3": {"status": "accepted"}, "entity:level4": {"exists": false}}}
+    },
+    {
+      "name": "undeclared-type-use-names-the-choices",
+      "sessions": [{"id": "u1", "proposals": [], "entities": [{"name": "Gizmo", "type": "gizmo"}]}],
+      "expect": {"undeclared": ["gizmo"], "accepted_includes": ["tool"], "types": {}}
+    }
+  ]
+}
