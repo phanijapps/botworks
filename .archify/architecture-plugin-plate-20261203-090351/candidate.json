@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How Plugins Work in Karta — the Socket Plate",
+    "locale": "en",
+    "output": ".archify/architecture-plugin-plate-20261203-090351/plugin-plate.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "config", "type": "backend", "label": "Config Files", "sublabel": "~/.zbot · what's on", "tag": "edit anytime", "pos": [26, 44], "size": [140, 62] },
+    { "id": "switchboard", "type": "backend", "label": "Switchboard", "sublabel": "wanted vs running", "tag": "flips the difference", "pos": [255, 44], "size": [180, 66] },
+    { "id": "onoff", "type": "backend", "label": "On / Off", "sublabel": "one piece at a time", "tag": "never half-done", "pos": [556, 44], "size": [175, 70] },
+    { "id": "undo", "type": "database", "label": "Undo Stack", "sublabel": "cleanup, last-in-first-out", "tag": "off = fully off", "pos": [831, 44], "size": [165, 62] },
+    { "id": "strip", "type": "backend", "label": "Socket Strip", "sublabel": "model · store · memory · tools · …", "tag": "ask by name — swap what's behind it", "pos": [200, 230], "size": [840, 74] },
+    { "id": "p-memory", "type": "database", "label": "Memory", "sublabel": "alaya", "tag": "piece", "pos": [200, 410], "size": [155, 72] },
+    { "id": "p-engine", "type": "backend", "label": "Engine", "sublabel": "eino", "tag": "piece", "pos": [375, 410], "size": [150, 72] },
+    { "id": "p-tools", "type": "security", "label": "Tools & Wards", "sublabel": "read · write · wards", "tag": "piece", "pos": [550, 410], "size": [150, 72] },
+    { "id": "p-mcp", "type": "messagebus", "label": "MCP Bridge", "sublabel": "external tools", "tag": "piece", "pos": [725, 410], "size": [160, 72] },
+    { "id": "p-future", "type": "cloud", "label": "Future Piece", "sublabel": "anything you build next", "tag": "same 3-part shape", "pos": [900, 410], "size": [150, 72] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "the socket plate — one Go package, new", "wraps": ["switchboard", "onoff", "undo", "strip"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "config", "to": "switchboard", "label": "what's on", "variant": "emphasis" },
+    { "id": "c2", "from": "switchboard", "to": "onoff", "label": "flip the diff" },
+    { "id": "c3", "from": "onoff", "to": "undo", "label": "off → undo" },
+    { "id": "c4", "from": "onoff", "to": "strip", "label": "turn pieces on / off", "fromSide": "bottom", "toSide": "top" },
+    { "id": "e1", "from": "p-memory", "to": "strip", "label": "on / off", "fromSide": "top", "toSide": "bottom" },
+    { "id": "e2", "from": "p-engine", "to": "strip", "fromSide": "top", "toSide": "bottom" },
+    { "id": "e3", "from": "p-tools", "to": "strip", "fromSide": "top", "toSide": "bottom" },
+    { "id": "e4", "from": "p-mcp", "to": "strip", "fromSide": "top", "toSide": "bottom" },
+    { "id": "e5", "from": "p-future", "to": "strip", "variant": "dashed", "fromSide": "top", "toSide": "bottom" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "How a piece works",
+      "items": [
+        "Every piece has the same 3 parts: what it adds, how to undo it, what it needs by name",
+        "Plug in → its abilities appear in the running daemon, live",
+        "Unplug → its undo runs — nothing half-left behind",
+        "Missing something it needs → the piece sleeps until it appears"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "What the plate guarantees",
+      "items": [
+        "Unplug a piece → every other piece unaffected, as if it never ran",
+        "Swap what's behind a name → pieces using it restart cleanly on the new one",
+        "Edit order never matters — the plate ends up exactly what the files say",
+        "A piece that fails to turn on leaves nothing behind"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The 5 laws that keep it modular",
+      "items": [
+        "No special cases — engine and memory are pieces too",
+        "No turn-on without a turn-off",
+        "Ask by name, never grab",
+        "No load order — pieces wait for what they need",
+        "One front door only — a piece registering in five places can never be removed"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Already plugins today (no Go needed)",
+      "items": [
+        "Skills — knowledge plugins (files on disk)",
+        "Hooks — policy plugins (scripts that gate tool calls)",
+        "MCP servers — tool plugins (external processes)"
+      ]
+    }
+  ]
+}

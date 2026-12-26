@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "cf107046-d205-4ea3-a93d-7546f4731955",
+  "input": "./.archify/architecture-plugin-plate-20261204-230809/candidate.json",
+  "output": "./.archify/architecture-plugin-plate-20261204-230809/plugin-plate.html"
+}

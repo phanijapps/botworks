@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Karta Composition Runtime — the Cordis Paradigm in Go",
+    "locale": "en",
+    "output": ".archify/architecture-compose-runtime-20261203-081014/composition-runtime.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "plane", "type": "backend", "label": "Control Plane", "sublabel": "~/.zbot tree · fsnotify", "tag": "desired state", "pos": [36, 44], "size": [140, 62] },
+    { "id": "reconciler", "type": "backend", "label": "Reconciler", "sublabel": "least-disruptive actions", "tag": "order-free · confluent", "pos": [244, 44], "size": [164, 62] },
+    { "id": "fiber", "type": "backend", "label": "Fiber", "sublabel": "one per entry · inertial", "tag": "load → active → unload", "pos": [482, 44], "size": [186, 78] },
+    { "id": "accumulator", "type": "backend", "label": "Effect Accumulator", "sublabel": "LIFO inverse stack", "tag": "disposer fires once", "pos": [830, 44], "size": [160, 62] },
+    { "id": "view", "type": "database", "label": "Committed View", "sublabel": "bindings at activation", "tag": "stable reads", "pos": [300, 204], "size": [158, 62] },
+    { "id": "slot", "type": "backend", "label": "Typed Slots", "sublabel": "Slot[T] · uid + value", "tag": "provision = effect", "pos": [544, 204], "size": [162, 62] },
+    { "id": "adopters", "type": "external", "label": "Adopter World", "sublabel": "registry · engine · MCP", "tag": "registrations live here", "pos": [1030, 204], "size": [170, 66] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "backend/internal/compose — imports stdlib only", "wraps": ["reconciler", "fiber", "accumulator", "slot", "view"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "plane", "to": "reconciler", "label": "entries", "variant": "emphasis" },
+    { "id": "c2", "from": "reconciler", "to": "fiber", "label": "actions" },
+    { "id": "c3", "from": "fiber", "to": "accumulator", "label": "Effect(do) → undo" },
+    { "id": "c4", "from": "accumulator", "to": "adopters", "label": "undo · LIFO", "variant": "emphasis", "fromSide": "right", "toSide": "top", "via": [[1115, 75]] },
+    { "id": "c5", "from": "fiber", "to": "slot", "label": "declare · provide", "fromSide": "bottom", "toSide": "top" },
+    { "id": "c6", "from": "slot", "to": "fiber", "label": "notify Δ · async", "variant": "dashed", "fromSide": "top", "toSide": "bottom" },
+    { "id": "c7", "from": "fiber", "to": "view", "label": "stable reads", "fromSide": "bottom", "toSide": "top" },
+    { "id": "c8", "from": "slot", "to": "view", "label": "snapshot" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Paradigm → Go",
+      "items": [
+        "Revertible effects → Effect(do) returns undo; the runtime holds it (paper §3.1)",
+        "Reactive coeffects → Slot[T] typed keys with provider uids, never value equality (§3.2)",
+        "Fibers + inertia → one transition goroutine per entry; mid-flight changes chain after (§4.4)",
+        "Confluent loader → reconciler; edit order cannot change the quiescent endpoint (§5.2)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Structural guarantees",
+      "items": [
+        "Recovery exactness: unload one entry → other entries' state is as if it never loaded",
+        "Provider outlives consumer: dependents drain before any inverse runs",
+        "Committed view: a fiber reads the bindings it activated against for its whole lifetime",
+        "Failed loads are sticky — no automatic retry against an unchanged environment"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Obligations & adoption",
+      "items": [
+        "Author supplies true inverses — the runtime never verifies (witness g(δ)=γ)",
+        "Operations on one key must commute or be serialized",
+        "Stdlib-only: compose imports nothing; adopters import compose",
+        "First adoption: registry hot-reload; engine, memory and MCP mounts follow as separate changes"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Karta's Socket Plate \u2014 seven pieces, four with a real Off",
+    "locale": "en",
+    "output": ".archify/architecture-plugin-plate-20261204-230841/plugin-plate.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "config",
+      "type": "backend",
+      "label": "Config Files",
+      "sublabel": "~/.zbot \u00b7 what's on",
+      "tag": "edit anytime",
+      "pos": [
+        26,
+        44
+      ],
+      "size": [
+        140,
+        62
+      ]
+    },
+    {
+      "id": "switchboard",
+      "type": "backend",
+      "label": "Switchboard",
+      "sublabel": "mount.go \u2014 the one front door",
+      "tag": "7 mounts \u00b7 main.go imports no piece package",
+      "pos": [
+        255,
+        44
+      ],
+      "size": [
+        230,
+        66
+      ]
+    },
+    {
+      "id": "onoff",
+      "type": "backend",
+      "label": "On / Off",
+      "sublabel": "one piece at a time",
+      "tag": "never half-done",
+      "pos": [
+        602,
+        44
+      ],
+      "size": [
+        165,
+        66
+      ]
+    },
+    {
+      "id": "undo",
+      "type": "database",
+      "label": "Undo Stack",
+      "sublabel": "LIFO \u00b7 bindings withdraw first",
+      "tag": "consumers drain before undo",
+      "pos": [
+        832,
+        44
+      ],
+      "size": [
+        180,
+        62
+      ]
+    },
+    {
+      "id": "strip",
+      "type": "backend",
+      "label": "Socket Strip",
+      "sublabel": "registry \u00b7 memory \u00b7 engine \u2192 goal_engine \u00b7 recovery \u00b7 mcp \u00b7 embeddings",
+      "tag": "typed slots \u00b7 provider identity, never value equality",
+      "pos": [
+        200,
+        230
+      ],
+      "size": [
+        840,
+        74
+      ]
+    },
+    {
+      "id": "p-registry",
+      "type": "backend",
+      "label": "Registry",
+      "sublabel": "provider \u00b7 stops the watcher",
+      "tag": "real Off",
+      "pos": [
+        200,
+        420
+      ],
+      "size": [
+        140,
+        72
+      ]
+    },
+    {
+      "id": "p-memory",
+      "type": "database",
+      "label": "Memory",
+      "sublabel": "provider \u00b7 releases the DB lock",
+      "tag": "real Off",
+      "pos": [
+        350,
+        420
+      ],
+      "size": [
+        140,
+        72
+      ]
+    },
+    {
+      "id": "p-engine",
+      "type": "security",
+      "label": "Engine",
+      "sublabel": "provider (hub) \u00b7 recipe from root",
+      "tag": "13-step config",
+      "pos": [
+        500,
+        420
+      ],
+      "size": [
+        140,
+        72
+      ]
+    },
+    {
+      "id": "p-intent",
+      "type": "messagebus",
+      "label": "Intent",
+      "sublabel": "needs registry+memory+engine",
+      "tag": "consumer \u00b7 re-forms",
+      "pos": [
+        650,
+        420
+      ],
+      "size": [
+        140,
+        72
+      ]
+    },
+    {
+      "id": "p-recovery",
+      "type": "messagebus",
+      "label": "Recovery",
+      "sublabel": "needs engine+memory+registry",
+      "tag": "consumer \u00b7 drains goroutines",
+      "pos": [
+        800,
+        420
+      ],
+      "size": [
+        145,
+        72
+      ]
+    },
+    {
+      "id": "p-mcp",
+      "type": "messagebus",
+      "label": "MCP Bridge",
+      "sublabel": "needs registry \u00b7 stdio servers",
+      "tag": "consumer \u00b7 KILLS child processes",
+      "pos": [
+        955,
+        420
+      ],
+      "size": [
+        160,
+        72
+      ]
+    },
+    {
+      "id": "p-emb",
+      "type": "cloud",
+      "label": "Embeddings",
+      "sublabel": "needs memory \u00b7 ONNX worker",
+      "tag": "consumer \u00b7 off-with-reason is OK",
+      "pos": [
+        200,
+        540
+      ],
+      "size": [
+        180,
+        72
+      ]
+    },
+    {
+      "id": "p-root",
+      "type": "external",
+      "label": "What's left in cmd/zbotd",
+      "sublabel": "2,695 LOC: main \u00b7 mount \u00b7 3 recipes \u00b7 2 CLI modes \u00b7 2 adapters",
+      "tag": "the composition root proper",
+      "pos": [
+        820,
+        560
+      ],
+      "size": [
+        295,
+        80
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "internal/compose \u2014 the plate (stdlib only)",
+      "wraps": [
+        "switchboard",
+        "onoff",
+        "undo",
+        "strip"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "config",
+      "to": "switchboard",
+      "label": "what's on",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "switchboard",
+      "to": "onoff",
+      "label": "mount"
+    },
+    {
+      "id": "c3",
+      "from": "onoff",
+      "to": "undo",
+      "label": "off \u2192 undo"
+    },
+    {
+      "id": "c4",
+      "from": "onoff",
+      "to": "strip",
+      "label": "publish / withdraw",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e1",
+      "from": "p-registry",
+      "to": "strip",
+      "label": "provides",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e2",
+      "from": "p-memory",
+      "to": "strip",
+      "label": "provides",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e3",
+      "from": "p-engine",
+      "to": "strip",
+      "label": "provides",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e4",
+      "from": "p-intent",
+      "to": "strip",
+      "label": "reads 3 \u00b7 provides",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e5",
+      "from": "p-recovery",
+      "to": "strip",
+      "label": "reads 3 \u00b7 provides",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e6",
+      "from": "p-mcp",
+      "to": "strip",
+      "label": "reads \u00b7 provides",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e7",
+      "from": "p-emb",
+      "to": "strip",
+      "label": "reads \u00b7 provides status",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e8",
+      "from": "p-root",
+      "to": "switchboard",
+      "label": "recipes (wiring stays here)",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Seven pieces",
+      "items": [
+        "Providers: registry, memory, engine",
+        "Consumers: intent, recovery, mcp, embeddings \u2014 they sleep until their needs are live and re-form when a provider is replaced",
+        "main.go reaches every piece ONLY through mount.go; it imports no piece package"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Four real Offs",
+      "items": [
+        "Registry: stops the fsnotify watcher",
+        "Memory: closes LadybugDB, releases the file lock",
+        "Recovery: cancels in-flight runs, waits for workers (proven: Closing() after unmount)",
+        "MCP: terminates every stdio server's child process (proven via /proc) \u2014 they used to live until daemon exit"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Verified",
+      "items": [
+        "Full backend suite: exit 0 under -race, 48/48 packages",
+        "gates OK \u00b7 lint 0 \u00b7 main.go 499 LOC",
+        "The 'inotify desktop cap' was leaked test watchers \u2014 fixed at the source"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Honest boundaries",
+      "items": [
+        "Recipes (engine's 13 setters, intent's 170 lines) are wiring and stay in the root; pieces own lifecycle",
+        "distillsource + alaya_reader stay in the root: they preserve kernel/plugin and server/alaya boundaries",
+        "test:conformance is red on a pre-existing LadybugDB cgo issue in built binaries \u2014 not this change"
+      ]
+    }
+  ]
+}

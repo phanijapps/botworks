@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karta — what is implemented, with examples</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --ink: #e6e8ee; --muted: #9aa3b2;
+    --line: #2a2f3a; --accent: #7aa2f7; --ok: #8bd17c; --warn: #e0b35a; --bad: #e07a7a;
+    --code: #0b0d12; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .deck { height: 100%; display: grid; grid-template-rows: 1fr auto; }
+  .stage { position: relative; overflow: hidden; }
+  .slide { position: absolute; inset: 0; display: none; padding: 48px 64px 72px; overflow: auto; }
+  .slide.active { display: block; }
+  .slide.active .reveal { animation: rise .45s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: 44px; margin: 0 0 12px; letter-spacing: -.02em; }
+  h2 { font-size: 30px; margin: 0 0 10px; letter-spacing: -.01em; color: var(--accent); }
+  h3 { font-size: 18px; margin: 18px 0 6px; color: var(--ink); }
+  p, li { color: var(--ink); }
+  .sub { color: var(--muted); font-size: 18px; max-width: 70ch; }
+  .small { font-size: 13px; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card h3 { margin-top: 0; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    font: 13px/1.45 var(--mono); color: #d7dbe5; overflow: auto; margin: 8px 0; white-space: pre; }
+  code { font: 13px var(--mono); background: var(--panel2); padding: 1px 5px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  .k { color: #7aa2f7; } .s { color: #9ece6a; } .n { color: #e0af68; } .c { color: #6b7385; } .b { color: #bb9af7; }
+  .tag { display: inline-block; font: 12px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--muted); margin-right: 6px; }
+  .tag.ok { color: var(--ok); border-color: #3b5a3b; } .tag.warn { color: var(--warn); border-color: #5a4b2b; }
+  .tag.bad { color: var(--bad); border-color: #5a2b2b; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .box { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+  .box small { display: block; color: var(--muted); font-size: 12px; }
+  .arrow { color: var(--muted); }
+  .when { border-left: 3px solid var(--accent); padding: 6px 12px; background: var(--panel); border-radius: 0 10px 10px 0; margin: 12px 0; }
+  .when b { color: var(--accent); }
+  .not { border-left-color: var(--warn); } .not b { color: var(--warn); }
+  .title-slide h1 { font-size: 64px; }
+  .title-slide .sub { font-size: 22px; }
+  .hud { display: flex; justify-content: space-between; align-items: center; padding: 10px 64px; border-top: 1px solid var(--line);
+    background: var(--panel); color: var(--muted); font-size: 13px; }
+  .hud .progress { flex: 1; height: 3px; background: var(--line); margin: 0 20px; border-radius: 2px; overflow: hidden; }
+  .hud .progress i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+  .bar { height: 3px; position: absolute; top: 0; left: 0; background: var(--accent); }
+  .kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; background: var(--panel2); color: var(--ink); }
+  .toc { columns: 3; font-size: 15px; } .toc li { margin: 2px 0; }
+  .toc a { color: var(--ink); text-decoration: none; } .toc a:hover { color: var(--accent); }
+  @media print { .slide { display: block !important; position: static; page-break-after: always; } .hud { display: none; } }
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide title-slide active">
+  <div class="reveal">
+  <h1>Karta — everything that is implemented</h1>
+  <p class="sub">A local-first, autonomous, goal-oriented multi-agent desktop system. One Go daemon (<code>zbotd</code>) owns agents, memory and state; a Svelte 5 web UI, a Bubbletea TUI and a contract-only CLI observe and steer it over one HTTP/SSE contract. Everything persistent stays on your machine.</p>
+  <p class="sub" style="margin-top:24px">This deck walks every shipped feature with a concrete example, <b>how</b> it works and <b>when</b> it works (and when it does not). Grounded in the repository on 2026-11-30 after the <code>knowledge-ontology</code> archive.</p>
+  <p class="small" style="margin-top:36px">Navigate with <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Space</span> <span class="kbd">Home</span> <span class="kbd">End</span> · press <span class="kbd">P</span> to print</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>Contents</h2>
+  <ul class="toc">
+    <li><a href="#" data-go="2">The shape of the system</a></li>
+    <li><a href="#" data-go="3">Chat — simple sessions</a></li>
+    <li><a href="#" data-go="4">Chat — research sessions</a></li>
+    <li><a href="#" data-go="5">The Timeline Tree</a></li>
+    <li><a href="#" data-go="6">Agents & delegation</a></li>
+    <li><a href="#" data-go="7">Intent analysis</a></li>
+    <li><a href="#" data-go="8">The system prompt</a></li>
+    <li><a href="#" data-go="9">Wards</a></li>
+    <li><a href="#" data-go="10">Alaya — memory overview</a></li>
+    <li><a href="#" data-go="11">Memory tools</a></li>
+    <li><a href="#" data-go="12">Knowledge tools</a></li>
+    <li><a href="#" data-go="13">Distillation</a></li>
+    <li><a href="#" data-go="14">The ontology in practice</a></li>
+    <li><a href="#" data-go="15">Relationships &amp; evidence</a></li>
+    <li><a href="#" data-go="16">Semantic recall</a></li>
+    <li><a href="#" data-go="17">Providers & model catalog</a></li>
+    <li><a href="#" data-go="18">OpenAI-compatible channel</a></li>
+    <li><a href="#" data-go="19">MCP servers</a></li>
+    <li><a href="#" data-go="20">Skills & marketplace</a></li>
+    <li><a href="#" data-go="21">Hooks</a></li>
+    <li><a href="#" data-go="22">Cron scheduler</a></li>
+    <li><a href="#" data-go="23">Settings & desktop shell</a></li>
+    <li><a href="#" data-go="24">CLI & TUI</a></li>
+    <li><a href="#" data-go="25">The control plane</a></li>
+    <li><a href="#" data-go="26">Engine seam & compaction</a></li>
+    <li><a href="#" data-go="27">How we know it works</a></li>
+    <li><a href="#" data-go="28">Honest limits</a></li>
+  </ul>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>The shape of the system</h2>
+  <div class="flow">
+    <div class="box">Web UI <small>Svelte 5 SPA, zero SSR</small></div><span class="arrow">→</span>
+    <div class="box">TUI <small>Bubbletea, observes & steers</small></div><span class="arrow">→</span>
+    <div class="box">CLI <small><code>zbot</code>, contract-only</small></div><span class="arrow">→</span>
+    <div class="box" style="border-color:var(--accent)"><b>zbotd</b> <small>one HTTP/SSE contract · <code>contracts/openapi.yaml</code> 0.4.0</small></div>
+    <span class="arrow">→</span>
+    <div class="box">Engine <small>Eino ADK behind a seam</small></div>
+    <div class="box">Alaya <small>memory & knowledge</small></div>
+    <div class="box">Filesystem control plane</div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Local-first storage — nothing leaves the device</h3>
+<pre><code>~/.zbot/
+  data/zbot.db          <span class="c">SQLite — sessions, Timeline Tree, compactions</span>
+  data/alaya/           <span class="c">LadybugDB — memory records + knowledge graph + vectors</span>
+  data/cache/           <span class="c">ONNX runtime + bge-small-en-v1.5 (digest-pinned)</span>
+  agents/ skills/ hooks/        <span class="c">TOP-LEVEL user content, hot-reloaded</span>
+  config.yaml           <span class="c">STRICT: invalid input fails the start</span>
+  config/{prompts,mcps,providers}/
+~/Documents/wards/      <span class="c">the ward vault — OUTSIDE ~/.zbot, user-owned</span>
+OS keyring              <span class="c">provider credential VALUES only — never files, logs, responses</span></code></pre>
+    </div>
+    <div>
+      <h3>Rules the whole system obeys</h3>
+      <ul>
+        <li><b>Contract-first</b>: the OpenAPI file is the single source of truth; Go server types and the TS client are generated from it (<code>task codegen</code>, zero drift).</li>
+        <li><b>Channel-agnostic core</b>: no package under <code>zh/</code> or <code>shards/</code> knows the UI, the CLI or the TUI.</li>
+        <li><b>Eventbus</b>: every agent step, delegation, tool call, hook decision and compaction emits a timeline event that persists and streams to every client.</li>
+        <li><b>Loopback only</b>: the daemon binds <code>127.0.0.1</code>; an exposed bind without a token refuses mutations.</li>
+      </ul>
+      <div class="when"><b>When it works</b> — a fresh machine: the first run bootstraps the home (structure, never content beyond seeded examples), and the UI works on defaults even with the daemon down.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>Chat — simple sessions</h2>
+  <p class="sub">One persistent session that lives forever; sends serialize per conversation; a send is one bounded completion with basic tools; streaming delivers deltas live over SSE.</p>
+  <div class="cols">
+    <div>
+<h3>Example — stream an answer</h3>
+<pre><code>curl -N -H "Accept: text/event-stream" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Refactor recallpipe.go to sort by distance",
+       "model":"openai/gpt-6.2-sol"}' \
+  http://127.0.0.1:8787/api/sessions/sess_42/chat
+
+<span class="c">event: chat.delta</span>   data: {"text":"I'll start by"}
+<span class="c">event: tool_call</span>   data: {"tool":"read_file","status":"started"}
+<span class="c">event: chat.delta</span>   data: {"text":"…"}
+<span class="c">event: chat.done</span>    data: {"finish":"stop","usage":{…}}</code></pre>
+      <p class="small">The same endpoint answers a normal JSON reply when the client does not ask for a stream; the non-streaming send lives at <code>/api/chat/messages</code>.</p>
+    </div>
+    <div>
+      <h3>How it works</h3>
+      <ul>
+        <li>Messages persist atomically ordered in SQLite <b>before</b> they stream; the stream is a replay of durable events, so a reconnect loses nothing.</li>
+        <li>Provider context windows are exchange-complete: a compaction never cuts mid-exchange.</li>
+        <li>Reasoning output is captured on the assistant row (per-step usage too).</li>
+        <li>Rendering is safe (no raw HTML from the model) and honest (a failure is shown as a failure).</li>
+        <li>Model selection is explicit per send — there is no hidden default (<code>chat.default-model</code> is the one open contract gap).</li>
+      </ul>
+      <div class="when"><b>When it works</b> — a provider is configured and reachable. A provider failure is a typed, surfaced outcome on the stream, never a hang.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>Chat — research sessions</h2>
+  <p class="sub">Two session types, no mode toggle: <code>chat</code> and <code>research</code>. Both carry the persona; research adds the pipeline (intent analysis → planned steps → skills/agents/MCPs → report).</p>
+  <div class="flow">
+    <div class="box">create <small>POST /api/sessions {type:"research", agent?}</small></div><span class="arrow">→</span>
+    <div class="box">intent analysis <small>runs first; gates the approach</small></div><span class="arrow">→</span>
+    <div class="box">root run <small>goal-oriented, tool-calling, cancellable</small></div><span class="arrow">→</span>
+    <div class="box">delegations <small>depth-granted children</small></div><span class="arrow">→</span>
+    <div class="box">report + answer <small>separated threads</small></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>What the session carries</h3>
+      <ul>
+        <li><b>Sticky ward binding</b>: a research session bound to a ward keeps it; file tools are scoped to that ward.</li>
+        <li><b>The Continue protocol</b> extends a live or finished run: <code>POST …/continue</code> appends a turn to the same thread without losing the tree.</li>
+        <li><b>The context panel</b> (right side of the shell) shows the active session's live Work and Context views.</li>
+        <li><b>Session CRUD</b>: list, get, state, leave ward, cancel, resume, continue, stream events — all on the contract.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Example</h3>
+<pre><code>POST /api/sessions
+{ "type": "research", "title": "Q3 pricing study", "ward": "pricing" }
+
+POST /api/goals
+{ "session_id": "sess_7", "goal": "Compare the three pricing
+  proposals in spec.md and recommend one with receipts." }</code></pre>
+      <div class="when"><b>When it works</b> — the analyst agent and its model resolve (one precedence chain: agent &gt; config &gt; default). Analysis is <b>non-fatal</b>: if it fails, the run proceeds unplanned and the failure is visible, not hidden.</div>
+      <div class="when not"><b>When it does not</b> — a trivial request is routed <i>around</i> analysis by design (the router bypass); a ward-less session has no ward tools.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>The Timeline Tree</h2>
+  <p class="sub">The persistent, streaming record of every agent step, tool call, delegation, hook decision and compaction — the backbone of observability. One event stream for chat, research, goals and the Alaya worker.</p>
+  <div class="cols">
+    <div>
+<pre><code>GET /api/sessions/sess_7/events   <span class="c">SSE</span>
+<span class="c">replay → replay_done → live</span>
+
+{ "kind": "step_started",     "data": { … } }
+{ "kind": "tool_call",        "data": { "tool":"read_file",
+                                        "status":"started" } }
+{ "kind": "hook_decision",    "data": { "event":"PreToolUse",
+                                        "decision":"allow" } }
+{ "kind": "delegation_started","data": { "agent":"researcher",
+                                         "depth":1 } }
+{ "kind": "delegation_completed","data":{ "deliverables":[…] } }
+{ "kind": "compaction_triggered","data":{ "kept_exchanges":12 } }
+{ "kind": "alaya_tool_invoked","data": { "tool":"memory_recall",
+                                         "outcome":"success" } }</code></pre>
+    </div>
+    <div>
+      <h3>How it works</h3>
+      <ul>
+        <li>Events publish on a topic-scoped, non-blocking bus; a slow subscriber is isolated with an explicit overflow policy — the engine never waits on a viewer.</li>
+        <li>Seam repeats dedupe by frame id (a stated client obligation); every frame names its session so the TUI never renders a stale thread.</li>
+        <li>The tree is the unit of replay: a reopened client rebuilds the whole run from the database.</li>
+      </ul>
+      <div class="when"><b>When it works</b> — always; silent work is a defect by constitution (rule 4). The Alaya seam emits exactly one <code>alaya_tool_invoked</code> per call and one per distillation batch.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>Agents & delegation</h2>
+  <p class="sub">Agents are defined in frontmatter markdown under <code>~/.zbot/agents/</code>. An agent-named run uses that agent's wiring; delegation is a depth-granted tool.</p>
+  <div class="cols">
+    <div>
+<pre><code><span class="c">~/.zbot/agents/adversarial-reviewer.example.md</span>
+---
+name: adversarial-reviewer
+description: Adversarial code reviewer for specs, plans…
+display_name: Adversarial Reviewer
+model: ""            <span class="c"># "" = the configured default</span>
+max_depth: 0         <span class="c"># may not delegate further</span>
+---
+<span class="c">…the agent's instructions (markdown)…</span></code></pre>
+      <p class="small">A fresh home seeds six agent examples and five prompt-craft skills — examples, not built-ins; edit or delete freely.</p>
+    </div>
+    <div>
+      <h3>How delegation works</h3>
+      <ul>
+        <li>The <b>delegate tool</b> is granted by depth: <code>max_depth</code> in the frontmatter decides whether a child may delegate again.</li>
+        <li><b>System-role agents</b> (the analyst, the distiller) are never offered for delegation.</li>
+        <li><b>Child work is attributed on the wire</b>: events carry the child's agent id and depth; the UI shows <b>delegation pills</b> and the fold-back carries <b>deliverable receipts</b>.</li>
+        <li><b>Children share the root's tool plane</b>; a tool-free first answer is nudged once to use its tools.</li>
+        <li><code>SubagentStop</code> hooks are advisory on the fold-back.</li>
+      </ul>
+      <div class="when"><b>When it works</b> — the engine (Eino ADK) runs children on the same spine as the root. <b>Not</b> when the agent's file fails to parse: that file is isolated and the load error is surfaced (per-file error isolation).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2>Intent analysis</h2>
+  <p class="sub">Before a root run, a registered system agent (the analyst) writes a typed contract; it injects as a prompt section and gates the approach. Queryable as session state; testable from Settings.</p>
+  <div class="cols">
+    <div>
+<pre><code>GET /api/sessions/sess_7/intent-analysis
+{
+  "primary_intent": "choose a pricing model",
+  "hidden_intents": ["convince the CFO"],
+  "solution_path": "compare → receipts → recommendation",
+  "complexity": "M",                 <span class="c"># S | M | L → the step budget</span>
+  "recommended_skills": ["spec", "plan"],
+  "recommended_agents": ["researcher"],
+  "recommended_mcp_tools": ["brave-search"],
+  "ward_recommendation": { "ward": "pricing", "reason": "…" },
+  "execution_strategy": { "approach": "planned", "steps": 6 }
+}</code></pre>
+    </div>
+    <div>
+      <h3>How & when</h3>
+      <ul>
+        <li><b>Router bypass</b>: trivial work skips analysis entirely (cost and latency stay near zero for "hi").</li>
+        <li><b>Resources are discovered semantically</b> — skills, agents and MCP tools are matched by meaning, not just names.</li>
+        <li><b>Token limits derive from the selected model</b>; the analyst's model follows one precedence chain (agent &gt; config &gt; default) — <code>analysis.precedence</code> is a declared conformance gap (deferred).</li>
+        <li>Settings → Advanced → <b>Intent analysis</b> card runs <code>POST /api/intent-analysis/test</code> against a sample goal and shows the typed contract or the typed failure.</li>
+      </ul>
+      <div class="when not"><b>Non-fatal by spec</b> — an analysis failure never blocks the run; it is an observable event.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>The system prompt</h2>
+  <p class="sub">Composed from registry sections under <code>~/.zbot/config/prompts/</code>; dynamic sections are appended per surface; skills are provisioned, not fetched.</p>
+  <div class="cols">
+    <div>
+<pre><code>~/.zbot/config/prompts/
+  persona.md        <span class="c"># seeded once; the Karta identity</span>
+  tools.md          <span class="c"># the write-once seed — yours after first write</span>
+  distiller.md      <span class="c"># the memory distiller's prompt (overridable)</span>
+  …                 <span class="c"># any section a surface asks for by name</span></code></pre>
+      <p class="small">Both the default distiller prompt and an override get the authoritative output contract and the ontology snapshot appended — a user prompt cannot weaken the contract.</p>
+    </div>
+    <div>
+      <h3>How & when</h3>
+      <ul>
+        <li><b>Section failures are loud and typed</b>: a missing or malformed section names the file and the reason instead of silently shortening the prompt.</li>
+        <li><b>A fresh home seeds the default persona</b> once (a marker file); the user owns it afterwards.</li>
+        <li><b>Skills are provisioned</b> into the context by the engine's skill middleware, never fetched at run time from the network.</li>
+      </ul>
+      <div class="when"><b>When it works</b> — edits to prompt files hot-reload (debounced); a broken edit is visible in Settings → Logging and on the next run's first event.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2>Wards — the vault</h2>
+  <p class="sub">User-chosen local directories of documented knowledge <b>outside</b> <code>~/.zbot</code> (default <code>~/Documents/wards</code>, overridable; the resolver rejects roots inside <code>~/.zbot</code>). The daemon reads and lints them; bootstrap seeds archetype templates and never overwrites user files.</p>
+  <div class="cols">
+    <div>
+<pre><code><span class="c">~/Documents/wards/pricing/ward-conf.yaml</span>
+archetype: research
+layout:
+  kind: directory
+  children:
+    - { id: canonical,  match: "{ward}.md", kind: file }
+    - { id: agent-instructions, match: AGENTS.md, kind: file }
+    - { id: log, match: log.md, kind: file }
+    - { id: spec, match: spec.md, required: false }
+    - { id: tasks, match: tasks, kind: directory, required: false }</code></pre>
+    </div>
+    <div>
+      <h3>How & when</h3>
+      <ul>
+        <li><b>Warden sessions</b>: every ward has a persistent, selectable agent (the warden) — <code>POST /api/wards/{name}/warden</code> ensures it.</li>
+        <li><b>Hosted runs</b>: a root agent enters a ward with ward tools; the ward is <b>sticky per session</b>; file tools are scoped to it; children act through roles and structure returns to the root.</li>
+        <li><b>The rail peeks</b>: rest on a ward icon in the left rail (or press <span class="kbd">→</span>) to see its sessions and pick one without expanding the rail; the peek is dismissable and persistent.</li>
+        <li><b>Read-only in the UI today</b>; listable via <code>GET /api/wards</code>; the linter reports layout misses.</li>
+      </ul>
+      <div class="when not"><b>Not yet</b>: sandboxed execution with Docker (slice-3 direction).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2>Alaya — local memory & knowledge</h2>
+  <p class="sub">One LadybugDB (graph + full-text + vector) under <code>~/.zbot/data/alaya/</code>. Conversations are <b>distilled</b> into it asynchronously — agents never write it directly from a chat; they read and link through eight tools.</p>
+  <div class="cols3">
+    <div class="card"><h3>Memory tools</h3>
+      <p><code>memory_remember</code><br><code>memory_recall</code><br><code>memory_revise</code><br><code>memory_history</code></p></div>
+    <div class="card"><h3>Knowledge tools</h3>
+      <p><code>knowledge_connect</code><br><code>knowledge_find_entities</code><br><code>knowledge_about</code><br><code>knowledge_schema</code></p></div>
+    <div class="card"><h3>Guarantees</h3>
+      <p>Distilled-only writes · provenance host-stamped · agents never delete · corrections never resurrected · every call observable · deterministic results · transport-neutral</p></div>
+  </div>
+  <h3>Provenance is stamped by the host, never by the model</h3>
+<pre><code>{ "source": "agent" | "distiller",
+  "session_id": "sess_7", "execution_id": "exec_1",
+  "agent_id": "researcher", "message_seq": 12 }</code></pre>
+  <div class="when"><b>When it works</b> — always, in memory or on disk. <b>Unavailable Alaya degrades visibly</b>: the tools answer with a typed <code>unavailable</code> error and the run continues without memory (never a silent empty result). Provider selection is by configuration; the embedding model is advanced configuration.</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h2>Memory tools — semantics with examples</h2>
+  <table>
+    <tr><th>Tool</th><th>Example call</th><th>What happens</th></tr>
+    <tr><td><code>memory_remember</code></td><td><code>{"kind":"preference","subject":"user","content":"Prefers concise answers with code examples","tags":["user.communication"],"entities":["pnpm"]}</code></td><td>An observation batch: an identical replay is a no-op (ledgered by content hash), a paraphrase <b>merges</b> (confidence converges), a correction supersedes. The record is host-stamped with the run's provenance.</td></tr>
+    <tr><td><code>memory_revise</code></td><td><code>{"record_id":"mem_9","content":"Uses pnpm, not npm"}</code></td><td>Writes a correction chain: the old record is <code>superseded</code>; <b>corrections are never resurrected</b> — a later remember of the old text is ignored.</td></tr>
+    <tr><td><code>memory_recall</code></td><td><code>{"query":"package manager","kinds":["preference","fact"],"entity_ids":["ent_pnpm"],"limit":8}</code></td><td>Hybrid recall (next slides) over active records; optional kind/tag/subject/entity/time filters; superseded records only on request.</td></tr>
+    <tr><td><code>memory_history</code></td><td><code>{"record_id":"mem_9"}</code></td><td>The record's revision chain with who/when (contributions ledger).</td></tr>
+  </table>
+  <div class="when"><b>When it works</b> — on every agent run through the merged tool provider at the composition root. <b>Dispositions</b> are returned to the agent (<code>created</code>, <code>merged</code>, <code>ignored_superseded</code>, <code>ignored_duplicate</code>) so it can reason about what it just did.</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h2>Knowledge tools — the graph of the user's world</h2>
+  <table>
+    <tr><th>Tool</th><th>Example</th><th>What happens</th></tr>
+    <tr><td><code>knowledge_connect</code></td><td><code>{"from":"Alice","to":"Acme","type":"member_of"}</code></td><td>An edge between entities (name-or-id references); a repeat converges the confidence instead of duplicating.</td></tr>
+    <tr><td><code>knowledge_find_entities</code></td><td><code>{"prefix":"neo","type":"tool","limit":10}</code></td><td>Typed entity search; a type filter expands to accepted descendants (e.g. <code>tool</code> includes <code>editor</code> once accepted).</td></tr>
+    <tr><td><code>knowledge_about</code></td><td><code>{"entity":"Neovim","depth":1}</code></td><td>A dossier: the anchor, the memory records referencing it, and the graph neighbourhood — each part empty-able, never null.</td></tr>
+    <tr><td><code>knowledge_schema</code></td><td><code>{"kind":"entity","status":"accepted","limit":50}</code></td><td>The ontology as the distiller and the agent see it: id, key, definition, aliases, parent, status, support, usage — read-only.</td></tr>
+  </table>
+  <div class="cols">
+    <div class="when"><b>How entities are typed</b> — <code>Entity.type</code> is the coarse root (seven roots); <code>Entity.ontology_type</code> is the precise registry key. A typed write resolves the reference first (id, name or alias) and bumps <i>that</i> row — never a duplicate.</div>
+    <div class="when"><b>When</b> — entities referenced by name are created on a miss by the agent path; the distiller's path never creates on a miss (its endpoints must be declared entities of the extraction).</div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <h2>Distillation — conversations become memory</h2>
+  <p class="sub">A backend worker reads finished, unprocessed sessions and extracts observations, entities, relationships and type proposals — one transaction per session, one outcome event.</p>
+  <div class="flow">
+    <div class="box">finished session <small>checkpointed by a marker</small></div><span class="arrow">→</span>
+    <div class="box">prompt = transcript + OUTPUT CONTRACT + ontology snapshot</div><span class="arrow">→</span>
+    <div class="box">one completion <small>+ ONE correction on an undeclared type</small></div><span class="arrow">→</span>
+    <div class="box">prepare <small>reads only; <code>s.mu</code> taken</small></div><span class="arrow">→</span>
+    <div class="box" style="border-color:var(--ok)">commit <small>votes → types → entities → observations → edges → marker</small></div>
+  </div>
+  <div class="cols">
+    <div>
+<pre><code>{ "observations": [
+    {"kind":"fact","subject":"user",
+     "content":"Uses pnpm as the package manager",
+     "tags":["user.tooling"],"entities":["pnpm"]} ],
+  "entities": [
+    {"name":"pnpm","type":"tool","aliases":["pnpm"]} ],
+  "relationships": [
+    {"from":"Karta","to":"pnpm","type":"uses"} ],
+  "proposed_types": [
+    {"kind":"entity","name":"editor",
+     "definition":"A text editor.","parent":"tool"} ] }</code></pre>
+    </div>
+    <div>
+      <h3>The marker rule (what makes it safe)</h3>
+      <ul>
+        <li><b>Success</b> and <b>dead-letter</b> (3 failed attempts) are terminal.</li>
+        <li>A <b>failed attempt</b> (malformed output, or an undeclared type after the correction) counts toward the limit but stays <b>retryable</b> — the next pass's success replaces it.</li>
+        <li>A failure anywhere in the batch leaves <b>nothing</b> (real-driver rollback tested); every refused, capped, omitted or skipped item is logged and reported in the outcome.</li>
+        <li>The distillation model is configurable (Settings → Advanced → Distillation; <code>GET/PUT /api/sessions/{id}/distillation</code>) and its prompt overridable — the contract tail is always appended.</li>
+      </ul>
+      <div class="when"><b>When</b> — the worker runs on an interval; only sessions with a <code>finished</code> status and no terminal marker are picked.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <h2>The ontology in practice — types grow by evidence</h2>
+  <p class="sub">Types are data in the same database: identity <code>(kind, key)</code>, id <code>kind:key</code>; seven entity roots and ten relation roots seeded with definitions; every legacy name registered verbatim as <b>retired</b> for review.</p>
+  <div class="cols">
+    <div>
+<h3>Three sessions, one promotion</h3>
+<pre><code>sess-a: proposes editor  "A text editor."  parent tool
+         → pending; its entities carry <span class="k">tool</span>
+sess-b: proposes editor  same definition
+         → 2nd vote
+sess-c: proposes editor  same definition
+         → <span class="s">3rd matching vote → accepted</span>
+         → this batch's entities carry <span class="s">editor</span>
+sess-d: proposes editor with a different definition
+         → <span class="n">does not count</span> (conflict, visible)</code></pre>
+      <p class="small">A model that uses a type nobody declared gets ONE correction completion naming the labels and the accepted choices; still undeclared → the attempt fails by name. Never a silent <code>other</code>.</p>
+    </div>
+    <div>
+      <h3>Operator surface</h3>
+<pre><code>GET  /api/knowledge/types?kind=entity&status=proposed
+GET  /api/knowledge/types/entity:editor      <span class="c"># + its proposals</span>
+PATCH /api/knowledge/types/entity:editor
+{ "expected_revision": 2, "action": "accept" }</code></pre>
+      <p class="small">Caps are visible: 128 accepted / 64 pending. At the accepted cap a candidate is <b>blocked</b> with a persisted <code>accepted_limit</code> row that a later vote does not override — you decide. Refusals are typed 409s: <code>stale_revision</code>, <code>protected_root</code>, <code>live_children</code>, <code>accepted_limit</code>, <code>ancestor_not_accepted</code>, <code>name_collision</code>; a daemon bound beyond loopback without a token answers 403 <code>token_required</code>.</p>
+      <div class="when"><b>When it works</b> — the registry is read by the distiller's prompt, <code>knowledge_schema</code>, typed search and the Settings → Advanced "Knowledge types" card (quota, evidence, both decisions). <b>Not yet</b>: relation proposals, rename, traversal (slice 3).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15b -->
+<section class="slide">
+  <h2>Knowledge relationships — edges with evidence</h2>
+  <p class="sub">Every new edge is typed by the registry, written only between declared entities, and backed by at least one distilled observation. A retry never inflates support; an agent's connect commits in one transaction.</p>
+  <div class="cols">
+    <div>
+<pre><code><span class="c">// the distiller's output — a relationship cites EVIDENCE (original slots) and a basis</span>
+{ "observations": [ { "kind": "fact", "content": "Acme standardised on pnpm", "entities": ["Acme", "pnpm"] } ],
+  "relationships": [
+    { "from": "Acme", "to": "pnpm", "type": "uses", <span class="k">"evidence_observations": [0]</span>, <span class="k">"basis": "stated"</span> } ],
+  "proposed_types": [
+    { "kind": "relation", "name": "hangs_out_with", "definition": "X is often used together with Y.", "parent": "related_to" } ] }
+
+<span class="c">// the evidence, as the inspector shows it (GET /api/knowledge/relationships/rel_…)</span>
+uses · accepted · "X uses Y as a tool or a dependency."
+support 2 sessions · stated ×1, implied ×1 · confidence 0.93 (a corroboration heuristic)
+  distiller · from sess_3f · stated · 1 record: "Acme standardised on pnpm"
+  distiller · from sess_7a · implied · 1 record (historical)</code></pre>
+    </div>
+    <div>
+      <h3>How it works</h3>
+      <ul>
+        <li><b>Typed by the registry</b>: relation types are proposed and voted into the registry like entity types (the third distinct session promotes); a pending type's edges are written under its accepted parent with the requested type recorded; a <b>retired verb is refused</b> until the operator re-accepts it (the correction names it).</li>
+        <li><b>Declared endpoints only</b>: a relationship links two entities of the same extraction — never a stored entity the extraction did not declare (a declared name that is another entity's alias refuses the batch).</li>
+        <li><b>Evidence required</b>: a <code>stated</code>/<code>implied</code> edge must cite an observation of the same extraction that asserts the predicate — co-mention is not evidence; an <code>inferred</code> edge is a candidate, never written.</li>
+        <li><b>A contribution ledger</b>: one unit per edge per session (an agent's: per execution); the identity is checked before any convergence, so retries never inflate support; the confidence is a corroboration heuristic, never a probability.</li>
+        <li><b><code>knowledge_connect</code></b>: accepted verbs only (the refusal lists them), an unresolved id is a dangling reference, a missing endpoint by name is created and reported, all in one transaction.</li>
+      </ul>
+      <div class="when"><b>When it works</b> — the Memory view's Graph pane: a chip per relationship opens the inspector (status, basis mix, support, the evidence records; "evidence not recorded" for edges written before this slice). Frozen governance fixtures prove the rules without a model.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <h2>Semantic recall — hybrid retrieval, for real</h2>
+  <div class="flow">
+    <div class="box">query</div><span class="arrow">→</span>
+    <div class="box">BM25 lane <small>native FTS (porter stemmer)</small></div>
+    <div class="box">vector lane <small>bge-small-en-v1.5, 384-d, local ONNX</small></div><span class="arrow">→</span>
+    <div class="box">RRF fusion <small>config weights</small></div><span class="arrow">→</span>
+    <div class="box">utility blend <small>recency ⊕ confidence ⊕ mentions</small></div><span class="arrow">→</span>
+    <div class="box">rerank <small>pluggable; off</small></div><span class="arrow">→</span>
+    <div class="box">MMR diversify <small>λ; over stored embeddings</small></div>
+  </div>
+  <div class="cols">
+    <div>
+<pre><code><span class="c"># once, explicitly — never automatic</span>$ zbot daemon setup
+→ zbotd --setup: fetch the pinned ONNX Runtime (NuGet; the version the Go binding targets, 1.31.0 today)
+  + bge-small-en-v1.5 (Hugging Face), every digest pinned,
+  staged → verified → smoke-embedded → moved into place
+
+$ zbot daemon status
+memory: embeddings on  model bge-small-en-v1.5  pending 0
+
+GET /healthz → {"memory":{"embeddings":{
+  "model":"BAAI/bge-small-en-v1.5","producer":"on","reason":""}}}</code></pre>
+    </div>
+    <div>
+      <h3>How & when</h3>
+      <ul>
+        <li>The daemon attaches the producer only when the model maps, the five files fastembed opens are complete, the runtime is installed, init succeeds and a smoke embedding works. Otherwise <code>producer: off</code> with a closed reason: <code>cold_cache</code>, <code>init_failed</code>, <code>no_model</code>.</li>
+        <li>The vector lane ranks by <code>ORDER BY distance</code> (the engine returns insertion order — fixed), MMR uses the normalized fused score as relevance, <code>FLOAT[]</code> reads back as float32 (fixed).</li>
+        <li>The worker drains the backfill at start, survives a poison record, and <code>Close</code> never releases the model under a live recall.</li>
+      </ul>
+      <div class="when"><b>Measured</b> — real-mode harness (<code>task test:alaya:recall:real</code>): paraphrase fixtures nDCG@10 <b>0.938</b>, core cases <b>0.877</b>; the plain suite runs on a deterministic fake with floors.</div>
+      <div class="when not"><b>Not</b> — no reranker yet (no Go cross-encoder); macOS runtime entry path unverified; linux-arm64 not provisioned by the setup.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <h2>Model providers & catalog</h2>
+  <p class="sub">Providers are files under <code>~/.zbot/config/providers/</code> (or <code>config.yaml</code>); changes apply without a restart; credential values live only in the OS keyring.</p>
+  <div class="cols">
+    <div>
+<pre><code><span class="c">~/.zbot/config/providers/zai.yaml</span>
+name: zai
+type: openai-compatible
+base_url: https://api.z.ai/api/coding/paas/v4
+<span class="c"># api_key: NOT here — the form stores it in the keyring once</span>
+
+POST /api/providers                <span class="c"># create (managed file)</span>
+GET  /api/providers/zai/models     <span class="c"># discovery, typed failures</span>
+POST /api/providers/zai/models/refresh
+GET  /api/models                   <span class="c"># the cross-provider catalog</span></code></pre>
+    </div>
+    <div>
+      <h3>How & when</h3>
+      <ul>
+        <li><b>Managed vs declared</b>: files created in Settings are hot-applied; providers in <code>config.yaml</code> are read-only with a badge and restart semantics.</li>
+        <li><b>Mutations are compensating, not transactional</b>: a failed rename re-keys the keyring entry back.</li>
+        <li><b>Discovery</b> of an OpenAI-compatible <code>/models</code> returns typed reasons (<code>provider</code>, <code>daemon</code>, <code>unknown</code>); the catalog holds per-provider lists in memory, refreshed manually and explicitly.</li>
+        <li>An unavailable keyring fails with typed guidance; behavior is verified without live services.</li>
+      </ul>
+      <div class="when"><b>When</b> — Settings → Providers is live: add, edit (rename re-keys), delete (cleans the keyring), test.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <h2>OpenAI-compatible channel</h2>
+  <p class="sub">The daemon also <i>exposes</i> an OpenAI-compatible chat endpoint, so any OpenAI client can drive a Karta session.</p>
+<pre><code>GET /v1/models
+POST /v1/chat/completions
+{ "model": "openai/gpt-6.2-sol",
+  "messages": [{"role":"user","content":"Summarize ward:pricing"}],
+  "stream": true }</code></pre>
+  <div class="when"><b>How</b> — the same engine, the same session store and the same Timeline events; the request guard treats <code>/v1</code> like every mutation (token when configured; Host/Origin checks on an exposed bind). <b>When</b> — a bearer is required if <code>server.api_token</code> is set.</div>
+</section>
+
+<!-- 19 -->
+<section class="slide">
+  <h2>MCP servers</h2>
+  <p class="sub">MCP server files under <code>~/.zbot/config/mcps/</code>; CRUD applies immediately; a connection probe; per-server enablement; import from pasted raw documentation.</p>
+  <div class="cols">
+    <div>
+<pre><code><span class="c">~/.zbot/config/mcps/brave-mcp.yaml</span>
+command: npx
+args: ["-y", "@brave/brave-search-mcp-server",
+       "--transport", "stdio"]
+env:
+  BRAVE_API_KEY: <span class="n">&lt;your key — the file is yours; keep it so&gt;</span>
+
+POST /api/mcps/import   <span class="c"># paste a README → classified servers</span>
+POST /api/mcps/{name}/test
+PATCH /api/mcps/{name}  <span class="c"># enable/disable — live</span></code></pre>
+    </div>
+    <div>
+      <h3>How & when</h3>
+      <ul>
+        <li>Each imported server is independent: one bad block never fails the others; outcomes are per server.</li>
+        <li>A field policy and key-to-name normalization turn heterogeneous docs into the file shape above; raw text is handled (not just JSON).</li>
+        <li>The probe starts the server, lists tools and reports typed reasons; a disabled server is never started.</li>
+      </ul>
+      <div class="when"><b>When</b> — Settings → MCP is live; intent analysis can recommend MCP tools semantically for a run.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide">
+  <h2>Skills & the marketplace</h2>
+  <div class="flow">
+    <div class="box">search <small>POST /api/skills/marketplace/search</small></div><span class="arrow">→</span>
+    <div class="box" style="border-color:var(--warn)">preview <small>MANDATORY — binds the reviewed bytes</small></div><span class="arrow">→</span>
+    <div class="box">install <small>staged, not live</small></div><span class="arrow">→</span>
+    <div class="box">commit <small>the staged bytes go live</small></div><span class="arrow">→</span>
+    <div class="box">provenance <small>source, digest, time</small></div>
+  </div>
+  <div class="cols">
+    <div>
+<pre><code>~/.zbot/skills/prompt-craft/SKILL.md
+---
+name: prompt-craft
+description: When to use: writing or repairing prompts…
+---
+<summary>…</summary>      <span class="c"># progressive disclosure: body on demand</span></code></pre>
+      <p class="small">Skill CRUD applies immediately; the body is retrievable; the engine's skill middleware provisions skills into the context — never fetched from the network at run time.</p>
+    </div>
+    <div>
+      <ul>
+        <li>One safety envelope for all remote content: nothing runs or loads before a preview bound the exact bytes; an install is staged until committed.</li>
+        <li>Archive (<code>.zip</code>/<code>.tar</code>) import with the same preview→commit lifecycle.</li>
+        <li>Packaging keys in frontmatter (e.g. <code>license</code>, <code>version</code>) are tolerated.</li>
+      </ul>
+      <div class="when"><b>When</b> — Settings → Skills is live (list, create, edit, delete, marketplace import). Seeded examples (five prompt-craft skills) are yours after first write.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide">
+  <h2>Hooks — Claude Code–style lifecycle guards</h2>
+  <div class="cols">
+    <div>
+<pre><code><span class="c">~/.zbot/hooks/guard.yaml</span>
+event: PreToolUse          <span class="c"># PreToolUse | PostToolUse | PreCompact</span>
+matcher: "execute|write_file"   <span class="c"># | SessionStart | SessionEnd | SubagentStop</span>
+command: ~/.zbot/scripts/guard.sh   <span class="c"># JSON payload on stdin</span>
+timeout_ms: 5000</code></pre>
+    </div>
+    <div>
+      <table>
+        <tr><th>Exit code</th><th>Meaning</th></tr>
+        <tr><td><code>0</code></td><td>Allow (JSON on stdout may modify args or inject context)</td></tr>
+        <tr><td><code>2</code></td><td><b>Block</b> — stderr returns to the agent as a recoverable tool error</td></tr>
+        <tr><td>other non-zero</td><td>Warn: a <code>hook_decision</code> event on the Timeline, continue</td></tr>
+      </table>
+      <p class="small">Tool calls pass through hooks; every decision is observable. Hook manifests load with per-file error isolation and hot-reload.</p>
+      <div class="when"><b>Example</b> — a <code>PreToolUse</code> guard on <code>execute</code> that exits 2 when the command mentions <code>rm -rf</code>: the agent sees your stderr and recovers; the tree shows the block.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide">
+  <h2>Cron scheduler</h2>
+  <p class="sub">Schedules are registry-defined (CRUD on the contract) and live in the main navigation; a fire starts a goal run in a per-schedule session.</p>
+<pre><code>POST /api/schedules
+{ "name": "nightly-ward-lint",
+  "schedule": "0 3 * * *",          <span class="c"># 5-field cron or @descriptor</span>
+  "agent": "warden", "model": "openai/gpt-6.1-sol",
+  "goal": "Lint every ward and log misses to log.md",
+  "missed_policy": "skip" }         <span class="c"># what happens after downtime</span>
+
+GET /api/schedules → [{ …, "next_fire": "…", "last_outcome": "fired|skipped|…" }]</code></pre>
+<div class="when"><b>How</b> — the scheduler computes <code>next_fire</code>, records its last decision, and honours the missed policy after a downtime gap. <b>When</b> — the daemon is running; a fire is a normal goal run (cancellable, streamed, distilled later like any session).</div>
+</section>
+
+<!-- 23 -->
+<section class="slide">
+  <h2>Settings & the desktop shell</h2>
+  <div class="cols">
+    <div>
+      <h3>Appearance & layout</h3>
+      <ul>
+        <li>Five measured themes — <b>Graphite</b> (default), Violet, Amber, Teal, High Contrast — in light, dark or system scheme; every theme is measured for contrast; the picker is keyboard-operable.</li>
+        <li>Two independently collapsible, resizable sidebars (ward rail + context panel), keyboard parity for resizing, panel toggles by shortcut with focus recovery; live indicators never blink indefinitely.</li>
+        <li>The daemon remembers theme, scheme and layout (<code>GET/PUT /api/ui/preferences</code>, stored in <code>~/.zbot/config/ui.yaml</code>); without a daemon the shell works on defaults and writes nothing to the browser.</li>
+        <li>Ward rail <b>peek</b>: hover or <span class="kbd">→</span> on a ward icon.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Live sections (over the contract, never fixtures)</h3>
+      <table>
+        <tr><td><b>Providers</b></td><td>add/edit/delete, test, discovery — keys in the keyring</td></tr>
+        <tr><td><b>MCP · Skills</b></td><td>live management, probe, marketplace import</td></tr>
+        <tr><td><b>Agents</b></td><td>the roster with load errors</td></tr>
+        <tr><td><b>Advanced</b></td><td>Distillation (model, on/off) · Intent analysis (test) · Semantic recall (producer state) · Knowledge types (quota, evidence, decisions) · honest previews for Logging</td></tr>
+      </table>
+      <p class="small">Draft lifecycle: edits are drafts until Apply; a refusal shows the daemon's reason verbatim.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 -->
+<section class="slide">
+  <h2>CLI & TUI</h2>
+  <div class="cols">
+    <div>
+<pre><code>$ zbot daemon start|status|setup
+$ zbot health
+$ zbot sessions list|show|watch
+$ zbot wards list
+$ zbot prefs get
+$ zbot tui [--session sess_7]</code></pre>
+      <p class="small">Rule 5.5b: <code>cmd/zbot</code> imports only the generated client (+ SSE) — it is <b>contract-only</b> and passes the client conformance suite as a client. <code>daemon setup</code> spawns <code>zbotd --setup</code> (the tokenizer's package init would otherwise write a cache on every CLI run).</p>
+    </div>
+    <div>
+      <h3>TUI keys</h3>
+      <p><span class="kbd">Tab</span>/<span class="kbd">Shift+Tab</span> move list → thread → composer · <span class="kbd">j</span>/<span class="kbd">k</span> or <span class="kbd">↑</span>/<span class="kbd">↓</span> navigate · <span class="kbd">Enter</span> open / send · <span class="kbd">i</span> compose · <span class="kbd">n</span> new session · <span class="kbd">Esc</span> back · <span class="kbd">q</span> leave the list · <span class="kbd">Ctrl+C</span> exit</p>
+      <h3>How it stays honest</h3>
+      <ul>
+        <li>Pure <code>tea.Model</code>: Cmds never touch the Model; every stream message names its session.</li>
+        <li>The same conformance scenarios run against the CLI, the TUI and the web (Playwright tags) — two-sided coverage, 18 scenarios.</li>
+      </ul>
+      <div class="when"><b>When</b> — the TUI observes and steers (composer, session switch) against a running daemon; <code>zbot daemon status</code> reports the memory producer and the registry state without a UI.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 -->
+<section class="slide">
+  <h2>The filesystem control plane</h2>
+  <p class="sub">The user's files <i>are</i> the configuration: zero hardcoded agents or tools; hot-reloaded via fsnotify (debounced); per-file error isolation.</p>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Home resolution</b> with a whole-root override (<code>ZBOT_HOME</code>); first-run bootstrap creates structure and seeds the example roster once (a marker file), never content over user files.</li>
+        <li><b>Strict loading</b>: an invalid <code>config.yaml</code> fails the start with the file and the key — no guessed defaults.</li>
+        <li><b>Self-healing tree</b>: missing directories are recreated on start.</li>
+        <li><b>Serialized write paths</b> for managed kinds (providers, MCPs, skills) so Settings and hand edits never interleave.</li>
+        <li>Engine knobs (run path, context budget), the Alaya section (extension directory, distiller model, recall settings), derived caches under the home.</li>
+      </ul>
+    </div>
+    <div>
+<pre><code>server:   { host: 127.0.0.1, port: 8787 }   <span class="c"># loopback only</span>
+engine: eino                                 <span class="c"># mandatory</span>
+wards:  { vault_root: ~/Documents/wards }     <span class="c"># absolute; never inside ~/.zbot</span>
+alaya:
+  provider: openai                             <span class="c"># the LLM the distiller uses</span>
+  embedding: { model: bge-small-en-v1.5 }      <span class="c"># advanced configuration</span>
+  recall:
+    weights: { keyword: 0.5, vector: 0.5 }     <span class="c"># the RRF lane weights</span>
+    halflife_days: 30                           <span class="c"># the recency term of the utility blend</span>
+    mmr_lambda: 0.7                             <span class="c"># relevance vs diversity</span>
+    rerank: false                               <span class="c"># pluggable stage, off until a reranker ships</span>
+  extension_dir: ~/.zbot/data/alaya/extensions  <span class="c"># the LadybugDB extensions (fts, vector)</span></code></pre>
+      <div class="when"><b>When</b> — edits to prompts, agents, skills, hooks and managed providers apply within the debounce window; <code>config.yaml</code> itself is restart-applied (and labelled so in the UI).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 -->
+<section class="slide">
+  <h2>Engine seam & compaction</h2>
+  <p class="sub">The orchestration framework (default CloudWeGo Eino ADK + DeepAgents) is isolated behind <code>domain.AgentEngine</code>; only engines under <code>engines/</code> may import Eino, and no shard imports an engine (a gate enforces it).</p>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Goal runs execute as store-backed sessions; the loop is bounded and tool-calling; tools arrive through a provider seam (hooks see every call).</li>
+        <li>Runs are cancellable; every step streams durable-first timeline events; the model context is budgeted.</li>
+        <li>Delegation executes as child runs on the same ADK spine.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Custom compaction</h3>
+      <p>An engine-agnostic algorithm (<code>shards/engine/compaction</code>) plugged in as middleware: it keeps <b>whole exchanges</b> within the model's window, emits <code>compaction_triggered</code> (visible), and honours <code>PreCompact</code> hooks (exit 2 blocks the compaction).</p>
+      <div class="when"><b>When</b> — automatically when the budgeted context would overflow; never mid-exchange; never silently.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 -->
+<section class="slide">
+  <h2>How we know it works</h2>
+  <table>
+    <tr><th>Gate</th><th>What it proves</th></tr>
+    <tr><td><code>CONTRACT_CHANGE=1 task codegen</code></td><td>Zero drift between <code>openapi.yaml</code> and both generated clients</td></tr>
+    <tr><td><code>go test -race ./...</code></td><td>All unit/integration tests on in-memory SQLite and fakes — zero live API calls; goroutine suites under the race detector</td></tr>
+    <tr><td><code>task test:alaya:ladybug</code></td><td>The real LadybugDB driver: vector ranking, the migration (v4 shape → v5), the rollback, the copy proof on a clone of the operator's graph</td></tr>
+    <tr><td><code>task test:alaya:recall:real</code></td><td>The real embedding model: nDCG@10 0.938 on paraphrase fixtures (opt-in, fails closed on a cold cache)</td></tr>
+    <tr><td>Client conformance suite</td><td>The same 18 scenarios against the CLI, the TUI and the web (Playwright tags) — a test, not a hope</td></tr>
+    <tr><td><code>task lint</code> · <code>task gates</code></td><td>0 lint issues over every module; mechanical gates: 500-LOC budget, banned names, context markers, test floor, AGENTS.md coverage, the constitution boundaries</td></tr>
+    <tr><td><code>task hygiene</code></td><td>The ratchet: dead code, files over budget, suppressed warnings, markers, panics — numbers that only go down, and fail closed when they cannot measure</td></tr>
+    <tr><td><code>task verify</code></td><td>All of the above end-to-end, with the dev stack stopped — green on the final tree</td></tr>
+  </table>
+  <p class="small">Process: OpenSpec (propose → adversarial review → apply → Definition-of-Done review → confirmation rounds → verify → archive). The last slice took six review rounds (7 → 8 → 5 → 1 → 0 → 0 P1s); every finding folded with a test that fails without the fix.</p>
+</section>
+
+<!-- 28 -->
+<section class="slide">
+  <h2>Honest limits — when things do not work (yet)</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><span class="tag warn">by design</span> No cloud, no multi-tenant, no mobile; messaging channels (WhatsApp/Signal/Slack) are Day-2 — the seam exists, the plugins do not.</li>
+        <li><span class="tag warn">by design</span> The web client sends no bearer: a daemon that requires a token refuses registry changes from the browser (the card says so); decide from the CLI or a loopback daemon.</li>
+        <li><span class="tag warn">by design</span> Wards are read-only in the UI; sandboxed execution is a future slice.</li>
+        <li><span class="tag warn">by design</span> Relation-type proposals, rename and graph traversal are slice 3 (<code>distill-relations</code>).</li>
+        <li><span class="tag bad">gap</span> <code>chat.default-model</code> — the one open contract gap; <code>analysis.precedence</code> deferred; <code>tokenizer.cache-location</code> partial.</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><span class="tag bad">not yet</span> No cross-encoder reranker (fastembed-go has none); MMR runs without it.</li>
+        <li><span class="tag bad">unverified</span> The macOS ONNX runtime entry path; linux-arm64 is not provisioned by the setup.</li>
+        <li><span class="tag bad">follow-up</span> The embedding worker also embeds resource-index records (no kind predicate); kind-scoped recalls draw vector candidates from a kind-agnostic top-100.</li>
+        <li><span class="tag bad">known</span> The tokenizer library logs its cache dir to stderr and creates <code>~/.cache/tokenizer</code> on import (pinned under the home for launched daemons).</li>
+        <li><span class="tag warn">operator's</span> A stale daemon binary keeps old wire kinds — rebuild (<code>task build:daemon</code>) or drop it.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small" style="margin-top:24px">Sources: <code>docs/product/product-context.md</code>, <code>openspec/specs/*</code> (38 capabilities), <code>contracts/openapi.yaml</code> 0.4.0, <code>docs/development/cli.md</code>, the archived changes under <code>openspec/changes/archive/</code>.</p>
+</section>
+
+</div>
+<div class="hud">
+  <span id="counter">1 / 28</span>
+  <div class="progress"><i id="bar"></i></div>
+  <span><span class="kbd">←</span> <span class="kbd">→</span> navigate · <span class="kbd">P</span> print</span>
+</div>
+</div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.getElementById('stage').scrollTop = 0;
+    location.hash = 'slide-' + (i + 1);
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'p' || e.key === 'P') window.print();
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-go]');
+    if (a) { e.preventDefault(); show(+a.dataset.go); return; }
+    if (e.target.closest('a, code, kbd, pre')) return;
+    if (e.clientX > window.innerWidth * 0.6) show(i + 1); else if (e.clientX < window.innerWidth * 0.25) show(i - 1);
+  });
+  const m = location.hash.match(/slide-(\d+)/);
+  show(m ? +m[1] - 1 : 0);
+</script>
+</body>
+</html>

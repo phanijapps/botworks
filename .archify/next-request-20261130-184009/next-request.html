@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Karta · Make the next request fit</title>
+<style>
+:root{color-scheme:dark;--page:#101720;--panel:#1a2533;--ink:#f3f7fd;--sub:#bccce0;--line:#58708c;--keep:#87bcfc;--old:#f3b968;--tools:#c8aef9;--ref:#68dabc;font:16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink)}main{max-width:60rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font-size:clamp(2rem,6vw,3.65rem);line-height:1.07;letter-spacing:-.048em;margin:.35rem 0 .75rem;max-width:20ch}h2,p{margin:.25rem 0}.tag{font-size:.8rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:var(--ref)}.sub{color:var(--sub);max-width:66ch}section{margin-top:1.25rem;background:var(--panel);padding:clamp(.9rem,3vw,1.4rem);border:1px solid var(--line);border-radius:.85rem}.controls,.legend,.top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.top{justify-content:space-between;margin-bottom:1.45rem}.controls{margin-top:1rem}button{font:inherit;font-weight:700;background:#2d4058;color:var(--ink);border:1px solid #8299b5;border-radius:.5rem;padding:.35rem .75rem;min-height:44px;cursor:pointer}button.primary{background:var(--ref);color:#102724;border-color:var(--ref)}button[aria-disabled=true]{opacity:.6;cursor:default}button:focus-visible{outline:3px solid white;outline-offset:3px}.scenarios button[aria-pressed=true]{border:2px solid var(--ref);color:var(--ref)}.count{font-variant-numeric:tabular-nums;font-weight:750}.bar{height:2.8rem;display:flex;position:relative;background:#101720;border:1px solid var(--line);border-radius:.45rem;isolation:isolate;overflow:visible}.block{flex:none;transition:width .75s ease;width:0}.keep{background:var(--keep)}.old{background:var(--old)}.tools{background:var(--tools)}.ref{background:var(--ref)}.stopline{position:absolute;inset:0 auto 0 90.909%;border-left:3px solid white;z-index:2}.stopline span{position:absolute;right:.25rem;bottom:100%;white-space:nowrap;font-size:.75rem}.legend{padding:0;list-style:none;column-gap:1rem;font-size:.85rem}.legend li{display:flex;align-items:center;gap:.4rem}.swatch{width:.78rem;height:.78rem;border-radius:.15rem}.step{min-height:8rem;border-top:1px solid var(--line);padding-top:.75rem}.step h2{font-size:1.28rem}.step p{max-width:68ch}.verdict{font-weight:750;color:var(--ref)}footer{margin-top:1rem;color:var(--sub);font-size:.93rem}@media(prefers-reduced-motion:reduce){.block{transition:none}}
+</style></head><body><main>
+<header><p class="tag">Karta · Proposed behavior</p><h1>Make the next request fit before sending it</h1><p class="sub">A tool just returned. Watch what Karta counts, what it can shorten, and when it sends nothing. This same check runs for a subagent and for the orchestrator, using each run’s own limit.</p></header>
+<div class="controls scenarios" aria-label="Example"><button id="fit" type="button" aria-pressed="true">Example: can make room</button><button id="blocked" type="button" aria-pressed="false">Example: cannot make room</button></div>
+<section aria-label="Next request simulation">
+<div class="top"><strong>Next model request</strong><span class="count" id="count"></span></div>
+<div class="bar" id="bar" role="img"><div class="block keep"></div><div class="block old"></div><div class="block tools"></div><div class="block ref"></div><div class="stopline"><span>100k limit</span></div></div>
+<ul class="legend" aria-label="Parts of the request"><li><i class="swatch keep"></i> Task + work we must keep</li><li><i class="swatch old"></i> Older result with saved evidence</li><li><i class="swatch tools"></i> Tool definitions</li><li><i class="swatch ref"></i> Approved evidence reference</li></ul>
+<div class="step" role="status" aria-atomic="true"><p class="tag" id="index"></p><h2 id="title"></h2><p id="detail"></p><p class="verdict" id="verdict"></p></div>
+<div class="controls" aria-label="Playback"><button class="primary" id="play" type="button">Play</button><button id="back" type="button">Previous</button><button id="next" type="button">Next</button><button id="reset" type="button">Reset</button></div>
+</section>
+<footer>Token counts are made up to show the behavior. The white line is the example input limit. Nothing in this animation changes Karta or runs a tool.</footer>
+</main><script>
+const examples = {
+fit: [
+  [[46,32,0,0], 'Tool finishes', 'The message history alone looks like 78k. The tool has already run, and its result is saved.', 'Not sent yet.'],
+  [[46,32,26,0], 'Count what would actually be sent', 'Add the tool definitions. Now the request is 104k, above the 100k limit. The old message-only check can miss this.', 'Hold the request. Nothing goes to the model.'],
+  [[46,0,26,5], 'Make room once', 'Replace an older result with its approved evidence reference. Keep the task, instructions, newest full tool exchange, and tool definitions. The saved result is not deleted.', 'No search is run again.'],
+  [[46,0,26,5], 'Count again, then send', 'The same request now measures 77k. Send it and continue the same run. When the orchestrator later prepares its own request, it does the same check.', 'Fits. One request goes to the model.']
+],
+blocked: [
+  [[78,0,0,0], 'Tool finishes', 'This time the 78k is all required: the instructions, task, and newest complete tool exchange.', 'Not sent yet.'],
+  [[78,0,26,0], 'Count what would actually be sent', 'The tool definitions bring the request to 104k. Nothing older can be safely replaced.', 'Hold the request. Nothing goes to the model.'],
+  [[78,0,26,0], 'There is nothing safe to cut', 'Karta does not drop needed evidence or split a tool call from its result just to get under the line.', 'Still over. Nothing goes to the model.'],
+  [[78,0,26,0], 'Tell the parent why the child stopped', 'The parent gets a failed result, not a made-up answer or a child that stays marked as working. Saved work remains available through its existing approved paths.', 'Stops here. No model call and no repeated search.']
+]};
+const get = id => document.getElementById(id);
+const blocks = document.querySelectorAll('.block');
+let scenario = 'fit', index = 0, timer = null;
+function stop() { if (timer !== null) clearInterval(timer); timer = null; }
+function render() {
+  const steps = examples[scenario], [sizes,title,detail,verdict] = steps[index];
+  const total = sizes.reduce((sum,size) => sum + size, 0);
+  blocks.forEach((block,i) => block.style.width = `${sizes[i] / 110 * 100}%`);
+  get('count').textContent = `${total}k / 100k input`;
+  get('bar').setAttribute('aria-label', `${total}k of 100k: ${sizes[0]}k required, ${sizes[1]}k older result, ${sizes[2]}k tool definitions, ${sizes[3]}k evidence reference.`);
+  get('index').textContent = `Step ${index+1} of ${steps.length}`;
+  get('title').textContent = title; get('detail').textContent = detail; get('verdict').textContent = verdict;
+  get('back').setAttribute('aria-disabled', index === 0);
+  get('next').setAttribute('aria-disabled', index === steps.length-1);
+  get('play').textContent = timer !== null ? 'Pause' : index === steps.length-1 ? 'Replay' : 'Play';
+  for (const id of Object.keys(examples)) get(id).setAttribute('aria-pressed', id === scenario);
+}
+for (const id of Object.keys(examples)) get(id).onclick = () => { stop(); scenario = id; index = 0; render(); };
+for (const [id,delta] of [['back',-1],['next',1]]) get(id).onclick = () => {
+  const target = index+delta;
+  if (target < 0 || target >= examples[scenario].length) return;
+  stop(); index = target; render();
+};
+get('reset').onclick = () => { stop(); index = 0; render(); };
+get('play').onclick = () => {
+  if (timer !== null) stop();
+  else {
+    const last = examples[scenario].length-1;
+    if (index === last) index = 0;
+    timer = setInterval(() => { index++; if (index === last) stop(); render(); }, 3300);
+  }
+  render();
+};
+render();
+</script></body></html>

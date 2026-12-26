@@ -1,0 +1,9 @@
+{
+  "source": "https://example.invalid/api.json",
+  "fetched_at": "2026-12-07T00:00:00Z",
+  "sha256": "3c7e8e9ce8fe8fefd65f0c6daf1ea05e2aa87b4361236df90c410e7d46dba03a",
+  "raw_sha256": "5b987fb9d74c34eee680bede2cd5833dad2c4c0de07f3ca87e272e5ddbaf15f8",
+  "vendors": 6,
+  "models": 9,
+  "generator": "modelsdev/cmd/bundle@1"
+}

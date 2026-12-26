@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Karta research compaction · proposed design",
+    "output": ".archify/sequence-karta-compaction-20261130-180611/karta-compaction.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "participants": [
+    { "id": "parent", "type": "backend", "label": "Orchestrator", "sublabel": "parent run" },
+    { "id": "child-a", "type": "backend", "label": "Subagent A", "sublabel": "continues" },
+    { "id": "child-b", "type": "backend", "label": "Subagent B", "sublabel": "cannot fit" },
+    { "id": "tools", "type": "external", "label": "Research tools", "sublabel": "search and read" },
+    { "id": "store", "type": "database", "label": "Local evidence", "sublabel": "transcript and files" },
+    { "id": "model", "type": "cloud", "label": "Model provider", "sublabel": "routed per run" }
+  ],
+  "segments": [
+    { "from": 148, "to": 226, "label": "1 · Dispatch" },
+    { "from": 235, "to": 720, "label": "2 · Subagent A makes room and continues" },
+    { "from": 737, "to": 908, "label": "3 · Subagent B cannot fit: terminal handoff" },
+    { "from": 925, "to": 1160, "label": "4 · Parent compacts before synthesis" }
+  ],
+  "messages": [
+    { "id": "dispatch-a", "from": "parent", "to": "child-a", "y": 171, "label": "Research brief", "variant": "emphasis" },
+    { "id": "dispatch-b", "from": "parent", "to": "child-b", "y": 206, "label": "Separate research brief", "variant": "emphasis" },
+    { "id": "search", "from": "child-a", "to": "tools", "y": 260, "label": "Run the next tool batch" },
+    { "id": "results", "from": "tools", "to": "child-a", "y": 297, "label": "Results and errors", "variant": "return" },
+    { "id": "save-a", "from": "child-a", "to": "store", "y": 335, "label": "Save results; offload payloads > 12 KiB", "note": "Small results stay in the transcript. Large files get scoped IDs; the child keeps short receipts." },
+    { "id": "checkpoint-a", "from": "child-a", "to": "store", "y": 437, "label": "Save the new checkpoint and kept boundary", "note": "Measure the assembled request. Near the cap: collapse repeated errors, prune stale work, and summarize older context only if needed. Keep the goal, evidence references and newest complete tool exchange." },
+    { "id": "continue-a", "from": "child-a", "to": "model", "y": 551, "label": "Recheck including tools → fits → continue", "variant": "emphasis", "note": "Use A’s routed limits. No completed tool runs again." },
+    { "id": "next-a", "from": "model", "to": "child-a", "y": 618, "label": "Next step or final findings", "variant": "return" },
+    { "id": "handoff-a", "from": "child-a", "to": "parent", "y": 670, "label": "Findings + refs", "variant": "return" },
+    { "id": "checkpoint-b", "from": "child-b", "to": "store", "y": 762, "label": "Save terminal checkpoint and approved evidence", "note": "B runs the same loop. The rebuilt request still exceeds B’s own input cap. Do not call the model." },
+    { "id": "handoff-b", "from": "child-b", "to": "parent", "y": 850, "label": "Failed handoff + partial refs", "variant": "return", "note": "The parent stops waiting. No automatic redispatch." },
+    { "id": "parent-read", "from": "parent", "to": "store", "y": 950, "label": "Read approved evidence by scoped ID", "note": "A bounded slice can outlive its child run. Read only what synthesis needs." },
+    { "id": "parent-model", "from": "parent", "to": "model", "y": 1040, "label": "Parent compacts and rechecks its own request", "variant": "emphasis", "note": "If it fits, synthesize from saved evidence. If it cannot fit, save a checkpoint and report the blocker." },
+    { "id": "report", "from": "model", "to": "parent", "y": 1122, "label": "Report with sources and explicit evidence gaps", "variant": "return" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Two budgets, two jobs", "items": ["12 KiB is the proposed per-result file threshold, not a token budget.", "The request check includes instructions, history, tool definitions and injected context."] },
+    { "dot": "emerald", "title": "One audit, smaller model view", "items": ["Files: ~/.zbot/temp/<session>/<execution>/. The audit remains intact.", "A reread adds a bounded slice for one step, not another permanent copy."] },
+    { "dot": "amber", "title": "How to read this trace", "items": ["Illustrative outcomes, not measured timing or a concurrency guarantee.", "Pi informs the checkpoint boundary; Codex the rebuilt history; AgentZero the cheap pruning pass."] }
+  ]
+}

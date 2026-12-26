@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Karta · A research run, link by link</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;--bg:#0e1520;--panel:#172333;--border:#425874;--ink:#f2f7ff;--muted:#b8c9de;--fixed:#a8d8ff;--old:#ffd298;--recent:#d8c5ff;--ref:#91efcf;--warn:#ffb8ac}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:70rem;margin:auto;padding:clamp(1rem,4vw,2.75rem)}p,h1,h2,h3{margin:0}h1{font-size:clamp(2rem,5vw,3.45rem);line-height:1.05;letter-spacing:-.047em;margin:.32rem 0 .65rem}.label{color:var(--ref);font-weight:800;font-size:.77rem;letter-spacing:.12em;text-transform:uppercase}.muted{color:var(--muted)}header>.muted{max-width:62ch}.panel{padding:clamp(.85rem,3vw,1.35rem);background:var(--panel);border:1px solid var(--border);border-radius:.9rem;margin-top:1.15rem}.scene-head,.controls,.pinned,.audit-row,.budget{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.scene-head,.budget{justify-content:space-between}.scene-head h2{font-size:1.13rem}.controls{margin:.6rem 0 1rem}button{font:inherit;font-weight:700;background:#283b54;border:1px solid #8199b5;color:var(--ink);border-radius:.52rem;min-height:44px;padding:.32rem .76rem;cursor:pointer}button.primary{background:var(--ref);border-color:var(--ref);color:#10291f}button[aria-disabled=true]{opacity:.65;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:3px}.budget{margin:.8rem 0 .35rem;padding:.5rem .65rem;background:#111a28;border-radius:.5rem;font-size:.86rem}.budget strong{font-variant-numeric:tabular-nums}.budget strong[data-over=true]{color:var(--warn)}.pinned{margin:.8rem 0;padding:.6rem .68rem;background:#132c42;border:1px solid #527ea3;color:var(--fixed);border-radius:.55rem;font-size:.88rem}.pinned strong{margin-right:auto}.pinned span{padding:.08rem .35rem;border:1px solid #557b98;border-radius:.3rem}.chain{list-style:none;display:flex;flex-wrap:wrap;gap:.48rem;padding:0;margin:.85rem 0 1rem;min-height:7.2rem}.node{display:flex;align-items:center;gap:.34rem;min-width:0;max-width:100%}.node-card{width:clamp(8.55rem,15.2vw,10.25rem);min-height:7.2rem;padding:.47rem .55rem;border:1px solid currentColor;border-radius:.62rem;background:#202e40;font-size:.87rem;overflow-wrap:anywhere}.node-card b,.node-card small,.node-card .tag{display:block}.node-card p{color:var(--ink);margin-top:.2rem}.node-card small{color:var(--muted);margin-top:.22rem}.tag{margin-top:.35rem;font-size:.72rem;font-weight:800}.tone-task{color:var(--fixed)}.tone-old{color:var(--old)}.tone-latest{color:var(--recent)}.tone-preview{color:var(--ref)}.arrow{color:#a8c2dd;font-size:1.24rem;line-height:1}.prune .node-card{border:2px dashed var(--old);background:#393127}.merge .node-card{border:2px dashed var(--ref);background:#1b3a37}.born .node-card{animation:add .7s cubic-bezier(.16,.78,.22,1) both}@keyframes add{from{opacity:.25;transform:translateY(.6rem) scale(.94)}to{opacity:1;transform:none}}.annotation{border-inline-start:3px solid var(--ref);padding:.45rem .65rem;background:#122b2a;border-radius:.35rem}.annotation h3{font-size:1.12rem;margin:.15rem 0 .23rem}.annotation p:last-child{max-width:75ch}.annotation .impact{color:var(--ref);font-weight:750;margin-top:.45rem}.audit-row{gap:.4rem;margin:.55rem 0}.audit-row span{border:1px solid #63819e;border-radius:.35rem;padding:.2rem .42rem;font-size:.82rem}.audit p,details p,footer{color:var(--muted)}summary{min-height:44px;display:list-item;padding:.55rem 0;color:var(--ref);cursor:pointer;font-weight:700}footer{margin:1rem 0;font-size:.85rem}noscript{color:var(--warn)}@media(max-width:450px){.node-card{width:clamp(6.8rem,34vw,8rem);min-height:7.4rem}.node{gap:.25rem}.chain{gap:.36rem}}@media(prefers-reduced-motion:reduce){.born .node-card{animation:none}}
+</style></head><body><main>
+<header><p class="label">Karta · Proposed behavior</p><h1>Watch a research run build its context</h1><p class="muted">Start with an empty conversation. Follow each link as the task and tool replies arrive. Then watch which text Karta takes out of the model’s view, and why.</p></header>
+<section class="panel" aria-label="Interactive context animation">
+<div class="scene-head"><h2>What the model sees next</h2><span class="muted">Same rules for parent and subagents</span></div>
+<div class="controls" aria-label="Playback"><button id="play" class="primary" type="button">Play from start</button><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button><button id="restart" type="button">Restart</button></div>
+<div class="pinned"><strong>Always stays · 24k</strong><span>System prompt</span><span>Tool definitions</span></div>
+<div class="budget"><strong id="used">24k / 100k</strong><span class="muted">Illustrative · aim for 80k, never send above 100k</span></div>
+<ol id="chain" class="chain" aria-label="Working conversation links in order"></ol>
+<div class="annotation" role="status" aria-atomic="true"><p class="label" id="step">Step 1 of 10</p><h3 id="title">Start with instructions and tools</h3><p id="detail"></p><p id="impact" class="impact"></p></div>
+<noscript>Enable JavaScript to step through the animation.</noscript>
+</section>
+<section class="panel audit" aria-labelledby="audit-title"><h2 id="audit-title">Saved record · a separate view</h2><p>Pruning changes the chain above. It does not delete these original replies.</p><div class="audit-row" id="audit-row"></div><details id="source-inspect" hidden><summary>Inspect the original reply A</summary><p>Reply A contains the bulletin’s first figure, <strong>401</strong>, and the rest of the bulletin. After A is shortened, the agent can still read its full text by approved reference. It doesn’t need to rerun the search.</p></details></section>
+<footer>This is an animated example, not a Karta run or a literal linked-list storage format. No searches or model calls run on this page.</footer>
+</main><script>
+const cards={
+ task:{name:'Task',body:'Reconcile indicator M',size:6,tone:'task'},
+ a:{name:'Tool round A',body:'Original bulletin: 401 + full text',size:19,tone:'old'},
+ b:{name:'Tool round B',body:'Independent estimate: 439 + full text',size:14,tone:'old'},
+ progress:{name:'Earlier work',body:'Comparisons, repeated reads and notes',size:18,tone:'old'},
+ latest:{name:'Latest round C',body:'Revision: 417 + full call and reply',size:30,tone:'latest'},
+ ap:{name:'Tool round A',body:'401 + approved link to full reply',size:5,tone:'preview'},
+ bp:{name:'Tool round B',body:'439 + approved link to full reply',size:4,tone:'preview'},
+ summary:{name:'One short summary',body:'401 (A), 439 (B); compare with revision C',size:8,tone:'preview'}
+};
+const growing=['task','a','b','progress','latest'];
+const trimmed=['task','ap','bp','progress','latest'];
+const compacted=['task','summary','latest'];
+const steps=[
+ {chain:[],audit:[],title:'Start with instructions and tools',detail:'The conversation is empty. The first 24k are the system prompt and tool definitions. These stay in every request and are never pruned.',impact:'No conversation links yet.'},
+ {chain:growing.slice(0,1),audit:[],title:'Add the user’s task',detail:'The user asks Karta to reconcile indicator M. Keep the actual task, not a rewritten guess at what the user meant.',impact:'Added: task (+6k).'},
+ {chain:growing.slice(0,2),audit:['A'],title:'The first tool reply arrives',detail:'A search finds the original bulletin: 401. Its call and reply form one complete tool round. The full reply is saved.',impact:'Added: tool round A (+19k).'},
+ {chain:growing.slice(0,3),audit:['A','B'],title:'An independent source disagrees',detail:'The second source reports 439. Keep both sources. A short summary must not settle the disagreement by dropping one.',impact:'Added: tool round B (+14k).'},
+ {chain:growing.slice(0,4),audit:['A','B'],title:'Working notes accumulate',detail:'The agent compares sources, makes notes and rereads some material. The notes still occupy part of the next request.',impact:'Added: earlier work (+18k).'},
+ {chain:growing,audit:['A','B','C'],title:'A new reply pushes the next request over the limit',detail:'A new tool round finds a revision: 417. Count the entire assembled request before calling the model. At 111k, hold it.',impact:'Added: latest round C (+30k). Nothing sent.'},
+ {chain:growing,audit:['A','B','C'],marks:{a:['prune','Shrink reply body'],b:['prune','Shrink reply body'],latest:['','Keep this exchange']},title:'Mark exactly what can be pruned',detail:'A and B have approved links to their originals. Shorten their reply bodies, not their calls, source IDs, or evidence links. Leave the newest exchange alone.',impact:'Selected: A’s and B’s long reply bodies. No change to the saved record.'},
+ {chain:trimmed,audit:['A','B','C'],marks:{ap:['','19k → 5k'],bp:['','14k → 4k']},title:'Swap two full bodies for two short previews',detail:'The calls and matching replies remain in the same order. A keeps 401 and its link; B keeps 439 and its link. At 87k we fit, but are still above the 80k target for leaving room to work.',impact:'Pruned 24k: 14k from A and 10k from B. If this had reached the target, skip summarizing.'},
+ {chain:trimmed,audit:['A','B','C'],marks:{ap:['merge','Send to summary'],bp:['merge','Send to summary'],progress:['merge','Send to summary'],task:['','Keep verbatim'],latest:['','Keep this exchange']},title:'Select only the older links for the compaction prompt',detail:'Send the three marked cards to compaction.md, plus the previous summary if there is one. Don’t send the pinned system prompt, tool definitions, exact task, or latest tool round as things to rewrite.',impact:'Three older links (27k) → one summary. Check both requests have room before calling.'},
+ {chain:compacted,audit:['A','B','C'],marks:{summary:['','27k → 8k'],latest:['','Still intact']},title:'Reconnect the chain and continue',detail:'Accept the summary only after recounting. The next request is now: unchanged system and tools, exact task, one short summary, and the whole latest exchange. Send it. No search runs twice.',impact:'Pruned 19k more. Both older source references and the revision remain accessible.'}
+];
+const el=id=>document.getElementById(id);let index=0,timer=null;
+function stop(){if(timer!==null)clearInterval(timer);timer=null;}
+function render(){
+ const s=steps[index],parent=el('chain'),old=new Map(Array.from(parent.children,x=>[x.dataset.id,x]));
+ const nodes=s.chain.map((id,i)=>{
+   const c=cards[id];let li=old.get(id);
+   if(!li){li=document.createElement('li');li.dataset.id=id;const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='→';arrow.setAttribute('aria-hidden','true');const box=document.createElement('div'),name=document.createElement('b'),text=document.createElement('p'),size=document.createElement('small'),tag=document.createElement('span');box.className='node-card tone-'+c.tone;name.textContent=c.name;text.textContent=c.body;size.textContent=`${c.size}k`;tag.className='tag';box.append(name,text,size,tag);li.append(arrow,box);}
+   const [mode,label]=s.marks?.[id]??['',''];li.className=['node',mode,!old.has(id)?'born':''].filter(Boolean).join(' ');li.firstElementChild.hidden=i===0;li.querySelector('.tag').textContent=label;return li;
+ });
+ if(!nodes.length){const empty=document.createElement('li');empty.className='muted';empty.textContent='Empty conversation. The first task has not arrived yet.';nodes.push(empty);}
+ parent.replaceChildren(...nodes);
+ const count=24+s.chain.reduce((n,id)=>n+cards[id].size,0);el('used').textContent=`${count}k / 100k`;el('used').dataset.over=count>100;
+ el('step').textContent=`Step ${index+1} of ${steps.length}`;el('title').textContent=s.title;el('detail').textContent=s.detail;el('impact').textContent=s.impact;
+ const audit=s.audit.map(id=>{const chip=document.createElement('span');chip.textContent=`Full reply ${id} saved`;return chip});
+ if(!audit.length){const placeholder=document.createElement('p');placeholder.textContent='No tool replies received yet.';audit.push(placeholder);}
+ el('audit-row').replaceChildren(...audit);
+ const inspect=el('source-inspect');inspect.hidden=!s.audit.includes('A');if(inspect.hidden)inspect.open=false;
+ el('prev').setAttribute('aria-disabled',index===0);el('next').setAttribute('aria-disabled',index===steps.length-1);
+ el('play').textContent=timer!==null?'Pause':index===0?'Play from start':index===steps.length-1?'Replay':'Resume';
+}
+el('play').onclick=()=>{if(timer!==null)stop();else{if(index===steps.length-1)index=0;timer=setInterval(()=>{if(++index===steps.length-1)stop();render()},3550)}render();};
+for(const [id,delta] of [['prev',-1],['next',1]])el(id).onclick=()=>{if(index+delta<0||index+delta>=steps.length)return;stop();index+=delta;render();};
+el('restart').onclick=()=>{stop();index=0;render();};render();
+</script></body></html>

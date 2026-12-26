@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Karta makes room in the context window</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#18212e;--ink:#f0f5fc;--muted:#b6c6da;--line:#3e536d;--accent:#9ae9d1;--pinned:#70baf1;--evidence:#63d5b8;--recent:#c7abfc;--stale:#edba6c;--failed:#fa8f8f;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:67rem;margin:auto;padding:clamp(1rem,4vw,3rem)}h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.045em;max-width:18ch;margin:.35rem 0 .75rem}h2{font-size:1.1rem}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.13em;font-size:.78rem;font-weight:750}.lede,.muted,small{color:var(--muted)}.lede{max-width:66ch}.stage,.lane{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:clamp(.9rem,3vw,1.35rem)}.stage{margin:1.5rem 0 1rem;border-inline-start:4px solid var(--accent)}.stage h2{font-size:1.35rem;margin:.2rem 0}.stage p:not(.eyebrow){max-width:72ch}.controls,.legend,.lane-head{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.controls{margin-top:1rem}button{font:inherit;font-weight:680;color:var(--ink);background:#263549;border:1px solid #71869f;border-radius:.55rem;min-height:44px;padding:.35rem .8rem;cursor:pointer}button.primary{background:var(--accent);color:#102823;border-color:var(--accent)}button[aria-disabled=true]{opacity:.6;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:3px}.lane{margin:.8rem 0}.lane-head{justify-content:space-between}.count{font-weight:750;font-variant-numeric:tabular-nums}.track{margin-top:.65rem;position:relative;display:flex;isolation:isolate;height:2.5rem;background:#111923;border:1px solid #71869f;border-radius:.45rem;overflow:hidden}.segment{flex:none;width:0;transition:width .65s cubic-bezier(.2,.75,.25,1);border-inline-end:1px solid #10151d}.segment.empty{border:0}.pinned{background:var(--pinned)}.evidence{background:var(--evidence)}.recent{background:var(--recent)}.stale{background:var(--stale)}.failed{background:var(--failed)}.reserve{position:absolute;inset:0 0 0 83.333%;border-inline-start:3px solid white;background:repeating-linear-gradient(135deg,#29394c 0 6px,#1d2836 6px 12px)}.trigger{position:absolute;inset:0 auto 0 66.667%;border-inline-start:2px dashed white;filter:drop-shadow(0 0 2px #10151d)}.axis{display:grid;grid-template-columns:1fr auto 1fr;margin-top:.3rem;gap:.5rem;font-size:.78rem;color:var(--muted)}.axis span:last-child{text-align:right}.lane-note{margin-top:.45rem;color:var(--muted);font-size:.9rem}.legend{list-style:none;padding:0;margin:1rem 0;column-gap:1rem;font-size:.87rem}.legend li{display:flex;gap:.4rem;align-items:center}.swatch{width:.71rem;height:.71rem;border-radius:.15rem}.note{max-width:75ch;font-size:.9rem;color:var(--muted)}code{overflow-wrap:anywhere}a{color:var(--accent)}.foot{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem}
+@media(prefers-reduced-motion:reduce){.segment{transition:none}}
+</style>
+</head>
+<body><main>
+<header>
+<p class="eyebrow">Karta · Proposed design</p>
+<h1>Watch the context window fill, then make room</h1>
+<p class="lede">Both the subagent and the orchestrator check their next request. Watch old material leave the model’s view while instructions, sources, and the newest complete tool exchange stay.</p>
+</header>
+<section class="stage" aria-labelledby="step-name">
+<div role="status" aria-atomic="true"><p class="eyebrow" id="step-number">Step 1 of 8</p><h2 id="step-name">Start research</h2><p id="step-description">A subagent gets its brief and tools. The orchestrator has its own request budget.</p></div>
+<div class="controls" aria-label="Simulation controls">
+<button id="play" class="primary" type="button">Play</button><button id="back" type="button" aria-disabled="true">Previous</button><button id="next" type="button">Next</button><button id="reset" type="button">Reset</button>
+</div>
+</section>
+<section class="lane" id="child" aria-labelledby="child-title">
+<div class="lane-head"><h2 id="child-title">Research subagent</h2><span class="count"></span></div>
+<div class="track" role="img"></div><div class="axis" aria-hidden="true"><span>0</span><span>Dashed: compact at 80k</span><span>Solid: input cap 100k</span></div><p class="lane-note"></p>
+</section>
+<section class="lane" id="parent" aria-labelledby="parent-title">
+<div class="lane-head"><h2 id="parent-title">Orchestrator</h2><span class="count"></span></div>
+<div class="track" role="img"></div><div class="axis" aria-hidden="true"><span>0</span><span>Dashed: compact at 80k</span><span>Solid: input cap 100k</span></div><p class="lane-note"></p>
+</section>
+<ul class="legend" aria-label="Context contents">
+<li><i class="swatch pinned"></i> Instructions + tools</li><li><i class="swatch evidence"></i> Evidence + references</li><li><i class="swatch recent"></i> Newest tool exchange</li><li><i class="swatch stale"></i> Stale work + duplicate reads</li><li><i class="swatch failed"></i> Repeated errors</li>
+</ul>
+<p class="note"><strong>Illustrative tokens, not live usage.</strong> Each bar shows a 120k shared window: 100k for input and a hatched 20k reserved for generation. The dashed line is the compaction trigger, not a rejection. Real limits depend on the routed model.</p>
+<p class="note foot"><strong>Pruning changes what the model sees, not what Karta saved.</strong> Small results stay in the transcript; responses over 12 KiB are proposed to go under <code>~/.zbot/temp/&lt;session&gt;/&lt;execution&gt;/</code>. Both can be reread by scoped reference without repeating the tool.</p>
+</main>
+<script>
+const categories = [['pinned','instructions and tools'],['evidence','evidence and references'],['recent','newest tool exchange'],['stale','stale work and duplicate reads'],['failed','repeated errors']];
+const steps = [
+  ['Start research','The subagent gets its brief and tools. The orchestrator has its own request budget.',[18,0,0,0,0],[24,14,0,0,0]],
+  ['Tool results accumulate','Recent results add detail. Older plans, duplicate reads, and several copies of the same error also take up space.',[18,22,13,17,8],[24,14,0,0,0]],
+  ['The subagent crosses the trigger','After the tool batch, the assembled request reaches 94k. Karta checks it before asking the model for the next step.',[18,25,14,24,13],[24,14,0,0,0]],
+  ['Collapse repeated errors','Keep one actionable failure note. The original errors are still in the audit.',[18,25,14,24,2],[24,14,0,0,0]],
+  ['Prune stale work and compact older evidence','Drop duplicate reads and stale plans. Replace older detail with a bounded checkpoint and scoped references. Keep the newest complete tool exchange.',[18,17,14,1,2],[24,14,0,0,0]],
+  ['Continue, then hand off findings','The subagent resumes from the smaller request. It returns bounded findings and references. The orchestrator does not inherit the subagent’s working history.',[18,21,14,1,2],[24,22,9,0,0]],
+  ['The orchestrator crosses its trigger','The orchestrator reads only the evidence slices it needs. Along with its own earlier work, the assembled request now reaches 95k.',[18,21,14,1,2],[24,33,14,18,6]],
+  ['Compact again, then synthesize','The orchestrator shrinks its own request to 65k and writes from saved evidence. If protected material still could not fit, it would checkpoint and report the blocker rather than repeating tools.',[18,21,14,1,2],[24,24,14,2,1]]
+];
+const byId = id => document.getElementById(id);
+const lanes = ['child','parent'].map(id => {
+  const lane = byId(id), track = lane.querySelector('.track');
+  const segments = categories.map(([style]) => {
+    const segment = document.createElement('div');
+    segment.className = 'segment ' + style;
+    track.append(segment);
+    return segment;
+  });
+  for (const style of ['reserve','trigger']) {
+    const marker = document.createElement('div');
+    marker.className = style;
+    track.append(marker);
+  }
+  return {track, segments, count:lane.querySelector('.count'), note:lane.querySelector('.lane-note')};
+});
+const laneNotes = [
+  ['Brief loaded.','Waiting for bounded handoffs.'],
+  ['Old work is still inline.','No child transcript added.'],
+  ['Trigger crossed: hold the next model call.','No child transcript added.'],
+  ['94k → 83k. Still above the trigger.','No child transcript added.'],
+  ['83k → 52k. Recheck passed; resume the same run.','Waiting for the subagent’s findings.'],
+  ['Complete. Evidence remains available by reference.','Handoff added: findings and references only.'],
+  ['Finished; context shown at handoff.','Trigger crossed: hold synthesis.'],
+  ['Finished; context shown at handoff.','95k → 65k. Recheck passed; synthesize.']
+];
+let index = 0;
+let timer = null;
+function render() {
+  const [title, description, ...requests] = steps[index];
+  byId('step-number').textContent = `Step ${index + 1} of ${steps.length}`;
+  byId('step-name').textContent = title;
+  byId('step-description').textContent = description;
+  lanes.forEach(({track,segments,count,note}, n) => {
+    const values = requests[n];
+    const total = values.reduce((a,b) => a+b,0);
+    segments.forEach((segment, i) => {
+      segment.style.width = (values[i] / 120 * 100) + '%';
+      segment.classList.toggle('empty', values[i] === 0);
+    });
+    count.textContent = `${total}k / 100k input`;
+    track.setAttribute('aria-label', `${total}k input tokens: ${values.map((value,i) => `${value}k ${categories[i][1]}`).join(', ')}. Compact at 80k. 20k reserved for output.`);
+    note.textContent = laneNotes[index][n];
+  });
+  byId('back').setAttribute('aria-disabled', index === 0);
+  byId('next').setAttribute('aria-disabled', index === steps.length - 1);
+  byId('play').textContent = timer !== null ? 'Pause' : index === steps.length - 1 ? 'Replay' : 'Play';
+}
+function stop() { if (timer !== null) clearInterval(timer); timer = null; }
+byId('play').onclick = () => {
+  if (timer !== null) stop();
+  else {
+    if (index === steps.length - 1) index = 0;
+    timer = setInterval(() => {
+      index++;
+      if (index === steps.length - 1) stop();
+      render();
+    }, 2900);
+  }
+  render();
+};
+for (const [id, delta] of [['back',-1],['next',1]]) {
+  byId(id).onclick = () => {
+    if (index + delta < 0 || index + delta >= steps.length) return;
+    stop(); index += delta; render();
+  };
+}
+byId('reset').onclick = () => { stop(); index = 0; render(); };
+render();
+</script>
+</body>
+</html>

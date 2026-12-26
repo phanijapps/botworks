@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The fixture harness: the app's global stylesheets and its default
+     appearance, and nothing else — no app is mounted. The specs that
+     mount one component in isolation used to load '/' for its CSS and then
+     wipe document.body under the running app, whose components reacted to
+     their DOM being removed (effect_update_depth_exceeded — 17). Served by
+     the Vite dev server at /tests/fixtures/harness.html. -->
+<html lang="en" data-theme="graphite" data-scheme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Karta — fixture harness</title>
+    <script type="module">
+      import '/src/shared/styles/tokens.css';
+      import '/src/shared/styles/base.css';
+      import { applyColours, DEFAULT_THEME } from '/src/shared/styles/themes.ts';
+      // The default theme, in the scheme the shell's 'system' default resolves
+      // to here (Playwright runs dark) — as the app would apply it.
+      const scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.scheme = scheme;
+      window.__harnessReady = applyColours(document.documentElement, DEFAULT_THEME, scheme);
+    </script>
+  </head>
+  <body></body>
+</html>

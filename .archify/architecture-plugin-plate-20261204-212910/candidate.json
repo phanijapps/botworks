@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Karta's Socket Plate \u2014 four pieces, and the first one that needs the others",
+    "locale": "en",
+    "output": ".archify/architecture-plugin-plate-20261204-212910/plugin-plate.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "config",
+      "type": "backend",
+      "label": "Config Files",
+      "sublabel": "~/.zbot \u00b7 what's on",
+      "tag": "edit anytime",
+      "pos": [
+        26,
+        44
+      ],
+      "size": [
+        140,
+        62
+      ]
+    },
+    {
+      "id": "switchboard",
+      "type": "backend",
+      "label": "Switchboard",
+      "sublabel": "mount.go \u2014 the one front door",
+      "tag": "mountAll \u00b7 mountMemory \u00b7 mountEngine \u00b7 mountIntent",
+      "pos": [
+        255,
+        44
+      ],
+      "size": [
+        230,
+        66
+      ]
+    },
+    {
+      "id": "onoff",
+      "type": "backend",
+      "label": "On / Off",
+      "sublabel": "one piece at a time",
+      "tag": "never half-done",
+      "pos": [
+        602,
+        44
+      ],
+      "size": [
+        165,
+        66
+      ]
+    },
+    {
+      "id": "undo",
+      "type": "database",
+      "label": "Undo Stack",
+      "sublabel": "LIFO \u00b7 bindings withdraw first",
+      "tag": "consumers drain before undo",
+      "pos": [
+        832,
+        44
+      ],
+      "size": [
+        180,
+        62
+      ]
+    },
+    {
+      "id": "strip",
+      "type": "backend",
+      "label": "Socket Strip",
+      "sublabel": "\"registry\" \u00b7 \"memory\" \u00b7 \"engine\" \u2192 \"goal_engine\"",
+      "tag": "typed slots \u00b7 provider identity, never value equality",
+      "pos": [
+        200,
+        230
+      ],
+      "size": [
+        840,
+        74
+      ]
+    },
+    {
+      "id": "p-registry",
+      "type": "backend",
+      "label": "Registry",
+      "sublabel": "pieces/registrypiece",
+      "tag": "provider",
+      "pos": [
+        200,
+        410
+      ],
+      "size": [
+        150,
+        72
+      ]
+    },
+    {
+      "id": "p-memory",
+      "type": "database",
+      "label": "Memory",
+      "sublabel": "pieces/memorypiece",
+      "tag": "provider",
+      "pos": [
+        365,
+        410
+      ],
+      "size": [
+        150,
+        72
+      ]
+    },
+    {
+      "id": "p-engine",
+      "type": "security",
+      "label": "Engine",
+      "sublabel": "pieces/enginepiece (hub)",
+      "tag": "provider",
+      "pos": [
+        530,
+        410
+      ],
+      "size": [
+        155,
+        72
+      ]
+    },
+    {
+      "id": "p-intent",
+      "type": "messagebus",
+      "label": "Intent",
+      "sublabel": "pieces/intentpiece",
+      "tag": "NEEDS registry+memory+engine \u00b7 re-forms if any is replaced",
+      "pos": [
+        700,
+        410
+      ],
+      "size": [
+        225,
+        86
+      ]
+    },
+    {
+      "id": "p-next",
+      "type": "cloud",
+      "label": "Policy packages",
+      "sublabel": "modelrouting \u00b7 synthesis \u00b7 store",
+      "tag": "logic moved out of the root: 4,205 \u2192 2,700 LOC",
+      "pos": [
+        940,
+        410
+      ],
+      "size": [
+        175,
+        86
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "internal/compose \u2014 the plate (stdlib only)",
+      "wraps": [
+        "switchboard",
+        "onoff",
+        "undo",
+        "strip"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "config",
+      "to": "switchboard",
+      "label": "what's on",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "switchboard",
+      "to": "onoff",
+      "label": "mount"
+    },
+    {
+      "id": "c3",
+      "from": "onoff",
+      "to": "undo",
+      "label": "off \u2192 undo"
+    },
+    {
+      "id": "c4",
+      "from": "onoff",
+      "to": "strip",
+      "label": "publish / withdraw",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e1",
+      "from": "p-registry",
+      "to": "strip",
+      "label": "provides",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e2",
+      "from": "p-memory",
+      "to": "strip",
+      "label": "provides",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e3",
+      "from": "p-engine",
+      "to": "strip",
+      "label": "provides",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e4",
+      "from": "p-intent",
+      "to": "strip",
+      "label": "reads 3 \u00b7 provides goal_engine",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e5",
+      "from": "p-next",
+      "to": "strip",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Four pieces on the plate",
+      "items": [
+        "Registry, Memory, Engine: providers \u2014 turn on, publish, turn off cleanly",
+        "Intent: the first CONSUMER \u2014 sleeps until its three needs are live, re-forms if one is replaced",
+        "main.go reaches every one ONLY through slots; alaya is no longer imported by main.go",
+        "The plate's reactive dependency is exercised for real, in the daemon"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Logic moved out of the root",
+      "items": [
+        "modelrouting: model selection, admission, fallback, budget, local-only policy (530 + 110 LOC, with tests)",
+        "synthesis: the evidence-reuse authorization rule",
+        "store: the research-intent admission procedure",
+        "cmd/zbotd: 4,205 \u2192 ~2,700 LOC; what remains is the mount list, flags, server and the wiring recipes"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Verified",
+      "items": [
+        "Full backend suite: exit 0 under -race, 45/45 packages, 3 runs of 3 \u2014 no sysctl needed",
+        "The 'inotify desktop cap' was leaked providers.Store watchers in test helpers; fixed at the source",
+        "gates OK \u00b7 lint 0 \u00b7 each mount left cmd/zbotd's PASS/FAIL set byte-identical"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The honest boundaries",
+      "items": [
+        "Recipes (13-step engine config, 170-line intent wiring) are WIRING and stay in the root; pieces own lifecycle",
+        "test:conformance is red on a pre-existing LadybugDB cgo extension issue in built binaries (identical before this work)",
+        "UI is never a plugin; panels and native SPA components may be"
+      ]
+    }
+  ]
+}

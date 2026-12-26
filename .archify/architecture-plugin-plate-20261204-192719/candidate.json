@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Karta's Socket Plate \u2014 three bricks plugged in",
+    "locale": "en",
+    "output": ".archify/architecture-plugin-plate-20261204-192719/plugin-plate.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "config",
+      "type": "backend",
+      "label": "Config Files",
+      "sublabel": "~/.zbot \u00b7 what's on",
+      "tag": "edit anytime",
+      "pos": [
+        26,
+        44
+      ],
+      "size": [
+        140,
+        62
+      ]
+    },
+    {
+      "id": "switchboard",
+      "type": "backend",
+      "label": "Switchboard",
+      "sublabel": "mount.go \u2014 the one front door",
+      "tag": "mountAll \u00b7 mountMemory \u00b7 mountEngine",
+      "pos": [
+        255,
+        44
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "onoff",
+      "type": "backend",
+      "label": "On / Off",
+      "sublabel": "one piece at a time",
+      "tag": "never half-done",
+      "pos": [
+        572,
+        44
+      ],
+      "size": [
+        165,
+        66
+      ]
+    },
+    {
+      "id": "undo",
+      "type": "database",
+      "label": "Undo Stack",
+      "sublabel": "LIFO \u00b7 bindings withdraw first",
+      "tag": "consumers drain before undo",
+      "pos": [
+        802,
+        44
+      ],
+      "size": [
+        180,
+        62
+      ]
+    },
+    {
+      "id": "strip",
+      "type": "backend",
+      "label": "Socket Strip",
+      "sublabel": "\"registry\" \u00b7 \"memory\" \u00b7 \"engine\" \u2014 ask by name",
+      "tag": "typed slots \u00b7 provider identity, never value equality",
+      "pos": [
+        200,
+        230
+      ],
+      "size": [
+        840,
+        74
+      ]
+    },
+    {
+      "id": "p-registry",
+      "type": "backend",
+      "label": "Registry",
+      "sublabel": "pieces/registrypiece",
+      "tag": "\u2705 on the plate",
+      "pos": [
+        200,
+        410
+      ],
+      "size": [
+        155,
+        72
+      ]
+    },
+    {
+      "id": "p-memory",
+      "type": "database",
+      "label": "Memory",
+      "sublabel": "pieces/memorypiece \u00b7 alaya",
+      "tag": "\u2705 on the plate",
+      "pos": [
+        375,
+        410
+      ],
+      "size": [
+        160,
+        72
+      ]
+    },
+    {
+      "id": "p-engine",
+      "type": "security",
+      "label": "Engine",
+      "sublabel": "pieces/enginepiece \u00b7 eino (hub)",
+      "tag": "\u2705 on the plate",
+      "pos": [
+        555,
+        410
+      ],
+      "size": [
+        165,
+        72
+      ]
+    },
+    {
+      "id": "p-next",
+      "type": "cloud",
+      "label": "Next Piece",
+      "sublabel": "tools \u00b7 wards \u00b7 MCP bridge",
+      "tag": "same recipe",
+      "pos": [
+        740,
+        410
+      ],
+      "size": [
+        150,
+        72
+      ]
+    },
+    {
+      "id": "p-future",
+      "type": "cloud",
+      "label": "Future Piece",
+      "sublabel": "anything you build next",
+      "tag": "same 3-part shape",
+      "pos": [
+        905,
+        410
+      ],
+      "size": [
+        150,
+        72
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "internal/compose \u2014 the plate (stdlib only)",
+      "wraps": [
+        "switchboard",
+        "onoff",
+        "undo",
+        "strip"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "config",
+      "to": "switchboard",
+      "label": "what's on",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "switchboard",
+      "to": "onoff",
+      "label": "mount"
+    },
+    {
+      "id": "c3",
+      "from": "onoff",
+      "to": "undo",
+      "label": "off \u2192 undo"
+    },
+    {
+      "id": "c4",
+      "from": "onoff",
+      "to": "strip",
+      "label": "publish / withdraw",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "e1",
+      "from": "p-registry",
+      "to": "strip",
+      "label": "provides \"registry\"",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e2",
+      "from": "p-memory",
+      "to": "strip",
+      "label": "provides \"memory\"",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e3",
+      "from": "p-engine",
+      "to": "strip",
+      "label": "provides \"engine\"",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e4",
+      "from": "p-next",
+      "to": "strip",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e5",
+      "from": "p-future",
+      "to": "strip",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What is real today",
+      "items": [
+        "Registry: loads + watches config, publishes *registry.Registry \u2014 hot-reload proven against real fsnotify",
+        "Memory: opens alaya, applies recall, publishes *alaya.System \u2014 a failed On releases the DB lock",
+        "Engine: builds the eino adapter, runs the root's Configure recipe, publishes *Adapter",
+        "main.go reaches all three ONLY through slots \u2014 it no longer imports alaya at all"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The guarantees, as tests",
+      "items": [
+        "Recovery exactness: unplug a piece \u2192 every other piece is as if it never ran",
+        "Drain before withdraw: bindings go first, consumers finish, then other effects",
+        "Committed view: identity AND value frozen at activation, readable through teardown",
+        "Confluence: edit order cannot change the endpoint; a randomized fuzz keeps it honest"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "The honest boundaries",
+      "items": [
+        "Engine is a hub, not a leaf: its 13-step recipe is wiring and stays in the root; the piece owns the lifecycle",
+        "Process-level facts (package globals, one-time renames) stay in the root \u2014 a piece never mutates what it cannot undo",
+        "main.go tests are byte-identical before and after every mount \u2014 a reorganize, not a rewrite"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Already plugins (no Go)",
+      "items": [
+        "Skills \u2014 knowledge plugins",
+        "Hooks \u2014 policy plugins",
+        "MCP servers \u2014 tool plugins"
+      ]
+    }
+  ]
+}
