@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karta visual design</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --board: #17121c;
+      --line: #574561;
+      --frame: #261a34;
+      --paper: #f8f2fc;
+      --muted: #c3b3d0;
+      --accent: #e4f39b;
+      --on-accent: #20280a;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--paper); background: var(--board); }
+    main { width: min(100% - 2rem, 94rem); margin: auto; padding: 1.25rem 0; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1rem; }
+    h1 { margin: 0; font: 400 clamp(1.6rem, 4vw, 2.4rem)/1.15 Georgia, serif; }
+    nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+    nav a, .open { min-height: 2.4rem; display: inline-flex; align-items: center; padding: .38rem .65rem; border-radius: .25rem; font-size: .84rem; }
+    nav a { border: 1px solid var(--line); color: var(--paper); text-decoration: none; }
+    nav a:hover { background: var(--frame); }
+    nav a[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .scene-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+    .scene-bar p { color: var(--muted); margin: .3rem 0 .6rem; font-size: .9rem; }
+    .open { color: var(--accent); padding-inline: 0; }
+    .preview { border: 1px solid var(--line); border-radius: .65rem; overflow: hidden; background: var(--frame); max-width: 100%; margin: 0 auto; }
+    .window-chrome {
+      display: grid; grid-template-columns: 5.4rem 1fr 5.4rem;
+      align-items: center; min-height: 2.25rem; padding-inline: .8rem;
+      background: #30243a; color: var(--muted); font-size: .78rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .window-title { justify-self: center; color: var(--paper); }
+    .window-controls { display: flex; justify-content: end; gap: .8rem; font-size: .95rem; }
+    .preview.mobile { width: 390px; }
+    .preview.mobile .window-chrome { display: none; }
+    iframe { border: 0; width: 100%; height: clamp(43.75rem, calc(100dvh - 10.75rem), 56.25rem); display: block; }
+    .preview.mobile iframe { height: 700px; }
+    @media (max-width: 28rem) {
+      main { width: 100%; }
+      header, .scene-bar { padding-inline: .75rem; }
+      .preview { border-inline: 0; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Karta visual design</h1>
+      <nav aria-label="Design screens">
+        <a href="?screen=quick" data-screen="quick">Quick Chat</a>
+        <a href="?screen=research" data-screen="research" aria-current="page">Research</a>
+        <a href="?screen=live" data-screen="live">Live run</a>
+        <a href="?screen=mobile" data-screen="mobile">Mobile</a>
+      </nav>
+    </header>
+    <div class="scene-bar">
+      <p id="scene-description">Desktop window · Completed research · Light appearance</p>
+      <a class="open" id="open-design" href="session-workspace-concept.html">Open workspace by itself</a>
+    </div>
+    <div class="preview" id="preview">
+      <div class="window-chrome" aria-hidden="true">
+        <span></span>
+        <span class="window-title">Karta</span>
+        <span class="window-controls"><span>−</span><span>□</span><span>×</span></span>
+      </div>
+      <iframe title="Karta workspace design preview" src="session-workspace-concept.html"></iframe>
+    </div>
+  </main>
+  <script>
+    const screens = {
+      quick: ["quick", "light", "Desktop window · Empty Quick Chat · Light appearance"],
+      research: ["research", "light", "Desktop window · Completed research · Light appearance"],
+      live: ["live", "dark", "Desktop window · Work docked · Dark appearance"],
+      mobile: ["research", "light", "Completed research · 390 × 700 px preview"],
+    };
+    const requested = new URLSearchParams(location.search).get("screen");
+    const key = Object.hasOwn(screens, requested) ? requested : "research";
+    const [scene, scheme, description] = screens[key];
+    const frame = document.querySelector("iframe");
+    const href = `session-workspace-concept.html?scene=${scene}&scheme=${scheme}`;
+    document.querySelector("[aria-current]").removeAttribute("aria-current");
+    document.querySelector(`[data-screen="${key}"]`).setAttribute("aria-current", "page");
+    document.querySelector("#scene-description").textContent = description;
+    document.querySelector("#open-design").href = href;
+    document.querySelector("#preview").classList.toggle("mobile", key === "mobile");
+    frame.src = href;
+  </script>
+</body>
+</html>

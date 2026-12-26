@@ -1,0 +1,13 @@
+# The conformance fixture's daemon config (cli-foundation design D-L2).
+# Copied to <home>/config.yaml with __ADDRESS__ and __VAULT_ROOT__ replaced —
+# never built through shards/engine/config: the suite is black-box. The
+# vault root is pinned because its default is the operator's Documents.
+server:
+  address: __ADDRESS__
+wards:
+  vault_root: __VAULT_ROOT__
+# The model-metadata catalog refresh is the daemon's one outbound request;
+# the suite is offline and black-box, so it is disabled here — which is
+# also what makes "refresh → 404 when unconfigured" provable.
+model_catalog:
+  url: ""

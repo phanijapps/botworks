@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "definitions": {
+    "synthetic": {
+      "schema_version": 1,
+      "label": "Synthetic worker",
+      "fields": [],
+      "steps": []
+    }
+  },
+  "apps": {
+    "fixture-app": {"definition_id": "synthetic"}
+  },
+  "launches": {
+    "fixture-launch": {
+      "definition_id": "synthetic",
+      "approved": true,
+      "executable": "/usr/bin/python3",
+      "args": []
+    }
+  },
+  "connections": {
+    "acct-a": {
+      "app_id": "fixture-app",
+      "launch_id": "fixture-launch",
+      "enabled": true,
+      "generation": 1,
+      "grants": {"event_types": ["message.received"], "job_kinds": []},
+      "limits": {
+        "event_bytes": 4096, "reply_bytes": 512, "pending_events": 4, "pending_jobs": 4,
+        "lease_seconds": 10, "drain_seconds": 5, "retention_seconds": 120, "max_execute_attempts": 2
+      }
+    },
+    "acct-b": {
+      "app_id": "fixture-app",
+      "launch_id": "fixture-launch",
+      "enabled": true,
+      "generation": 1,
+      "grants": {"event_types": ["resource.changed"], "job_kinds": []},
+      "limits": {
+        "event_bytes": 4096, "reply_bytes": 512, "pending_events": 4, "pending_jobs": 4,
+        "lease_seconds": 10, "drain_seconds": 5, "retention_seconds": 120, "max_execute_attempts": 2
+      }
+    }
+  },
+  "credentials": {},
+  "routes": {
+    "synthetic-inbox": {
+      "connection_id": "acct-a",
+      "revision": 1,
+      "enabled": true,
+      "event_type": "message.received",
+      "match": {"conversation_id": "group-a"},
+      "agent_ref": "lead",
+      "session_policy": "per_origin",
+      "reply_mode": "none"
+    }
+  }
+}

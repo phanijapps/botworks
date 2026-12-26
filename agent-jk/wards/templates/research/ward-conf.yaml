@@ -1,0 +1,13 @@
+# Ward layout: research ward (28 — four things). wiki/ is the deliverable
+# (linked pages, an Obsidian vault of its own), src/ the sources copied
+# verbatim, .attachments/ the images and files pages embed; AGENTS.md says
+# what belongs where and logs what was done. User-owned after seeding —
+# edit freely, lint follows.
+archetype: research
+layout:
+  kind: directory
+  children:
+    - { id: agent-instructions, match: AGENTS.md, kind: file, format: markdown }
+    - { id: wiki, match: wiki, kind: directory }
+    - { id: src, match: src, kind: directory }
+    - { id: attachments, match: .attachments, kind: directory }

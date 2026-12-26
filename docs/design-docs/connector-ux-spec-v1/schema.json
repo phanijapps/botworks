@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:karta:connector-ux:1",
+  "title": "Karta Connector UX metadata v1 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "summary"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "summary": { "$ref": "#/$defs/summary" },
+    "category": { "enum": ["communication", "productivity", "data", "activity", "automation", "other"] },
+    "icon": { "enum": ["connector", "mail", "message", "calendar", "document", "database", "activity", "webhook"] },
+    "groups": {
+      "type": "array", "maxItems": 16,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "label", "scope"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "$ref": "#/$defs/label" },
+          "scope": { "enum": ["app", "connection"] },
+          "description": { "$ref": "#/$defs/description" }
+        }
+      }
+    },
+    "fields": {
+      "type": "object", "maxProperties": 64, "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "minProperties": 1,
+        "properties": {
+          "description": { "$ref": "#/$defs/description" },
+          "placeholder": { "$ref": "#/$defs/label" },
+          "group_id": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "steps": {
+      "type": "object", "maxProperties": 64, "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["description"],
+        "properties": { "description": { "$ref": "#/$defs/description" } }
+      }
+    },
+    "actions": {
+      "type": "array", "maxItems": 32,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["operation", "label", "description"],
+        "properties": {
+          "operation": {
+            "type": "object", "additionalProperties": false, "required": ["name", "version"],
+            "properties": {
+              "name": { "$ref": "#/$defs/id" },
+              "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+            }
+          },
+          "label": { "$ref": "#/$defs/label" },
+          "description": { "$ref": "#/$defs/description" },
+          "example": {
+            "type": "object", "additionalProperties": false, "required": ["prompt"],
+            "properties": {
+              "prompt": { "$ref": "#/$defs/description" },
+              "input": { "type": "object" }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "object", "maxProperties": 2,
+      "propertyNames": { "enum": ["message.received", "resource.changed"] },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["label", "description"],
+        "properties": {
+          "label": { "$ref": "#/$defs/label" },
+          "description": { "$ref": "#/$defs/description" }
+        }
+      }
+    },
+    "scope_purposes": {
+      "type": "object", "maxProperties": 32,
+      "propertyNames": { "pattern": "^[A-Za-z0-9._:/-]{1,128}$" },
+      "additionalProperties": { "$ref": "#/$defs/description" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "\\S" },
+    "description": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S" }
+  }
+}

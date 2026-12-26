@@ -1,0 +1,58 @@
+html {
+  --ds-color-background:#f8f3e6 !important; --ds-color-text:#172323 !important;
+  --ds-color-muted:#465150 !important; --ds-color-surface:#fffaf0 !important;
+  --ds-color-surface-raised:#fffaf0 !important; --ds-color-hover:#e9e1cd !important;
+  --ds-color-border:#b9b19e !important; --ds-color-border-subtle:#d8d0bc !important;
+  --ds-color-field:#fffaf0 !important; --ds-color-bubble:#e9e1cd !important;
+  --ds-color-primary:#2238a5 !important; --ds-color-on-primary:#fff !important;
+  --ds-color-primary-hover:#172985 !important; --ds-color-accent:#2238a5 !important;
+  --ds-color-accent-text:#2238a5 !important; --ds-color-accent-soft:#e1e5fb !important;
+  --ds-color-on-accent:#fff !important;
+}
+.workspace .sidebar {
+  --ds-color-sidebar:#111f23; --ds-color-text:#f3f7eb; --ds-color-muted:#bbc9bc;
+  --ds-color-border:#647977; --ds-color-border-subtle:#425657;
+  --ds-color-surface:#192c30; --ds-color-surface-raised:#24383b;
+  --ds-color-hover:#354e4f; --ds-color-accent-text:#f2f8e7;
+  --ds-color-agent-badge:#f9d64a; --ds-color-agent-badge-text:#23250d;
+  --ds-color-focus:#f9d64a; color:var(--ds-color-text);
+}
+.sidebar.split {grid-template-columns:82px minmax(0,1fr)!important}
+.sidebar.split .brand-row {padding:12px 7px;justify-content:center;margin:0}
+.sidebar.split .wordmark {font-size:13px}
+.sidebar.split .wordmark::before {display:none}
+.sidebar.split .nav-row {display:grid;justify-items:center;justify-content:center;gap:3px;font-size:11px;padding:6px 2px;min-height:45px}
+.sidebar .nav-row[aria-current=page] {background:#e4f2d9;color:#182623;box-shadow:none;border:0}
+.sidebar .session.active {box-shadow:none;border:0}
+.sidebar.split .conversation-sidebar {border:0;padding:14px 12px}
+.sidebar .chat-title {font-size:22px}
+.sidebar .new-chat-button {background:transparent}
+.sidebar .group-label {text-transform:none;font-size:12px;letter-spacing:0}
+.workspace .workspace-header {height:54px;background:#f8f3e6}
+.workspace .thread-heading strong {font-size:15px}
+.workspace .right-panel,.workspace .context-panel {background:#eae4d3}
+.workspace .right-panel {--ds-color-background:#eae4d3;--ds-color-surface:#eae4d3;--ds-color-surface-raised:#f5efdf;--ds-color-field:#f5efdf}
+.workspace .right-panel :is(.work-turn,.run-foot,.now-card) {box-shadow:none}
+.chat-region .bubble.user {background:#e9e1cd;color:#172323;border:0;border-radius:9px}
+.chat-region .transcript {gap:14px;padding-top:24px}
+.chat-region article.assistant:has(.result-card) {display:flex;flex-direction:column;gap:8px}
+.chat-region article.assistant:has(.result-card) .prose {order:-1}
+.chat-region article.assistant:has(.result-card) .reply-mark {order:-2;color:#465150}
+.chat-region .result-card {padding:0;border:1px solid #aba48f;border-radius:8px;overflow:hidden;background:#fffaf0;gap:0;margin:4px 0;color:#172323}
+.chat-region .result-card > section:first-child {padding:0 15px 13px}
+.chat-region .result-card > section:first-child h3 {margin:0 -15px 15px;padding:8px 14px;background:#2238a5;color:#eef1ff;font-size:12px}
+.chat-region .result-card > section:first-child p {font:650 30px/1.12 Georgia,serif;letter-spacing:-.035em}
+.chat-region .result-card > section:not(:first-child),.chat-region .result-card > details {padding:0 14px 9px}
+.chat-region .result-card section[aria-label="Venue details"] h3 {margin:0;font-size:13px}
+.chat-region .result-card section[aria-label="Venue details"] table :is(th,td) {background:none;text-align:start}
+.chat-region .result-card section[aria-label="Venue details"] table tbody tr:first-child {font-weight:700}
+.chat-region .result-card > details {border:0;margin:2px 0;}
+.chat-region .result-card > details summary {color:#2238a5;text-decoration:underline;text-underline-offset:3px}
+.chat-region .composer {border-color:#b9b19e;background:#fffaf0;border-radius:8px;min-height:58px}
+.workspace main .chat-region .result-card {padding:0;gap:0}
+.workspace main .chat-region .result-card > section:first-child {padding:0 16px 12px}
+.workspace main .chat-region .result-card > section:first-child h3 {margin:0 -16px 14px;padding:8px 16px}
+.workspace main .chat-region .result-card section[aria-label="Venue details"] {padding:4px 16px 0}
+.workspace main .chat-region .result-card section[aria-label="Venue details"] table {width:100%;display:table;margin:3px 0}
+.workspace main .chat-region .result-card section[aria-label="Venue details"] table :is(th,td) {border:0;border-bottom:1px solid #d8d0bc;padding:5px 8px 5px 0}
+.workspace main .chat-region .result-card > details {padding:6px 16px 11px}

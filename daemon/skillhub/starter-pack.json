@@ -1,0 +1,386 @@
+[
+  {
+    "name": "Documents & presentations",
+    "description": "Reports, decks, spreadsheets and readable files",
+    "icon": "files",
+    "recommended": true,
+    "skills": [
+      {
+        "name": "docx",
+        "label": "Word documents",
+        "description": "Create and revise formatted documents.",
+        "source": "https://github.com/anthropics/skills/blob/main/skills/docx/SKILL.md",
+        "runtime_note": "May require python-docx.",
+        "workflow": "Use the supplied documents or notes. Build an outline, then create an editable DOCX with python-docx when installed. Use heading styles, tables, consistent spacing and page breaks. Reopen the output and check headings, table contents and page breaks. Publish the DOCX."
+      },
+      {
+        "name": "xlsx",
+        "label": "Excel spreadsheets",
+        "description": "Build formulas, clean data and make charts.",
+        "source": "https://github.com/anthropics/skills/blob/main/skills/xlsx/SKILL.md",
+        "runtime_note": "May require openpyxl.",
+        "workflow": "Inspect column meanings and units. Create or edit an XLSX using openpyxl when installed; preserve original formulas and sheets, add named headers, number formats and explicit formulas. Reopen and check key totals and cells; state if formulas have not been recalculated. Publish the XLSX."
+      },
+      {
+        "name": "pptx",
+        "label": "PowerPoint",
+        "description": "Create editable slide decks and presentations.",
+        "source": "https://github.com/anthropics/skills/blob/main/skills/pptx/SKILL.md",
+        "runtime_note": "May require python-pptx.",
+        "workflow": "Decide the audience and message. Create a slide outline, then use a locally available python-pptx runtime to build an editable PPTX. Use consistent slide masters, readable type, simple charts and factual references. Reopen the deck, verify slide count and title/content, and publish it. If the runtime is absent, provide a slide outline and explain how to enable it."
+      },
+      {
+        "name": "pdf",
+        "label": "PDF toolkit",
+        "description": "Read, extract and create PDFs.",
+        "source": "https://github.com/anthropics/skills/blob/main/skills/pdf/SKILL.md",
+        "runtime_note": "May require local PDF tools or OCR.",
+        "workflow": "Use local pdftotext or pypdf to extract content; retain page references. For edits or assembly use installed PDF tools and write a new output. Verify page count and readable text. If scanned, report OCR dependency instead of inventing text. Publish any new PDF."
+      },
+      {
+        "name": "csv-data-summarizer",
+        "label": "Data summaries",
+        "description": "Find patterns and chart tabular data.",
+        "source": "https://github.com/coffeefuelbump/csv-data-summarizer-claude-skill/blob/main/SKILL.md",
+        "runtime_note": "May require Python; charts may require local libraries.",
+        "workflow": "Inspect delimiter, header, missing values and types with Python csv or pandas. Calculate counts, ranges and relevant aggregates; show denominators and units. Produce a readable table and a chart only when useful. Verify totals against input rows and publish the report or CSV."
+      },
+      {
+        "name": "book-reader",
+        "label": "Long document reader",
+        "description": "Work through books and long reports.",
+        "source": "~/.zbot/skills/book-reader/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Identify document sections and source page references. Summarize each relevant section, build a concise topic outline, and distinguish quotations and interpretation. Answer follow-up questions from the provided text. Record unresolved or unreadable sections."
+      }
+    ]
+  },
+  {
+    "name": "Meetings & writing",
+    "description": "Recaps, updates, articles and better communication",
+    "icon": "message",
+    "recommended": true,
+    "skills": [
+      {
+        "name": "meeting-insights-analyzer",
+        "label": "Meeting insights",
+        "description": "Extract insights, decisions and follow-up actions.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/meeting-insights-analyzer/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Identify meeting date, speakers and transcript evidence. Extract decisions, proposed actions, explicit owners and deadlines; mark unknown owners or dates. For coaching, cite exact speaker/timestamp evidence and distinguish observed behavior from inference. Deliver a concise recap, action table and open questions, then publish as Markdown if requested."
+      },
+      {
+        "name": "internal-comms",
+        "label": "Team updates",
+        "description": "Draft status reports, newsletters and FAQs.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/internal-comms/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Identify audience, purpose and important facts. Draft a concise update with progress, plans, risks and needed decisions. Use plain language and make asks specific. Check claims against supplied facts. Draft only; sending requires explicit user instruction."
+      },
+      {
+        "name": "content-research-writer",
+        "label": "Research writer",
+        "description": "Structure and refine evidence-based articles.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/content-research-writer/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Clarify audience and thesis, collect provided or expressly authorized sources, map claims to evidence, outline, draft and revise. Cite URLs or document sections near supported claims. Preserve the author’s voice and label gaps. Publish a draft if requested."
+      },
+      {
+        "name": "humanizer",
+        "label": "Writing editor",
+        "description": "Improve clarity and natural language.",
+        "source": "~/.zbot/skills/humanizer/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Edit supplied prose for specific nouns, active verbs, natural rhythm and direct audience-appropriate language. Preserve facts and quoted passages, remove filler and repeated points, and read the final draft for clarity."
+      },
+      {
+        "name": "ux-writing",
+        "label": "UX writing",
+        "description": "Write clear interface text and helpful instructions.",
+        "source": "~/.agents/skills/ux-writing/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Identify user goal, current state and action. Draft concise labels, button verbs, empty/error states and recovery instructions. Test the copy in context and check that the action is understandable without implementation jargon."
+      },
+      {
+        "name": "changelog-generator",
+        "label": "Release notes",
+        "description": "Translate repository changes into readable updates.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/changelog-generator/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Read only the authorized repository history or supplied changes for the requested range. Group material changes by user impact, note migration or breaking changes, and omit internal noise. Verify each item against the actual diff or commit. Produce draft release notes."
+      }
+    ]
+  },
+  {
+    "name": "Research & analysis",
+    "description": "Search, investigate and compare evidence",
+    "icon": "search",
+    "recommended": true,
+    "skills": [
+      {
+        "name": "duckduckgo-search",
+        "label": "Web search",
+        "description": "Find information and link to sources.",
+        "source": "~/.zbot/skills/duckduckgo-search/SKILL.md",
+        "runtime_note": "Requires an approved local search client and user-authorized internet access.",
+        "workflow": "Use a locally installed, reviewed DuckDuckGo-only search client if available. Search only when the user explicitly requests online research, with a minimal query excluding personal profile or private document contents. Retrieve the needed public results and provide source links; disclose uncertainty and never silently substitute another service. If no approved client or access is available, ask for public sources instead."
+      },
+      {
+        "name": "research",
+        "label": "Research assistant",
+        "description": "Investigate questions with source-grounded findings.",
+        "source": "~/.agents/skills/research/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Frame the question and decision, identify primary sources, gather supplied evidence or explicitly authorized public research, compare relevant viewpoints, and synthesize claims with citations. Distinguish verified evidence, inference and unanswered questions. Publish a concise research brief when requested."
+      },
+      {
+        "name": "source-map",
+        "label": "Source discovery",
+        "description": "Identify relevant authoritative sources.",
+        "source": "~/.agents/skills/source-map/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Identify relevant primary authors, organizations, official documents and independent checks. Record source, scope, date, authority, and limitations. Prioritize direct evidence and identify missing material. Request explicit permission for any external research when needed."
+      },
+      {
+        "name": "build-outline",
+        "label": "Research outline",
+        "description": "Break a question into useful investigations.",
+        "source": "~/.agents/skills/build-outline/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Translate the research question into a small set of non-overlapping questions, order them by dependencies, assign evidence needs and intended outputs, and produce a concise outline with a completion criterion."
+      },
+      {
+        "name": "compare-hypotheses",
+        "label": "Compare explanations",
+        "description": "Compare competing ideas against evidence.",
+        "source": "~/.agents/skills/compare-hypotheses/SKILL.md",
+        "runtime_note": "",
+        "workflow": "List plausible competing explanations and falsifiable predictions. Build an evidence matrix that marks support, contradiction and unknowns. Weigh diagnostic evidence and confidence, note what could change the conclusion, and propose a discriminating test."
+      },
+      {
+        "name": "decision-archaeology",
+        "label": "Decision history",
+        "description": "Reconstruct why a past decision was made.",
+        "source": "~/.agents/skills/decision-archaeology/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Collect authorized time-ordered decisions, notes and changes. Distinguish decision date, alternatives, stated rationale and later outcomes. Cite durable records and flag missing or conflicting evidence. Produce a chronology and actionable lessons."
+      },
+      {
+        "name": "research-project-synthesize",
+        "label": "Research synthesis",
+        "description": "Turn findings into a concise decision brief.",
+        "source": "~/.agents/skills/research-project-synthesize/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Summarize the goal, strongest findings, source quality, uncertainties and contradictory evidence. Explain what the evidence supports and which decisions still need validation. Produce an executive brief with actions and evidence references."
+      }
+    ]
+  },
+  {
+    "name": "Product & planning",
+    "description": "Shape ideas, validate needs and plan delivery",
+    "icon": "plan",
+    "recommended": true,
+    "skills": [
+      {
+        "name": "frame-intent",
+        "label": "Product intent",
+        "description": "Clarify an outcome and the opportunity.",
+        "source": "~/.agents/skills/frame-intent/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Describe desired outcome, target user, current pain and observable success. Identify constraints and stakeholders, and separate assumptions from facts. Write a small outcome-driven brief before proposing solutions."
+      },
+      {
+        "name": "frame-domain",
+        "label": "Problem framing",
+        "description": "Understand the real activity and scope the MVP.",
+        "source": "~/.agents/skills/frame-domain/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Map the real activity, actors, inputs, outputs, boundaries, dependencies and vocabulary. Identify the smallest useful end-to-end workflow, its failure paths and out-of-scope behaviors."
+      },
+      {
+        "name": "frame-situation",
+        "label": "Situation framing",
+        "description": "Turn observations into a defined problem.",
+        "source": "~/.agents/skills/frame-situation/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Capture the original signal, context, affected users and current behavior. Identify what is observed and what is inferred, define the problem and open questions, and recommend evidence needed."
+      },
+      {
+        "name": "explore-options",
+        "label": "Explore solutions",
+        "description": "Generate and compare candidate approaches.",
+        "source": "~/.agents/skills/explore-options/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Generate distinct viable approaches; compare user value, effort, risk, reversibility and dependencies. Identify strongest assumptions, select a recommended option with rationale and document rejected choices."
+      },
+      {
+        "name": "decompose-intent",
+        "label": "Implementation planning",
+        "description": "Break a goal into deliverable slices.",
+        "source": "~/.agents/skills/decompose-intent/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Break an agreed goal into independently valuable slices in dependency order. For each slice specify intent, input/output, scope, acceptance, verification and rollback or recovery. Identify sequencing constraints and avoid speculative abstractions."
+      },
+      {
+        "name": "plan-validation",
+        "label": "Validation planning",
+        "description": "Define experiments and evidence for decisions.",
+        "source": "~/.agents/skills/plan-validation/SKILL.md",
+        "runtime_note": "",
+        "workflow": "List the most important assumptions and their failure criteria. Design practical tests with target users, evidence to collect and thresholds. Prioritize the smallest discriminating experiment and specify what decision follows each outcome."
+      },
+      {
+        "name": "lean-canvas",
+        "label": "Business model",
+        "description": "Describe the customer, problem and value.",
+        "source": "~/.agents/skills/lean-canvas/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Use the supplied product idea to fill customer segment, problem, current alternatives, value proposition, solution, channels, costs, revenue and metrics. Label assumptions and propose validation rather than invented market facts."
+      },
+      {
+        "name": "spec-builder",
+        "label": "Requirements",
+        "description": "Write actionable requirements and acceptance criteria.",
+        "source": "~/.zbot/skills/spec-builder/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Write a specification with scope, observable behavior, data constraints, edge cases, acceptance criteria and verification. Reuse an active ward template if it declares an appropriate file role; otherwise return the plan in chat or publish a requested artifact without inventing ward paths."
+      }
+    ]
+  },
+  {
+    "name": "Design & prototyping",
+    "description": "Interactive concepts, layouts and visual assets",
+    "icon": "design",
+    "recommended": true,
+    "skills": [
+      {
+        "name": "impeccable",
+        "label": "Interactive prototypes",
+        "description": "Create polished HTML prototypes and mockups.",
+        "source": ".agents/skills/impeccable/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Understand user journey, visual authority and target device. Design a concrete hierarchy and write a standalone HTML/CSS/JS prototype within the authorized workspace with meaningful controls, accessible focus and responsive layouts. Inspect the result at desktop/mobile if local browser tooling exists, then publish the HTML as an artifact. Use original visuals and avoid loading remote resources automatically."
+      },
+      {
+        "name": "frontend-engineering",
+        "label": "Interface implementation",
+        "description": "Build and verify usable web interfaces.",
+        "source": "~/.agents/skills/frontend-engineering/SKILL.md",
+        "runtime_note": "",
+        "workflow": "For a requested interface, inspect existing design and code conventions, define visible states and responsive rules, implement the smallest complete change, and verify with local builds, browser tests and accessibility checks as available. Record actual test results and unresolved gaps."
+      },
+      {
+        "name": "responsive-layout",
+        "label": "Responsive design",
+        "description": "Adapt layouts for phones and desktops.",
+        "source": "~/.agents/skills/responsive-layout/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Design mobile-first content order, intrinsic sizing and clear breakpoints. Apply Grid or Flexbox as appropriate, ensure controls remain accessible, check long text and keyboard navigation, and verify at narrow, intermediate and wide viewport sizes."
+      },
+      {
+        "name": "a11y-engineering",
+        "label": "Accessibility",
+        "description": "Review and improve accessible interactions.",
+        "source": "~/.agents/skills/a11y-engineering/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Review semantic elements, accessible names, keyboard order, focus movement, contrast, touch targets and state announcements. Check with available local tooling plus manual keyboard verification. Prioritize reproducible issues and give concrete corrections."
+      },
+      {
+        "name": "theme-factory",
+        "label": "Visual themes",
+        "description": "Apply consistent typography and palettes.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/theme-factory/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Identify the approved palette and typography from the supplied material; if absent choose a restrained consistent palette and type scale. Apply it across slides, reports or HTML. Check readability, contrast and consistency across all components."
+      },
+      {
+        "name": "canvas-design",
+        "label": "Graphic design",
+        "description": "Create visual posters and illustrations.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/canvas-design/SKILL.md",
+        "runtime_note": "May require local image/PDF tooling.",
+        "workflow": "Clarify audience and purpose, design an original composition using a limited palette, strong alignment and meaningful typography. Use local SVG or installed image/PDF tooling to create the requested output and inspect its dimensions and legibility before publishing."
+      },
+      {
+        "name": "eagle-eye",
+        "label": "Visual analysis",
+        "description": "Inspect screenshots, diagrams and visuals.",
+        "source": "~/.zbot/skills/eagle-eye/SKILL.md",
+        "runtime_note": "Requires a vision-capable selected model.",
+        "workflow": "Inspect a supplied image or diagram using available vision capability. Describe visible evidence, read text when legible, and separate observation from interpretation. Do not infer inaccessible or unreadable details. Offer specific improvements when requested."
+      },
+      {
+        "name": "image-enhancer",
+        "label": "Image cleanup",
+        "description": "Improve the readability of existing images.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/image-enhancer/SKILL.md",
+        "runtime_note": "May require Pillow.",
+        "workflow": "Inspect the authorized image dimensions and visible issues. Use installed Pillow or other approved local image tools to produce a separate enhanced copy with bounded resizing and conservative sharpening. Compare readability and preserve the original; do not fabricate detail."
+      }
+    ]
+  },
+  {
+    "name": "Personal organization",
+    "description": "Organize, learn and create your own workflows",
+    "icon": "folder",
+    "recommended": false,
+    "skills": [
+      {
+        "name": "file-organizer",
+        "label": "File organization",
+        "description": "Suggest structures and identify duplicate files.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/file-organizer/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Inspect only explicitly authorized paths. Propose a logical folder structure and duplicate candidates using names, sizes and hashes. Produce a dry-run table with each proposed move and destination. Perform a file mutation only after explicit approval and without overwriting files."
+      },
+      {
+        "name": "invoice-organizer",
+        "label": "Receipt organization",
+        "description": "Extract invoice details into a reviewable record.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/invoice-organizer/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Read only the supplied invoices or receipts; extract vendor, date, invoice number, currency, subtotal/tax/total and confidence. Mark unreadable fields and duplicates. Create a reviewable CSV or report; do not move/delete originals or give tax advice."
+      },
+      {
+        "name": "tailored-resume-generator",
+        "label": "Resume assistant",
+        "description": "Tailor a resume to an actual job description.",
+        "source": "https://github.com/ComposioHQ/awesome-claude-skills/blob/master/tailored-resume-generator/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Compare supplied resume facts to the supplied job description. Identify matching requirements and relevant achievements, preserve factual employment history, and tailor structure and wording. Highlight unsupported claims to confirm, never invent qualifications."
+      },
+      {
+        "name": "explain-like-socrates",
+        "label": "Learning coach",
+        "description": "Work through concepts with guided explanations.",
+        "source": "~/.zbot/skills/explain-like-socrates/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Ask what the learner knows and wants to understand. Explain with a concrete example, then a short guiding question. Build from their answer, correct misconceptions gently, and end with a small practice task."
+      },
+      {
+        "name": "plan-composer",
+        "label": "Task planning",
+        "description": "Organize work into dependencies and next steps.",
+        "source": "~/.zbot/skills/plan-composer/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Turn a goal into ordered tasks with dependencies, expected outputs, acceptance and verification. If an active ward template declares planning rules, honor them. Otherwise keep the plan in chat. Flag blockers and recommend the next actionable step."
+      },
+      {
+        "name": "skill-creator",
+        "label": "Build your own skills",
+        "description": "Design repeatable workflows for new tasks.",
+        "source": "~/.zbot/skills/skill-creator/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Identify a recurring task, inputs, actions and outputs. Draft a short SKILL.md with a unique name, clear description, specific procedure and boundaries. Include only needed local supporting files. Test with a representative task and present the candidate for review; do not install or execute it without approval."
+      },
+      {
+        "name": "clean-code",
+        "label": "Code quality",
+        "description": "Review software for clarity and maintainability.",
+        "source": "~/.zbot/skills/clean-code/SKILL.md",
+        "runtime_note": "",
+        "workflow": "Review authorized code for correctness, clear naming, cohesive responsibilities and unnecessary complexity. Recommend minimal changes and retain existing behavior. If asked to implement, follow repository instructions, reuse existing APIs and run relevant checks."
+      }
+    ]
+  }
+]

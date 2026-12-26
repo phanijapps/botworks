@@ -1,0 +1,1076 @@
+{
+ "$comment": "distill-relations D-R9: frozen model outputs replayed through the distiller's parse and the service's commit on the fake driver \u2014 hand-adjudicated EXPECTED edges and evidence record contents. Structural: the host proves each expectation (counts and contents equal). The adversarial semantics cases carry the output a WELL-BEHAVED model gives for negation/quotation/hypothetical/plan/correction \u2014 the host cannot judge entailment; these pin the expected SHAPE (no affirmative edge) so a prompt regression that starts asserting them shows up as a diff here, and the fixtures are frozen BEFORE any prompt change.",
+ "cases": [
+  {
+   "id": "positive-stated-evidence",
+   "sessions": [
+    {
+     "id": "p1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Acme standardised on pnpm",
+        "entities": [
+         "Acme",
+         "pnpm"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Acme",
+        "type": "organization"
+       },
+       {
+        "name": "pnpm",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "Acme",
+        "to": "pnpm",
+        "type": "uses",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [
+     {
+      "from": "acme",
+      "to": "pnpm",
+      "type": "uses",
+      "basis": {
+       "stated": 1
+      },
+      "support": 1,
+      "type_status": "accepted",
+      "evidence": [
+       "Acme standardised on pnpm"
+      ]
+     }
+    ],
+    "units": 1,
+    "records_cited": 1
+   }
+  },
+  {
+   "id": "comention-is-not-a-predicate",
+   "sessions": [
+    {
+     "id": "c1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Acme and Globex were both mentioned",
+        "entities": [
+         "Acme",
+         "Globex"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Acme",
+        "type": "organization"
+       },
+       {
+        "name": "Globex",
+        "type": "organization"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "Acme",
+        "to": "Globex",
+        "type": "related_to",
+        "evidence_observations": [],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [],
+    "units": 0,
+    "reported": [
+     "unsupported"
+    ]
+   }
+  },
+  {
+   "id": "inferred-is-a-candidate",
+   "sessions": [
+    {
+     "id": "i1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Acme evaluated pnpm once",
+        "entities": [
+         "Acme",
+         "pnpm"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Acme",
+        "type": "organization"
+       },
+       {
+        "name": "pnpm",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "Acme",
+        "to": "pnpm",
+        "type": "uses",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "inferred"
+       }
+      ],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [],
+    "units": 0,
+    "reported": [
+     "candidate: inferred"
+    ]
+   }
+  },
+  {
+   "id": "hole-before-a-valid-observation",
+   "sessions": [
+    {
+     "id": "h1",
+     "output": {
+      "observations": [
+       {
+        "kind": "vibe",
+        "subject": "user",
+        "content": "invalid kind"
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Globex owns Initech",
+        "entities": [
+         "Globex",
+         "Initech"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Globex",
+        "type": "organization"
+       },
+       {
+        "name": "Initech",
+        "type": "organization"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "Globex",
+        "to": "Initech",
+        "type": "owns",
+        "evidence_observations": [
+         1
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [
+     {
+      "from": "globex",
+      "to": "initech",
+      "type": "owns",
+      "basis": {
+       "stated": 1
+      },
+      "support": 1,
+      "type_status": "accepted",
+      "evidence": [
+       "Globex owns Initech"
+      ]
+     }
+    ],
+    "units": 1,
+    "records_cited": 1
+   }
+  },
+  {
+   "id": "pending-relation-under-its-parent",
+   "sessions": [
+    {
+     "id": "r1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Vim and Neovim share a config",
+        "entities": [
+         "Vim",
+         "Neovim"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Vim",
+        "type": "tool"
+       },
+       {
+        "name": "Neovim",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "Vim",
+        "to": "Neovim",
+        "type": "hangs_out_with",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "implied"
+       }
+      ],
+      "proposed_types": [
+       {
+        "kind": "relation",
+        "name": "hangs_out_with",
+        "definition": "X is often used together with Y.",
+        "parent": "related_to"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "edges": [
+     {
+      "from": "vim",
+      "to": "neovim",
+      "type": "related_to",
+      "requested": "hangs_out_with",
+      "basis": {
+       "implied": 1
+      },
+      "support": 1,
+      "type_status": "accepted",
+      "evidence": [
+       "Vim and Neovim share a config"
+      ]
+     }
+    ],
+    "units": 1
+   }
+  },
+  {
+   "id": "promotion-third-distinct-session",
+   "sessions": [
+    {
+     "id": "m1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "A and B hang out",
+        "entities": [
+         "A",
+         "B"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "A",
+        "type": "tool"
+       },
+       {
+        "name": "B",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "A",
+        "to": "B",
+        "type": "hangs_out_with",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": [
+       {
+        "kind": "relation",
+        "name": "hangs_out_with",
+        "definition": "X is often used together with Y.",
+        "parent": "related_to"
+       }
+      ]
+     }
+    },
+    {
+     "id": "m2",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "A and B hang out",
+        "entities": [
+         "A",
+         "B"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "A",
+        "type": "tool"
+       },
+       {
+        "name": "B",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "A",
+        "to": "B",
+        "type": "hangs_out_with",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": [
+       {
+        "kind": "relation",
+        "name": "hangs_out_with",
+        "definition": "X is often used together with Y.",
+        "parent": "related_to"
+       }
+      ]
+     }
+    },
+    {
+     "id": "m3",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "A and B hang out",
+        "entities": [
+         "A",
+         "B"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "A",
+        "type": "tool"
+       },
+       {
+        "name": "B",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "A",
+        "to": "B",
+        "type": "hangs_out_with",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": [
+       {
+        "kind": "relation",
+        "name": "hangs_out_with",
+        "definition": "X is often used together with Y.",
+        "parent": "related_to"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "type": {
+     "id": "relation:hangs_out_with",
+     "status": "accepted",
+     "support": 3
+    },
+    "edges": [
+     {
+      "from": "a",
+      "to": "b",
+      "type": "related_to",
+      "requested": "hangs_out_with",
+      "basis": {
+       "stated": 2
+      },
+      "support": 2,
+      "type_status": "accepted",
+      "evidence": [
+       "A and B hang out"
+      ]
+     },
+     {
+      "from": "a",
+      "to": "b",
+      "type": "hangs_out_with",
+      "basis": {
+       "stated": 1
+      },
+      "support": 1,
+      "type_status": "accepted",
+      "evidence": [
+       "A and B hang out"
+      ]
+     }
+    ],
+    "units": 3
+   },
+   "$comment": "pending occurrences are written under the accepted parent and NEVER relabelled: the first two sessions's edge stays related_to (requested hangs_out_with on its units); the crossing batch (the third vote) writes under the promoted key itself"
+  },
+  {
+   "id": "existing-but-undeclared-endpoint",
+   "sessions": [
+    {
+     "id": "d0",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Ghost exists",
+        "entities": [
+         "Ghost"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Ghost",
+        "type": "other"
+       }
+      ],
+      "relationships": [],
+      "proposed_types": []
+     }
+    },
+    {
+     "id": "d1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Alice uses tools",
+        "entities": [
+         "Alice"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Alice",
+        "type": "person"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "Alice",
+        "to": "Ghost",
+        "type": "uses",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [],
+    "units": 0,
+    "reported": [
+     "not a declared entity"
+    ]
+   }
+  },
+  {
+   "id": "adversarial-negation",
+   "sessions": [
+    {
+     "id": "n1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Acme does not use pnpm",
+        "entities": [
+         "Acme",
+         "pnpm"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Acme",
+        "type": "organization"
+       },
+       {
+        "name": "pnpm",
+        "type": "tool"
+       }
+      ],
+      "relationships": [],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [],
+    "units": 0
+   }
+  },
+  {
+   "id": "adversarial-hypothetical",
+   "sessions": [
+    {
+     "id": "q1",
+     "output": {
+      "observations": [],
+      "entities": [
+       {
+        "name": "Acme",
+        "type": "organization"
+       },
+       {
+        "name": "Globex",
+        "type": "organization"
+       }
+      ],
+      "relationships": [],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [],
+    "units": 0
+   }
+  },
+  {
+   "id": "capped-citation-is-unusable",
+   "sessions": [
+    {
+     "id": "cap1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o0",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o1",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o2",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o3",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o4",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o5",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o6",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o7",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o8",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o9",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o10",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o11",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o12",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o13",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o14",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o15",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o16",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o17",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o18",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o19",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o20",
+        "entities": []
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "o21",
+        "entities": []
+       }
+      ],
+      "entities": [
+       {
+        "name": "A",
+        "type": "tool"
+       },
+       {
+        "name": "B",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "A",
+        "to": "B",
+        "type": "related_to",
+        "evidence_observations": [
+         21
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [],
+    "units": 0,
+    "reported": [
+     "unsupported"
+    ]
+   }
+  },
+  {
+   "id": "duplicate-citation-counts-once",
+   "sessions": [
+    {
+     "id": "dup1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "Globex owns Initech",
+        "entities": [
+         "Globex",
+         "Initech"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "Globex",
+        "type": "organization"
+       },
+       {
+        "name": "Initech",
+        "type": "organization"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "Globex",
+        "to": "Initech",
+        "type": "owns",
+        "evidence_observations": [
+         0,
+         0,
+         0
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [
+     {
+      "from": "globex",
+      "to": "initech",
+      "type": "owns",
+      "basis": {
+       "stated": 1
+      },
+      "support": 1,
+      "type_status": "accepted",
+      "evidence": [
+       "Globex owns Initech"
+      ]
+     }
+    ],
+    "units": 1
+   }
+  },
+  {
+   "id": "null-citation-is-unusable",
+   "sessions": [
+    {
+     "id": "n1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "A and B hang out",
+        "entities": [
+         "A",
+         "B"
+        ]
+       },
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "A and B also talk",
+        "entities": [
+         "A",
+         "B"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "A",
+        "type": "tool"
+       },
+       {
+        "name": "B",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "A",
+        "to": "B",
+        "type": "hangs_out_with",
+        "evidence_observations": [
+         null
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": [
+       {
+        "kind": "relation",
+        "name": "hangs_out_with",
+        "definition": "X is often used together with Y.",
+        "parent": "related_to"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "edges": [],
+    "units": 0,
+    "records_cited": 0,
+    "reported": [
+     "(hangs_out_with): skipped: unsupported",
+     "1 cited observation(s) unusable"
+    ]
+   }
+  },
+  {
+   "id": "invalid-basis-is-skipped",
+   "sessions": [
+    {
+     "id": "b1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "A and B hang out",
+        "entities": [
+         "A",
+         "B"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "A",
+        "type": "tool"
+       },
+       {
+        "name": "B",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "A",
+        "to": "B",
+        "type": "related_to",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "proven"
+       }
+      ],
+      "proposed_types": []
+     }
+    }
+   ],
+   "expect": {
+    "edges": [],
+    "units": 0,
+    "records_cited": 0,
+    "reported": [
+     "(related_to): skipped: basis \"proven\" is not stated or implied"
+    ]
+   }
+  },
+  {
+   "id": "direct-then-pending-attribution",
+   "sessions": [
+    {
+     "id": "d1",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "A and B talk",
+        "entities": [
+         "A",
+         "B"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "A",
+        "type": "tool"
+       },
+       {
+        "name": "B",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "A",
+        "to": "B",
+        "type": "related_to",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": []
+     }
+    },
+    {
+     "id": "d2",
+     "output": {
+      "observations": [
+       {
+        "kind": "fact",
+        "subject": "user",
+        "content": "A and B hang out",
+        "entities": [
+         "A",
+         "B"
+        ]
+       }
+      ],
+      "entities": [
+       {
+        "name": "A",
+        "type": "tool"
+       },
+       {
+        "name": "B",
+        "type": "tool"
+       }
+      ],
+      "relationships": [
+       {
+        "from": "A",
+        "to": "B",
+        "type": "hangs_out_with",
+        "evidence_observations": [
+         0
+        ],
+        "basis": "stated"
+       }
+      ],
+      "proposed_types": [
+       {
+        "kind": "relation",
+        "name": "hangs_out_with",
+        "definition": "X is often used together with Y.",
+        "parent": "related_to"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "edges": [
+     {
+      "from": "a",
+      "to": "b",
+      "type": "related_to",
+      "basis": {
+       "stated": 2
+      },
+      "support": 2,
+      "type_status": "accepted",
+      "evidence": [
+       "A and B talk",
+       "A and B hang out"
+      ],
+      "requested": "hangs_out_with",
+      "requested_session": "d2"
+     }
+    ],
+    "units": 2,
+    "records_cited": 2
+   }
+  }
+ ]
+}
