@@ -1,0 +1,82 @@
+[
+ {
+  "name": "release-notes",
+  "description": "Draft release notes from a list of changes, grouped by the kind of change."
+ },
+ {
+  "name": "api-review",
+  "description": "Review a REST or GraphQL API change for naming, consistency and backward compatibility."
+ },
+ {
+  "name": "sql-tuning",
+  "description": "Diagnose a slow SQL query: read the plan, find the missing index or the bad join."
+ },
+ {
+  "name": "error-messages",
+  "description": "Write error messages that say what happened and what to do next."
+ },
+ {
+  "name": "form-validation",
+  "description": "Add client and server validation to a web form, with accessible errors."
+ },
+ {
+  "name": "changelog",
+  "description": "Keep a CHANGELOG following the Keep a Changelog format."
+ },
+ {
+  "name": "code-review",
+  "description": "Review a pull request for correctness, readability and missing tests."
+ },
+ {
+  "name": "commit-messages",
+  "description": "Write commit messages in the conventional style, subject and body."
+ },
+ {
+  "name": "deck-outline",
+  "description": "Outline a short talk or slide deck: one idea per slide."
+ },
+ {
+  "name": "meeting-notes",
+  "description": "Turn rough meeting notes into decisions, owners and next steps."
+ },
+ {
+  "name": "regex",
+  "description": "Write and explain regular expressions, with test cases."
+ },
+ {
+  "name": "migrations",
+  "description": "Write a database migration that is safe to run on a live table."
+ },
+ {
+  "name": "caching",
+  "description": "Add an HTTP or in-process cache with invalidation that cannot go stale unnoticed."
+ },
+ {
+  "name": "retry",
+  "description": "Add retries with backoff and jitter to a flaky network call."
+ },
+ {
+  "name": "i18n",
+  "description": "Prepare a user interface for translation: message files, plurals, dates."
+ },
+ {
+  "name": "dark-mode",
+  "description": "Adopt a dark theme with tokens, contrast checks and no hardcoded colours."
+ },
+ {
+  "name": "telemetry",
+  "description": "Add structured logs, metrics and traces to a service."
+ },
+ {
+  "name": "dependency-update",
+  "description": "Upgrade a dependency across major versions and resolve the breaking changes."
+ },
+ {
+  "name": "image-optimisation",
+  "description": "Shrink image assets: formats, sizes, lazy loading."
+ },
+ {
+  "name": "accessibility-audit",
+  "description": "Audit a page for accessibility: focus order, names, contrast, motion."
+ }
+]

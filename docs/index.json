@@ -1,0 +1,5461 @@
+[
+  {
+    "id": "docs.architecture.boundaries",
+    "path": "docs/architecture/boundaries.md",
+    "title": "Boundaries",
+    "type": "narrative",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The five kinds of unit and what each may import, the tree as it stands, how code enters it, and why wards are a seam rather than an import.",
+    "tags": [
+      "architecture",
+      "boundaries",
+      "rules"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.decisions.adr.001-units-with-one-way-boundaries",
+    "path": "docs/architecture/decisions/adr/001-units-with-one-way-boundaries.md",
+    "title": "The repository is units with one-way boundaries",
+    "type": "adr",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Five kinds of unit — zh, shards, engines, daemon, product — each may import only what its kind allows; the gates enforce it mechanically.",
+    "tags": [
+      "architecture",
+      "boundaries"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.decisions.adr.002-zh-is-stdlib-only",
+    "path": "docs/architecture/decisions/adr/002-zh-is-stdlib-only.md",
+    "title": "zh is stdlib-only",
+    "type": "adr",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The harness imports the standard library and nothing else; a package that needs a third-party import lives in a shard or in the engine's lib.",
+    "tags": [
+      "architecture",
+      "boundaries",
+      "go"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.decisions.adr.003-one-engine-behind-a-seam",
+    "path": "docs/architecture/decisions/adr/003-one-engine-behind-a-seam.md",
+    "title": "One engine, behind a seam",
+    "type": "adr",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Engines are separate modules behind `zh/domain.AgentEngine`; today there is exactly one, einohand, and only code under engines/ imports Eino.",
+    "tags": [
+      "architecture",
+      "agent"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.decisions.adr.004-boot-is-a-library",
+    "path": "docs/architecture/decisions/adr/004-boot-is-a-library.md",
+    "title": "The composition recipe is a library; products are thin mains",
+    "type": "adr",
+    "area": "architecture",
+    "status": "active",
+    "summary": "`daemon/boot` composes every shard and the daemon over the plate; a product is a main that calls it with its bindings.",
+    "tags": [
+      "architecture",
+      "daemon"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.decisions.adr.005-wards-are-a-seam",
+    "path": "docs/architecture/decisions/adr/005-wards-are-a-seam.md",
+    "title": "Wards are a seam, not an import",
+    "type": "adr",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The engine runs hosted sessions against `zh/domain.WardHost`, asked by ward name; the product owns the vault and the engine never computes a vault path.",
+    "tags": [
+      "architecture",
+      "wards"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.decisions.adr.006-persist-before-streaming",
+    "path": "docs/architecture/decisions/adr/006-persist-before-streaming.md",
+    "title": "Persist the work before streaming it",
+    "type": "adr",
+    "area": "architecture",
+    "status": "active",
+    "summary": "An event is appended before it is published; SSE replay reads the same durable record, and transient live output is never the history.",
+    "tags": [
+      "architecture",
+      "timeline",
+      "session"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.decisions.adr.007-advertise-only-what-a-run-can-use",
+    "path": "docs/architecture/decisions/adr/007-advertise-only-what-a-run-can-use.md",
+    "title": "Advertise only what a run can use",
+    "type": "adr",
+    "area": "architecture",
+    "status": "active",
+    "summary": "`karta help` derives its verbs from the current run's tool inventory; a withheld tool is not merely hidden in the UI, it is not offered to the model.",
+    "tags": [
+      "architecture",
+      "agent",
+      "skills"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.decisions.adr.008-the-brand-is-generated",
+    "path": "docs/architecture/decisions/adr/008-the-brand-is-generated.md",
+    "title": "The brand is generated; identifiers stay",
+    "type": "adr",
+    "area": "architecture",
+    "status": "active",
+    "summary": "User-facing names and presentation assets are generated from one manifest; code identifiers, daemon and CLI names and storage paths do not change with the brand.",
+    "tags": [
+      "architecture",
+      "brand"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.design.agent-authoring-proposal",
+    "path": "docs/architecture/design/agent-authoring-proposal.md",
+    "title": "Agent creation wizard and direct editor",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The proposal for creating and editing agents directly — the creation wizard and the editor — in place of the original Soul sidecar storage.",
+    "tags": [
+      "reference",
+      "memory",
+      "recall",
+      "wards",
+      "skills",
+      "prompts"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.agent-creation-and-soul",
+    "path": "docs/architecture/design/agent-creation-and-soul.md",
+    "title": "Agent creation, editing, and Soul",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Approved mockup direction for Karta’s existing workspace pane on desktop and web.",
+    "tags": [
+      "reference",
+      "memory",
+      "wards",
+      "skills",
+      "prompts",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.artifact-publishing-implementation-plan",
+    "path": "docs/architecture/design/artifact-publishing-implementation-plan.md",
+    "title": "Botworks artifact publishing — implementation slices",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The implementation slices for artifact publishing, each with its scope and its acceptance.",
+    "tags": [
+      "reference",
+      "memory",
+      "wards",
+      "hooks",
+      "chat",
+      "timeline"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.artifact-publishing-proposal",
+    "path": "docs/architecture/design/artifact-publishing-proposal.md",
+    "title": "Botworks artifact publishing",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The proposal for artifact publishing: an approved agent publication becomes an immutable, revisable artifact that the daemon owns and serves.",
+    "tags": [
+      "reference",
+      "wards",
+      "chat",
+      "session",
+      "svelte",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.botworks-desktop-concept",
+    "path": "docs/architecture/design/botworks-desktop-concept.md",
+    "title": "Botworks brand and adaptable desktop",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The visual concept for the Botworks desktop workspace, as approved by the operator.",
+    "tags": [
+      "reference",
+      "wards",
+      "prompts",
+      "chat",
+      "session",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.chat-media-rendering-proposal",
+    "path": "docs/architecture/design/chat-media-rendering-proposal.md",
+    "title": "Chat media rendering",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The proposal for rendering media attachments in chat: what renders inline, in which process, and within what limits.",
+    "tags": [
+      "reference",
+      "wards",
+      "chat",
+      "session",
+      "contract",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.chatgpt-plan-provider-proposal",
+    "path": "docs/architecture/design/chatgpt-plan-provider-proposal.md",
+    "title": "ChatGPT plan provider",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The proposal for the ChatGPT plan provider: account enrollment over OAuth, token custody in the keyring, and inference under the plan.",
+    "tags": [
+      "reference",
+      "wards",
+      "providers",
+      "chat",
+      "frontend",
+      "architecture"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.chatgpt-provider-slices",
+    "path": "docs/architecture/design/chatgpt-provider-slices.md",
+    "title": "Provider cards and ChatGPT sign-in",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The ChatGPT plan provider cut into implementation slices, each with its scope and its acceptance.",
+    "tags": [
+      "reference",
+      "prompts",
+      "providers",
+      "chat",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.connector-contract-slice-0",
+    "path": "docs/architecture/design/connector-contract-slice-0.md",
+    "title": "Slice 0 — Connector runtime contract review",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The Slice 0 review of the connector runtime contract: what was approved — the loopback boundary, connection-scoped credentials and the rest — and why.",
+    "tags": [
+      "reference",
+      "connector",
+      "hooks",
+      "providers",
+      "session",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.connector-contract",
+    "path": "docs/architecture/design/connector-contract.md",
+    "title": "Karta connector contract v1",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The connector contract v1: what the runtime promises a connector package — its operations, schemas and examples.",
+    "tags": [
+      "reference",
+      "connector",
+      "hooks",
+      "providers",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.connector-delivery-plan",
+    "path": "docs/architecture/design/connector-delivery-plan.md",
+    "title": "Connector delivery plan and edge cases",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The connector delivery plan: the slices, their order, and the edge cases each must cover.",
+    "tags": [
+      "reference",
+      "connector",
+      "providers",
+      "session",
+      "contract",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.connector-delivery-record",
+    "path": "docs/architecture/design/connector-delivery-record.md",
+    "title": "Connector implementation delivery record",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The record of the connector implementation as delivered — the language-independent synthetic-provider framework and the managed local worker profile.",
+    "tags": [
+      "reference",
+      "connector",
+      "wards",
+      "providers",
+      "contract",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.connector-resume-policy",
+    "path": "docs/architecture/design/connector-resume-policy.md",
+    "title": "Connector lifecycle and automatic resume",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "When a connector may start again by itself: the automatic-start ledger, the revalidation of its binding, and what fences resumption.",
+    "tags": [
+      "reference",
+      "connector",
+      "hooks",
+      "prompts",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.connector-spec-v1",
+    "path": "docs/architecture/design/connector-spec-v1.md",
+    "title": "Karta Connector Spec v1",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Karta Connector Spec v1: the connector package format, its manifest and the operations a worker exposes.",
+    "tags": [
+      "reference",
+      "connector",
+      "hooks",
+      "providers",
+      "contract",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.connector-ux-spec-v1",
+    "path": "docs/architecture/design/connector-ux-spec-v1.md",
+    "title": "Karta Connector UX Spec v1",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Karta Connector UX Spec v1: the outcome and boundaries of the connector screens — import, review, activation and mobile approval.",
+    "tags": [
+      "reference",
+      "connector",
+      "wards",
+      "hooks",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.context-window-inspector-plan",
+    "path": "docs/architecture/design/context-window-inspector-plan.md",
+    "title": "Outputs, Log and the context window",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The plan for the context-window inspector: showing a person what the agent produced, how it produced it, and how much the model can still work with.",
+    "tags": [
+      "reference",
+      "chat",
+      "session",
+      "timeline",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.core-beliefs",
+    "path": "docs/architecture/design/core-beliefs.md",
+    "title": "Core beliefs",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "These are the priorities behind Karta’s design and engineering decisions.",
+    "tags": [
+      "reference",
+      "memory",
+      "wards",
+      "providers",
+      "contract",
+      "frontend"
+    ],
+    "updated": "2026-12-12"
+  },
+  {
+    "id": "docs.architecture.design.cross-platform-shell-proposal",
+    "path": "docs/architecture/design/cross-platform-shell-proposal.md",
+    "title": "Cross-platform shell tool routing",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Fix the interpreter selected for a shell tool call.",
+    "tags": [
+      "reference",
+      "memory",
+      "wards",
+      "hooks",
+      "prompts",
+      "chat"
+    ],
+    "updated": "2026-12-20"
+  },
+  {
+    "id": "docs.architecture.design.desktop-workspace-ux",
+    "path": "docs/architecture/design/desktop-workspace-ux.md",
+    "title": "Karta desktop workspace",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The UX design for the desktop workspace — the surfaces, their states and how a person moves between them.",
+    "tags": [
+      "reference",
+      "memory",
+      "wards",
+      "chat",
+      "session",
+      "timeline"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "docs.architecture.design.first-run-setup-proposal",
+    "path": "docs/architecture/design/first-run-setup-proposal.md",
+    "title": "First-run setup proposal",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Use one centered setup surface inside the existing desktop and browser shell.",
+    "tags": [
+      "reference",
+      "wards",
+      "skills",
+      "prompts",
+      "providers",
+      "chat"
+    ],
+    "updated": "2026-12-20"
+  },
+  {
+    "id": "docs.architecture.design.founding-brief",
+    "path": "docs/architecture/design/founding-brief.md",
+    "title": "z-Bot — Architecture & Scaffolding Brief",
+    "type": "design",
+    "area": "architecture",
+    "status": "archived",
+    "summary": "z-Bot is a local-first, autonomous, goal-oriented multi-agent desktop system.",
+    "tags": [
+      "architecture",
+      "rules"
+    ],
+    "updated": "2026-12-12"
+  },
+  {
+    "id": "docs.architecture.design.index",
+    "path": "docs/architecture/design/index.md",
+    "title": "Design documents",
+    "type": "index",
+    "area": "architecture",
+    "status": "archived",
+    "summary": "This is the index of Karta’s design rationale and historical decisions.",
+    "tags": [
+      "reference",
+      "connector",
+      "providers",
+      "desktop",
+      "wails",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.karta-desktop-design-brief",
+    "path": "docs/architecture/design/karta-desktop-design-brief.md",
+    "title": "Karta desktop design brief",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The design brief for the Karta desktop window: its operate-first stance, the surfaces it shows and the visual direction.",
+    "tags": [
+      "reference",
+      "memory",
+      "chat",
+      "desktop",
+      "wails",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "docs.architecture.design.knowledge-graph-analysis",
+    "path": "docs/architecture/design/knowledge-graph-analysis.md",
+    "title": "Knowledge graph: why it is not ticking",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "A code-first analysis of why the knowledge graph was starving: the evidence, the findings by severity, and the fixes in order.",
+    "tags": [
+      "knowledge-graph",
+      "memory",
+      "distiller",
+      "recall"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.design.knowledge-graph-critique",
+    "path": "docs/architecture/design/knowledge-graph-critique.md",
+    "title": "A critic's review — the holes in memory and the knowledge graph",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "A review written against the knowledge-graph analysis and proposal: the assumptions underneath the bugs that were wrong, and what was sound.",
+    "tags": [
+      "knowledge-graph",
+      "memory",
+      "distiller",
+      "recall",
+      "wards"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.design.knowledge-graph-proposal",
+    "path": "docs/architecture/design/knowledge-graph-proposal.md",
+    "title": "Proposal — Alaya v2: a memory that is fed, scoped, trusted, shaped and shown",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The seven-part proposal for the memory layer and its knowledge graph, with what is built and what remains.",
+    "tags": [
+      "knowledge-graph",
+      "memory",
+      "dream",
+      "distiller",
+      "recall"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.design.local-read-aloud-proposal",
+    "path": "docs/architecture/design/local-read-aloud-proposal.md",
+    "title": "Botworks read aloud — local speech proposal",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The proposal for local read-aloud speech: the pinned runtime and model, the isolated profile, and the limits on synthesis.",
+    "tags": [
+      "reference",
+      "contract",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.model-reasoning-effort",
+    "path": "docs/architecture/design/model-reasoning-effort.md",
+    "title": "Model reasoning effort",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The composer selects a provider-qualified model and one of that model's verified reasoning controls.",
+    "tags": [
+      "reference",
+      "providers",
+      "chat",
+      "frontend",
+      "agent"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.novice-journey-implementation",
+    "path": "docs/architecture/design/novice-journey-implementation.md",
+    "title": "Novice journey implementation plan",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The implementation plan for the novice journey: what a first-time person sees, and in what order.",
+    "tags": [
+      "reference",
+      "memory",
+      "connector",
+      "skills",
+      "chat",
+      "svelte"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.repository-layout",
+    "path": "docs/architecture/design/repository-layout.md",
+    "title": "Goal: the Karta repository layout",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The ratified repository layout — the five kinds of unit, what each may import and how the one tree replaced the donor.",
+    "tags": [
+      "architecture",
+      "boundaries",
+      "rules"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "docs.architecture.design.session-workspace-proposal",
+    "path": "docs/architecture/design/session-workspace-proposal.md",
+    "title": "Karta visual refresh reference",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Desktop mockup for review · Open the four-screen visual design",
+    "tags": [
+      "reference",
+      "prompts",
+      "chat",
+      "session",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "docs.architecture.design.shared-agent-skills-proposal",
+    "path": "docs/architecture/design/shared-agent-skills-proposal.md",
+    "title": "Shared Agent Skills",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The proposal for shared Agent Skills: a read-only source at ~/.agents/skills, its precedence under managed skills and its guardrails.",
+    "tags": [
+      "reference",
+      "wards",
+      "skills",
+      "prompts",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-20"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-s0",
+    "path": "docs/architecture/design/skills-decision-model-s0.md",
+    "title": "S0 — a cache-stable prompt for Quick Chat: plan, review, outcome",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Quick Chat's system message changes on every send because the recall sits inside it; S0 moves the recall into the person's turn, hardened against forgery, and records the cache hits the provider reports — plan, twelve review findings and their dispositions, and the outcome.",
+    "tags": [
+      "skills",
+      "chat",
+      "prompts",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-s1",
+    "path": "docs/architecture/design/skills-decision-model-s1.md",
+    "title": "S1 — loading a skill in Quick Chat: plan, review, outcome",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Quick Chat can already find a skill but must read it with a shell command; S1 adds the verb that loads one — admitted by eligibility, confinement and hash, whole or refused, bounded per exchange and by headroom, reviewed by hooks on the whole result — plan, eleven review findings, and the outcome.",
+    "tags": [
+      "skills",
+      "chat",
+      "prompts",
+      "hooks",
+      "security"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-s2",
+    "path": "docs/architecture/design/skills-decision-model-s2.md",
+    "title": "S2a — the pick: the contract and the daemon's picked send: plan, reviews, outcome",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The first half of the pick: a contract field the daemon prepares once — verified, reviewed by hooks, nothing stored — and delivers after the person's message between id-bound lines, or refuses with a 400. The composer is S2b. Two reviews, twenty-eight findings, and the outcome.",
+    "tags": [
+      "skills",
+      "chat",
+      "frontend",
+      "contract",
+      "security",
+      "hooks"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-s2b",
+    "path": "docs/architecture/design/skills-decision-model-s2b.md",
+    "title": "S2b — the composer: a picked skill is a chip, sent with its hash: plan, review, outcome",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The composer's half of the pick — choosing a skill sets a chip instead of typing a sentence, the send carries the skill and the hash the menu showed, a refusal gives the draft back — plan, review findings, and the outcome.",
+    "tags": [
+      "skills",
+      "chat",
+      "frontend",
+      "contract"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-s3",
+    "path": "docs/architecture/design/skills-decision-model-s3.md",
+    "title": "S3 — the proposer, tier one: candidates in the turn, thresholds from a labelled set: plan, review, outcome",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The model does not reach for a skill on its own; S3 puts up to three candidates in front of it before the first call — retrieval over name and description, banded by thresholds set on a labelled set — plan, review findings, and the outcome.",
+    "tags": [
+      "skills",
+      "chat",
+      "prompts"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-s5",
+    "path": "docs/architecture/design/skills-decision-model-s5.md",
+    "title": "S5 — the decision model, benchmarked: the evidence, and the decision it leaves",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The local decision model was run against tier one on the labelled set — it reads every hard negative better and loses nothing on recall, at about a second a send; the numbers, and what would have to be true to ship it.",
+    "tags": [
+      "skills",
+      "chat",
+      "prompts",
+      "providers"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-s6",
+    "path": "docs/architecture/design/skills-decision-model-s6.md",
+    "title": "S6 — goal runs: the load verb, and a leaner roster: plan, review, outcome",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "A goal run's prompt lists sixteen skill rows with their absolute paths and tells the model to read the file, while its plane has no load verb; S6 gives goal runs the verb and makes the rows lean — plan, review findings, and the outcome.",
+    "tags": [
+      "skills",
+      "research",
+      "prompts",
+      "rules"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-s8",
+    "path": "docs/architecture/design/skills-decision-model-s8.md",
+    "title": "S8 — a skill's other files: listed on load, read through a verb: investigation, council memo, outcome",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "A skill could point at a reference, a template or an example and the model could not follow it; S8 lists the folder's files in the load's header and adds `karta skill read NAME PATH`, admitted like the load — the investigation, a two-advisor council's memo, and the outcome.",
+    "tags": [
+      "skills",
+      "chat",
+      "research",
+      "security"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model-ux",
+    "path": "docs/architecture/design/skills-decision-model-ux.md",
+    "title": "Skills — the UX that closes the thread: skills in the Log, and two switches",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "What remains for skills is not machinery. A person is owed two answers — which skills did a turn use, in the Log, and can I turn suggestions off or make them smarter — and two small slices give them; the chat area does not change, and everything else is deliberately not built.",
+    "tags": [
+      "skills",
+      "chat",
+      "prompts",
+      "providers"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "docs.architecture.design.skills-decision-model",
+    "path": "docs/architecture/design/skills-decision-model.md",
+    "title": "Skills — a decision model for what an agent is given",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Which skills a turn is given, decided per turn rather than by putting the whole roster in the prompt — the bands, the proposer, and the eight slices that build it, each planned, reviewed, then implemented.",
+    "tags": [
+      "skills",
+      "chat",
+      "prompts",
+      "providers",
+      "product"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.design.telegram-bot-counterpoints",
+    "path": "docs/architecture/design/telegram-bot-counterpoints.md",
+    "title": "Slice 8 Telegram bot review",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "A review of the Telegram bot Slice 8 draft: what it gets wrong and what it leaves open.",
+    "tags": [
+      "reference",
+      "connector",
+      "hooks",
+      "providers",
+      "chat",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.design.windows-code-signing",
+    "path": "docs/architecture/design/windows-code-signing.md",
+    "title": "Windows code signing",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Botworks is distributed under the MIT license.",
+    "tags": [
+      "reference",
+      "skills",
+      "desktop",
+      "frontend",
+      "agent",
+      "release"
+    ],
+    "updated": "2026-12-20"
+  },
+  {
+    "id": "docs.architecture.design.workspace-operations-enhancement",
+    "path": "docs/architecture/design/workspace-operations-enhancement.md",
+    "title": "Workspace operations enhancement",
+    "type": "design",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Approved interaction reference: .review/karta-ux-concept/index.html (local review prototype, illustrative data).",
+    "tags": [
+      "reference",
+      "wards",
+      "skills",
+      "chat",
+      "session",
+      "timeline"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.architecture.local-first-storage",
+    "path": "docs/architecture/local-first-storage.md",
+    "title": "Local-first storage",
+    "type": "narrative",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Everything the daemon persists lives under its home — and the eight bounded exceptions, from the platform keyring to the ward vault, each with what may leave the device and when.",
+    "tags": [
+      "architecture",
+      "privacy",
+      "security",
+      "memory",
+      "skills",
+      "connector",
+      "providers"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.rules.rule_01",
+    "path": "docs/architecture/rules/rule_01.md",
+    "title": "Boundary checks are automated in task gates",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Boundary checks are automated in task gates: no Eino import outside engines/ (rule 6.6 — an engine is the only code that may import the agent framework); nothing under zh/, shards/ or engines/ impo…",
+    "tags": [
+      "rules",
+      "boundaries"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "5.1",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_02",
+    "path": "docs/architecture/rules/rule_02.md",
+    "title": "Every package directory carries an AGENTS.md",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Every package directory under zh/, shards/, engines/, daemon/ and agent-jk/ carries an AGENTS.md (responsibility, boundaries, key entrypoints).",
+    "tags": [
+      "rules",
+      "boundaries"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "5.2",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_03",
+    "path": "docs/architecture/rules/rule_03.md",
+    "title": "The contract drift gate",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Contract drift gate: contracts/openapi.yaml must be unchanged in a change that does not declare contract modification (opt-in: CONTRACTCHANGE=1 with the diff recorded in the change); and the genera…",
+    "tags": [
+      "rules",
+      "contract"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "5.3",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_04",
+    "path": "docs/architecture/rules/rule_04.md",
+    "title": "Rule changes move with the code",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "A change that alters any rule encoded here updates this document in the same change (constitution: docs move with the code).",
+    "tags": [
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "5.4",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_05",
+    "path": "docs/architecture/rules/rule_05.md",
+    "title": "The edges are gated",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The edges are gated (client-conformance, cli-foundation): (a) the shell's preferences are a server-only leaf — daemon/uiprefs is imported only under daemon/{server,uiprefs,apiclient} — today only d…",
+    "tags": [
+      "rules",
+      "testing"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "5.5",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_06",
+    "path": "docs/architecture/rules/rule_06.md",
+    "title": "Retired capability names live only in history",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The pre-rename capability names live only in the dated rename records and the memory shard's own seams; a new mention needs a deliberate entry in the gate.",
+    "tags": [
+      "rules",
+      "memory"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "5.7",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_07",
+    "path": "docs/architecture/rules/rule_07.md",
+    "title": "No symlink is tracked",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "No symlink is tracked.",
+    "tags": [
+      "rules",
+      "boundaries"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "5.8",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_08",
+    "path": "docs/architecture/rules/rule_08.md",
+    "title": "zh imports nothing outside zh",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The harness (zh/) knows no product and no shard: it imports the standard library and, within zh, only itself.",
+    "tags": [
+      "boundaries",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "6.1",
+    "legacy_path": "docs/architecture/design/repository-layout.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_09",
+    "path": "docs/architecture/rules/rule_09.md",
+    "title": "A shard imports zh and itself — never another shard, never a product, never an engine",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Each shard is its own module and may import zbot/zh, itself and third-party packages.",
+    "tags": [
+      "boundaries",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "6.2",
+    "legacy_path": "docs/architecture/design/repository-layout.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_10",
+    "path": "docs/architecture/rules/rule_10.md",
+    "title": "An engine imports zh, every shard, itself and third-party packages — and only an engine imports Eino",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "Engines are chess engines behind one protocol (zh/domain.AgentEngine): different inner workings, the same moves.",
+    "tags": [
+      "boundaries",
+      "rules",
+      "architecture"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "6.6",
+    "legacy_path": "docs/architecture/design/repository-layout.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_11",
+    "path": "docs/architecture/rules/rule_11.md",
+    "title": "Nothing below the product reaches it",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "A product (agent-jk/) composes: it may import zh, shards, engines and the daemon — and nothing imports it.",
+    "tags": [
+      "boundaries",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "6.3",
+    "legacy_path": "docs/architecture/design/repository-layout.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_12",
+    "path": "docs/architecture/rules/rule_12.md",
+    "title": "The daemon is a composer without a product",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The daemon may import zh, shards, engines and third-party packages — never a product.",
+    "tags": [
+      "boundaries",
+      "rules",
+      "daemon"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "6.4",
+    "legacy_path": "docs/architecture/design/repository-layout.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_13",
+    "path": "docs/architecture/rules/rule_13.md",
+    "title": "The window is a client",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "desktop/ — the Wails window — launches the product beside it and reaches the daemon only through the generated client, zbot/daemon/apiclient.",
+    "tags": [
+      "boundaries",
+      "rules",
+      "desktop",
+      "wails"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "6.5",
+    "legacy_path": "docs/architecture/design/repository-layout.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_14",
+    "path": "docs/architecture/rules/rule_14.md",
+    "title": "One go.mod per unit, tied for development by go.work",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "zh, each shard, each engine, the daemon and the product each carry their own go.mod; go.work ties them for development.",
+    "tags": [
+      "boundaries",
+      "rules",
+      "go"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "layout.1",
+    "legacy_path": "docs/architecture/design/repository-layout.md"
+  },
+  {
+    "id": "docs.architecture.rules.rule_15",
+    "path": "docs/architecture/rules/rule_15.md",
+    "title": "The hygiene ratchet: every count only goes down",
+    "type": "rule",
+    "area": "architecture",
+    "status": "active",
+    "summary": "A structure rots from the inside.",
+    "tags": [
+      "rules",
+      "boundaries",
+      "quality"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "7",
+    "legacy_path": "docs/architecture/design/repository-layout.md"
+  },
+  {
+    "id": "docs.architecture.security",
+    "path": "docs/architecture/security.md",
+    "title": "Security",
+    "type": "narrative",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The trust boundary: what the daemon may touch, what stays on the device, and what an agent is never allowed to do unasked.",
+    "tags": [
+      "security",
+      "architecture"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.solution",
+    "path": "docs/architecture/solution.md",
+    "title": "The solution",
+    "type": "narrative",
+    "area": "architecture",
+    "status": "active",
+    "summary": "What Botworks is, the parts it is made of, and how they fit — the repository as a set of units with one-way boundaries, one engine behind a seam, and a daemon that composes.",
+    "tags": [
+      "architecture",
+      "product"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.architecture.technical",
+    "path": "docs/architecture/technical.md",
+    "title": "Technical architecture",
+    "type": "narrative",
+    "area": "architecture",
+    "status": "active",
+    "summary": "The runtime and repository map: clients, the daemon, the engine, storage — and the dependency direction between the units.",
+    "tags": [
+      "architecture"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.development.cli",
+    "path": "docs/development/cli.md",
+    "title": "The CLI (`zbot`)",
+    "type": "narrative",
+    "area": "development",
+    "status": "active",
+    "summary": "Karta's terminal client: a contract-only view of the zbotd daemon.",
+    "tags": [
+      "cli",
+      "go"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.development.connector-workers",
+    "path": "docs/development/connector-workers.md",
+    "title": "Register a local connector worker",
+    "type": "narrative",
+    "area": "development",
+    "status": "active",
+    "summary": "Karta lets a trusted local process discover its configured connection, negotiate capabilities, and submit normalized synthetic events.",
+    "tags": [
+      "connector"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.development.go_lang",
+    "path": "docs/development/go_lang.md",
+    "title": "Go in this repository",
+    "type": "narrative",
+    "area": "development",
+    "status": "active",
+    "summary": "How the Go code is organised — a module per unit, standalone under GOWORK=off — and where each Go rule lives.",
+    "tags": [
+      "go",
+      "rules"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.development.hooks",
+    "path": "docs/development/hooks.md",
+    "title": "Hooks — the operator reference",
+    "type": "narrative",
+    "area": "development",
+    "status": "active",
+    "summary": "Hooks are the operator's own lifecycle scripts under ~/.zbot/hooks/.yaml.",
+    "tags": [
+      "hooks"
+    ],
+    "updated": "2026-12-12"
+  },
+  {
+    "id": "docs.development.rules.rule_01",
+    "path": "docs/development/rules/rule_01.md",
+    "title": "No hand-written non-test Go file exceeds 500 LOC",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "No hand-written non-test .go file exceeds 500 LOC.",
+    "tags": [
+      "rules",
+      "go"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "1.1",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_02",
+    "path": "docs/development/rules/rule_02.md",
+    "title": "No util, common, helpers or misc packages",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "No util/common/helpers/misc packages or files; a file's name names its content (mutateskills.go, not mutatemisc.go).",
+    "tags": [
+      "rules",
+      "go"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "1.2",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_03",
+    "path": "docs/development/rules/rule_03.md",
+    "title": "Every exported symbol has a doc comment",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Every exported symbol has a doc comment starting with the symbol name.",
+    "tags": [
+      "rules",
+      "go"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "1.3",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_04",
+    "path": "docs/development/rules/rule_04.md",
+    "title": "Never blank-discard an error",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Never blank-discard an error ( = f()) outside test doubles — if a failure is deliberately tolerated, the discard matches a documented exclusion class in golangci.yml.",
+    "tags": [
+      "rules",
+      "errors"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "2.1",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_05",
+    "path": "docs/development/rules/rule_05.md",
+    "title": "I/O functions take ctx first",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Any function doing I/O takes ctx context.Context as its first parameter; context.Background()/context.TODO() are allowed only in main, tests, and goroutine-worker tops.",
+    "tags": [
+      "rules",
+      "errors"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "2.2",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_06",
+    "path": "docs/development/rules/rule_06.md",
+    "title": "Wrap errors with %w and a package prefix",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Wrap errors with %w and a package prefix (fmt.Errorf(\"pkg: ...: %w\", err)) when callers may inspect the cause.",
+    "tags": [
+      "rules",
+      "errors"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "2.3",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_07",
+    "path": "docs/development/rules/rule_07.md",
+    "title": "Shared mutable state has one owner",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Shared mutable state (maps, counters) has one named owner and mechanism (mutex or atomics) declared at the field; no lock is held across external I/O or callbacks.",
+    "tags": [
+      "rules",
+      "concurrency"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "3.2",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_08",
+    "path": "docs/development/rules/rule_08.md",
+    "title": "Whoever creates a channel closes it once",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Whoever creates a channel closes it exactly once, in the owner goroutine.",
+    "tags": [
+      "rules",
+      "concurrency"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "3.3",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_09",
+    "path": "docs/development/rules/rule_09.md",
+    "title": "Every goroutine has a termination owner",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Every launched goroutine has a termination and completion owner (cancel path, done channel, or bounded lifetime).",
+    "tags": [
+      "rules",
+      "concurrency"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "3.4",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.development.rules.rule_10",
+    "path": "docs/development/rules/rule_10.md",
+    "title": "Svelte 5 runes only",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Components use $state, $derived, $effect and $props — never Svelte 4 reactive syntax; the SSE Timeline Tree store in particular, so fast streams render without jank.",
+    "tags": [
+      "svelte",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "development.1"
+  },
+  {
+    "id": "docs.development.rules.rule_11",
+    "path": "docs/development/rules/rule_11.md",
+    "title": "FSD imports go one way",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "app → features → entities → shared; no cross-feature imports, and a layer imports only downward.",
+    "tags": [
+      "svelte",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "development.2"
+  },
+  {
+    "id": "docs.development.rules.rule_12",
+    "path": "docs/development/rules/rule_12.md",
+    "title": "Colours are tokens, never literals",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "A three-tier token system; components reference semantic roles or component tokens, and a new colour is a new role in the registry, not a value in a component.",
+    "tags": [
+      "svelte",
+      "rules",
+      "frontend"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "development.3"
+  },
+  {
+    "id": "docs.development.rules.rule_13",
+    "path": "docs/development/rules/rule_13.md",
+    "title": "All daemon access through the generated client",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "No hand-rolled fetch calls to the daemon and no per-feature API clients; SSE through the centralized Timeline Tree store.",
+    "tags": [
+      "svelte",
+      "rules",
+      "contract"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "development.4"
+  },
+  {
+    "id": "docs.development.rules.rule_14",
+    "path": "docs/development/rules/rule_14.md",
+    "title": "Wails APIs only inside the platform adapter",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "The UI runs identically in a browser and in the WebView; every @wailsio/runtime call stays behind src/shared/platform/.",
+    "tags": [
+      "wails",
+      "rules",
+      "frontend"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "development.5"
+  },
+  {
+    "id": "docs.development.rules.rule_15",
+    "path": "docs/development/rules/rule_15.md",
+    "title": "The look and the layout are app-owned",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "appearance.svelte.ts and layout.svelte.ts own theme and layout; measure the viewport, never write a measured width back into a preference.",
+    "tags": [
+      "svelte",
+      "rules",
+      "frontend"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "development.6"
+  },
+  {
+    "id": "docs.development.rules.rule_16",
+    "path": "docs/development/rules/rule_16.md",
+    "title": "Unit tests are plain TypeScript, and a passing suite means zero page errors",
+    "type": "rule",
+    "area": "development",
+    "status": "active",
+    "summary": "Unit tests run under Node type stripping; every spec imports the shared fixture, which fails a test on any uncaught page error it raised.",
+    "tags": [
+      "svelte",
+      "rules",
+      "testing"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "development.7"
+  },
+  {
+    "id": "docs.development.svelte",
+    "path": "docs/development/svelte.md",
+    "title": "Svelte in this repository",
+    "type": "narrative",
+    "area": "development",
+    "status": "active",
+    "summary": "How the SPA is built — Svelte 5 runes, FSD layers, token colours, the generated client — and where each rule lives.",
+    "tags": [
+      "svelte",
+      "frontend",
+      "rules"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.development.ui-preferences",
+    "path": "docs/development/ui-preferences.md",
+    "title": "UI preferences",
+    "type": "narrative",
+    "area": "development",
+    "status": "active",
+    "summary": "The daemon stores UI settings under the selected Karta home.",
+    "tags": [
+      "frontend",
+      "session"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "docs.development.wails",
+    "path": "docs/development/wails.md",
+    "title": "Wails: the desktop window",
+    "type": "narrative",
+    "area": "development",
+    "status": "active",
+    "summary": "The desktop window is a client: it launches the product beside it, shows its UI, takes it down with the window, and reaches the daemon only through the generated client.",
+    "tags": [
+      "wails",
+      "desktop",
+      "rules"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.product.privacy",
+    "path": "docs/product/privacy.md",
+    "title": "Privacy policy",
+    "type": "narrative",
+    "area": "product",
+    "status": "active",
+    "summary": "What stays on the device, what leaves it, and when.",
+    "tags": [
+      "privacy",
+      "product"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.product.product-sense",
+    "path": "docs/product/product-sense.md",
+    "title": "Product sense",
+    "type": "narrative",
+    "area": "product",
+    "status": "active",
+    "summary": "Who Botworks is for, what a person does with it, and what to prioritise.",
+    "tags": [
+      "product"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.product.product",
+    "path": "docs/product/product.md",
+    "title": "Product context",
+    "type": "narrative",
+    "area": "product",
+    "status": "active",
+    "summary": "The product as it is: who it serves, its surfaces and workflows, its terms and its boundaries.",
+    "tags": [
+      "product"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.product.rules.rule_01",
+    "path": "docs/product/rules/rule_01.md",
+    "title": "No hosted workspaces, no shared accounts, no multi-tenant model",
+    "type": "rule",
+    "area": "product",
+    "status": "active",
+    "summary": "Botworks has no hosted workspaces, shared accounts or multi-tenant security model.",
+    "tags": [
+      "product",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "product.1"
+  },
+  {
+    "id": "docs.product.rules.rule_02",
+    "path": "docs/product/rules/rule_02.md",
+    "title": "No provider lock-in and no engine picker",
+    "type": "rule",
+    "area": "product",
+    "status": "active",
+    "summary": "No inference-provider lock-in; no user-selectable agent-engine switch.",
+    "tags": [
+      "product",
+      "rules",
+      "providers"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "product.2"
+  },
+  {
+    "id": "docs.product.rules.rule_03",
+    "path": "docs/product/rules/rule_03.md",
+    "title": "Work is visible and controllable, never guaranteed",
+    "type": "rule",
+    "area": "product",
+    "status": "active",
+    "summary": "Runs can be inspected, steered and stopped; the product never describes work as guaranteed or completely isolated.",
+    "tags": [
+      "product",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "product.3"
+  },
+  {
+    "id": "docs.product.rules.rule_04",
+    "path": "docs/product/rules/rule_04.md",
+    "title": "Local-first means ownership, not offline inference",
+    "type": "rule",
+    "area": "product",
+    "status": "active",
+    "summary": "The person owns the workspace, its history and configuration; model execution may still be a remote provider.",
+    "tags": [
+      "product",
+      "rules",
+      "privacy"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "product.4"
+  },
+  {
+    "id": "docs.product.rules.rule_05",
+    "path": "docs/product/rules/rule_05.md",
+    "title": "Clear routing, visible activity, ownership of files",
+    "type": "rule",
+    "area": "product",
+    "status": "active",
+    "summary": "Prioritise clear routing, visible activity and ownership of files over social chrome or cloud features.",
+    "tags": [
+      "product",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "product.5"
+  },
+  {
+    "id": "docs.product.rules.rule_06",
+    "path": "docs/product/rules/rule_06.md",
+    "title": "What the person owns, the person can delete",
+    "type": "rule",
+    "area": "product",
+    "status": "active",
+    "summary": "Agents never forget; the operator can — records, entities, relationships, a realm, a ward with its memory — through guarded routes, each confirmed and evented.",
+    "tags": [
+      "product",
+      "rules",
+      "memory"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "product.6"
+  },
+  {
+    "id": "docs.reference.botworks-reference.README",
+    "path": "docs/reference/botworks-reference/README.md",
+    "title": "Approved Botworks reference",
+    "type": "reference",
+    "area": "reference",
+    "status": "active",
+    "summary": "This directory freezes the interactive prototype approved by the operator on 2026-12-18.",
+    "tags": [
+      "reference",
+      "desktop",
+      "wails"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.reference.contracts",
+    "path": "docs/reference/contracts.md",
+    "title": "Contracts index",
+    "type": "reference",
+    "area": "reference",
+    "status": "active",
+    "summary": "The contract and the conformance checks that prove it.",
+    "tags": [
+      "contract",
+      "reference"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.reference.db-schema",
+    "path": "docs/reference/db-schema.md",
+    "title": "Database schema",
+    "type": "reference",
+    "area": "reference",
+    "status": "active",
+    "summary": "The SQLite schema inventory, generated from a fresh store.",
+    "tags": [
+      "reference"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.reference.index",
+    "path": "docs/reference/index.md",
+    "title": "References",
+    "type": "index",
+    "area": "reference",
+    "status": "active",
+    "summary": "These are the external references behind the documentation, design and standards.",
+    "tags": [
+      "reference"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "docs.release.release",
+    "path": "docs/release/release.md",
+    "title": "Release",
+    "type": "narrative",
+    "area": "release",
+    "status": "active",
+    "summary": "How Botworks is built, verified and shipped — the binaries, the embedded UI, the oracles a change must pass, and the generated brand.",
+    "tags": [
+      "release",
+      "rules"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.release.rules.rule_01",
+    "path": "docs/release/rules/rule_01.md",
+    "title": "Verified after the final edit",
+    "type": "rule",
+    "area": "release",
+    "status": "active",
+    "summary": "A change lands only with task verify green after its last edit — no skipped tests, no stubs in critical paths.",
+    "tags": [
+      "release",
+      "rules",
+      "testing"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "release.1"
+  },
+  {
+    "id": "docs.release.rules.rule_02",
+    "path": "docs/release/rules/rule_02.md",
+    "title": "Contract first, with an oracle",
+    "type": "rule",
+    "area": "release",
+    "status": "active",
+    "summary": "An API or SSE change starts in contracts/openapi.yaml, regenerates all three legs, and lands with a conformance scenario; the drift gate refuses an undeclared contract change.",
+    "tags": [
+      "release",
+      "rules",
+      "contract"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "release.2"
+  },
+  {
+    "id": "docs.release.rules.rule_03",
+    "path": "docs/release/rules/rule_03.md",
+    "title": "Linear history, fast-forward only",
+    "type": "rule",
+    "area": "release",
+    "status": "active",
+    "summary": "Work lands on main by fast-forward; pushing is the operator's decision, never the agent's.",
+    "tags": [
+      "release",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "release.3"
+  },
+  {
+    "id": "docs.release.rules.rule_04",
+    "path": "docs/release/rules/rule_04.md",
+    "title": "The brand is generated; identifiers stay",
+    "type": "rule",
+    "area": "release",
+    "status": "active",
+    "summary": "User-facing names and presentation assets come from branding/brand.json; code identifiers, daemon and CLI names and storage paths do not change with the brand.",
+    "tags": [
+      "release",
+      "rules",
+      "brand"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "release.4"
+  },
+  {
+    "id": "docs.testing.quality-score",
+    "path": "docs/testing/quality-score.md",
+    "title": "Quality score",
+    "type": "narrative",
+    "area": "testing",
+    "status": "active",
+    "summary": "A qualitative 1–10 baseline for repository legibility and verification, with the evidence and the limitation behind each score.",
+    "tags": [
+      "quality",
+      "testing"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.testing.reliability",
+    "path": "docs/testing/reliability.md",
+    "title": "Reliability",
+    "type": "narrative",
+    "area": "testing",
+    "status": "active",
+    "summary": "How the backend is verified: race tests, dependency gates and real-binary conformance.",
+    "tags": [
+      "reliability",
+      "testing"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.testing.rules.rule_01",
+    "path": "docs/testing/rules/rule_01.md",
+    "title": "The race-test tasks are the unit of proof",
+    "type": "rule",
+    "area": "testing",
+    "status": "active",
+    "summary": "task test:zh / test:shards / test:engines / test:daemon / test:agent-jk / test:cli / test:desktop / test:conformance:product always run with -race; nobody \"temporarily\" drops it.",
+    "tags": [
+      "rules",
+      "testing"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "3.1",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.testing.rules.rule_02",
+    "path": "docs/testing/rules/rule_02.md",
+    "title": "Every package ships a test",
+    "type": "rule",
+    "area": "testing",
+    "status": "active",
+    "summary": "Every package in the tree ships at least one test.go; that it exercises the public entrypoints is the reviewer's + suite's job, not the gate's.",
+    "tags": [
+      "rules",
+      "testing"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "4.1",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.testing.rules.rule_03",
+    "path": "docs/testing/rules/rule_03.md",
+    "title": "No live network in unit tests",
+    "type": "rule",
+    "area": "testing",
+    "status": "active",
+    "summary": "No live network in unit tests: external endpoints only via fakes, httptest, or injected factories (see the engine's model seam).",
+    "tags": [
+      "rules",
+      "testing"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "4.2",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.testing.rules.rule_04",
+    "path": "docs/testing/rules/rule_04.md",
+    "title": "The warm-run wall-clock budget (retired)",
+    "type": "rule",
+    "area": "testing",
+    "status": "archived",
+    "summary": "(Retired with the donor, 10.) The donor's test suite had a warm-run wall-clock budget with a machine-qualified ledger.",
+    "tags": [
+      "rules",
+      "testing"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "4.3",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.testing.rules.rule_05",
+    "path": "docs/testing/rules/rule_05.md",
+    "title": "The conformance suite is opt-in",
+    "type": "rule",
+    "area": "testing",
+    "status": "active",
+    "summary": "The client conformance suite (daemon/apiconformance) is opt-in (ZBOTCONFORMANCE=1, task test:conformance / :product, inside task verify): it builds the real daemon and the real product with cgo and…",
+    "tags": [
+      "rules",
+      "testing"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "5.6",
+    "legacy_path": "docs/ENGINEERING_RULES.md"
+  },
+  {
+    "id": "docs.testing.rules.rule_06",
+    "path": "docs/testing/rules/rule_06.md",
+    "title": "Every guard test fails on its plant",
+    "type": "rule",
+    "area": "testing",
+    "status": "active",
+    "summary": "A new test proves itself by failing: reintroduce the defect, watch it fail, restore. A guard that has never failed is a hope.",
+    "tags": [
+      "testing",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "testing.1"
+  },
+  {
+    "id": "docs.testing.testing",
+    "path": "docs/testing/testing.md",
+    "title": "Testing",
+    "type": "narrative",
+    "area": "testing",
+    "status": "active",
+    "summary": "How this repository is verified: every unit standalone under -race, the real drivers, guards that must fail on their plant, and the oracles.",
+    "tags": [
+      "testing",
+      "reliability"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.testing.verification",
+    "path": "docs/testing/verification.md",
+    "title": "Verification — what each check proves",
+    "type": "narrative",
+    "area": "testing",
+    "status": "active",
+    "summary": "Every command the constitution names, with exactly what each proves, how it fails on a planted defect, and the incidents that made it what it is.",
+    "tags": [
+      "quality",
+      "reliability",
+      "rules",
+      "release"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "docs.ux.mockups.skills-catalog",
+    "path": "docs/ux/mockups/skills-catalog.md",
+    "title": "Curated productivity skill catalog",
+    "type": "design",
+    "area": "ux",
+    "status": "archived",
+    "summary": "42 source-checked candidates across 6 collections.",
+    "tags": [
+      "reference",
+      "skills",
+      "frontend",
+      "agent",
+      "release"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "docs.ux.rules.rule_01",
+    "path": "docs/ux/rules/rule_01.md",
+    "title": "The shell is one control per job",
+    "type": "rule",
+    "area": "ux",
+    "status": "active",
+    "summary": "Each panel has exactly one toggle and one resize path; nothing adds a second way to do either.",
+    "tags": [
+      "frontend",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "ux.1"
+  },
+  {
+    "id": "docs.ux.rules.rule_02",
+    "path": "docs/ux/rules/rule_02.md",
+    "title": "Drawers at the narrow widths",
+    "type": "rule",
+    "area": "ux",
+    "status": "active",
+    "summary": "At 800 CSS px and below — or up to 1000 in a short landscape window — navigation and the inspector open as full-screen drawers, leaving the conversation a single column.",
+    "tags": [
+      "frontend",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "ux.2"
+  },
+  {
+    "id": "docs.ux.rules.rule_03",
+    "path": "docs/ux/rules/rule_03.md",
+    "title": "Motion serves the run, and can be paused",
+    "type": "rule",
+    "area": "ux",
+    "status": "active",
+    "summary": "Working dots and the context meter are static; the composer ray may repeat during the visible run, with a keyboard pause; Reduced Motion and High Contrast get a static outline.",
+    "tags": [
+      "frontend",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "ux.3"
+  },
+  {
+    "id": "docs.ux.rules.rule_04",
+    "path": "docs/ux/rules/rule_04.md",
+    "title": "No request the person did not ask for",
+    "type": "rule",
+    "area": "ux",
+    "status": "active",
+    "summary": "Async panes drop answers that are not the latest, and a workspace request budget keeps a visit to what the operator chose.",
+    "tags": [
+      "frontend",
+      "rules",
+      "session"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "ux.4"
+  },
+  {
+    "id": "docs.ux.rules.rule_05",
+    "path": "docs/ux/rules/rule_05.md",
+    "title": "The Memory view decides nothing on its own",
+    "type": "rule",
+    "area": "ux",
+    "status": "active",
+    "summary": "Records and connections are read-only; the one pane that acts — Flagged — does so only through a confirmation, and says what it did.",
+    "tags": [
+      "memory",
+      "rules",
+      "frontend"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "ux.5"
+  },
+  {
+    "id": "docs.ux.rules.rule_06",
+    "path": "docs/ux/rules/rule_06.md",
+    "title": "Destructive actions ask, with the one button system",
+    "type": "rule",
+    "area": "ux",
+    "status": "active",
+    "summary": "A destructive action asks through the shared confirm card, and every button wears the app's one rule set.",
+    "tags": [
+      "frontend",
+      "rules"
+    ],
+    "updated": "2026-12-23",
+    "rule_id": "ux.6"
+  },
+  {
+    "id": "docs.ux.ux",
+    "path": "docs/ux/ux.md",
+    "title": "Design choices to preserve",
+    "type": "narrative",
+    "area": "ux",
+    "status": "active",
+    "summary": "The choices that must survive any change: contract first, boundaries as interfaces, durable before live, advertised capabilities, one control per job.",
+    "tags": [
+      "frontend",
+      "architecture"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.a03-results",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/a03-results.md",
+    "title": "A03 shared memory preparation measurements",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Scoped recall, source dates, correction coverage and combined follow-up costs.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-26"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.a04-results",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/a04-results.md",
+    "title": "A04 task-relevant context measurements",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Matched history controls, narrow report reads, source preservation and fallback measurements.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.a09-results",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/a09-results.md",
+    "title": "A09 managed local jobs",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Job identity, ownership, crash boundaries and local execution checks.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-26"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.a10-results",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/a10-results.md",
+    "title": "A10 event-driven monitoring",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Measured local wait costs, bounded progress and reconnection checks.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-26"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.a19-results",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/a19-results.md",
+    "title": "A19 tool reliability measurements",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Direct command validation, result-card repair and scripted provider work.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-26"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.design",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/design.md",
+    "title": "Five execution improvements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Scope, implementation seams, measurement criteria and rollback for the five prioritized slices.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.proposal",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/proposal.md",
+    "title": "Adaptive agent execution and collaboration",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Focus follow-ups, improve evidence and tool reliability, and supervise authorized local jobs.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.specs.agent-evidence-selection.spec",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/specs/agent-evidence-selection/spec.md",
+    "title": "Agent evidence selection requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Reduce optional context while preserving authorized facts, corrections and replay.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.specs.managed-local-jobs.spec",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/specs/managed-local-jobs/spec.md",
+    "title": "Managed local jobs requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Track authorized work across cancellation and restart, with local progress and terminal delivery.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.specs.managed-tool-reliability.spec",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/specs/managed-tool-reliability/spec.md",
+    "title": "Managed tool reliability requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Help agents correct unsupported command forms and card payloads without repeating actions.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.adaptive-agent-execution-and-collaboration.tasks",
+    "path": "openspec/changes/adaptive-agent-execution-and-collaboration/tasks.md",
+    "title": "Adaptive execution delivery checklist",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Five slices and a session handoff for scoped evidence, reliable commands and managed local jobs.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-agent-creation-wizard.design",
+    "path": "openspec/changes/archive/2026-12-13-agent-creation-wizard/design.md",
+    "title": "Agent creation wizard — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The first step names a new ward and chooses either the default location or a custom folder path.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-agent-creation-wizard.proposal",
+    "path": "openspec/changes/archive/2026-12-13-agent-creation-wizard/proposal.md",
+    "title": "Agent creation wizard — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "A complete two-step flow for setting up a ward and creating an agent with optional model-assisted instruction drafting.",
+    "tags": [
+      "openspec",
+      "wards",
+      "prompts",
+      "contract"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-agent-creation-wizard.specs.agent-creation-wizard.spec",
+    "path": "openspec/changes/archive/2026-12-13-agent-creation-wizard/specs/agent-creation-wizard/spec.md",
+    "title": "Agent creation wizard — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "A complete two-step flow for setting up a ward and creating an agent with optional model-assisted instruction drafting.",
+    "tags": [
+      "openspec",
+      "wards",
+      "frontend",
+      "agent"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-agent-creation-wizard.tasks",
+    "path": "openspec/changes/archive/2026-12-13-agent-creation-wizard/tasks.md",
+    "title": "Agent creation wizard — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add and generate the instruction draft API and implement model-based drafting.",
+    "tags": [
+      "openspec",
+      "wards",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-align-chat-agent-selector.design",
+    "path": "openspec/changes/archive/2026-12-13-align-chat-agent-selector/design.md",
+    "title": "Align chat agent selector — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Sidebar.svelte puts the native agent select and New chat button in a flex row with centered items.",
+    "tags": [
+      "openspec",
+      "chat",
+      "svelte",
+      "wails"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-align-chat-agent-selector.proposal",
+    "path": "openspec/changes/archive/2026-12-13-align-chat-agent-selector/proposal.md",
+    "title": "Align chat agent selector — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "In the Chats sidebar, the agent selector measures 44 CSS pixels high in Linux Wails’ WebKitGTK engine and 36 CSS pixels high in Google Chrome with identical viewport, font settings, and agent options.",
+    "tags": [
+      "openspec",
+      "chat",
+      "svelte",
+      "wails"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-align-chat-agent-selector.specs.chat-agent-selector.spec",
+    "path": "openspec/changes/archive/2026-12-13-align-chat-agent-selector/specs/chat-agent-selector/spec.md",
+    "title": "Chat agent selector — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Keep the agent selector beside New chat visually aligned and usable in the browser and in the desktop app.",
+    "tags": [
+      "openspec",
+      "chat",
+      "desktop",
+      "wails"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-align-chat-agent-selector.tasks",
+    "path": "openspec/changes/archive/2026-12-13-align-chat-agent-selector/tasks.md",
+    "title": "Align chat agent selector — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Apply shared control sizing to the closed agent selector and New chat button, with a theme-aware chevron and visible keyboard focus.",
+    "tags": [
+      "openspec",
+      "chat",
+      "desktop",
+      "wails"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-desktop-shell-polish.design",
+    "path": "openspec/changes/archive/2026-12-13-desktop-shell-polish/design.md",
+    "title": "Desktop shell polish — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "desktop/main.go creates a decorated Wails window at 1440 × 900, sets a 1024 × 700 minimum and calls window.Maximise() before showing the startup page.",
+    "tags": [
+      "openspec",
+      "memory",
+      "chat",
+      "contract"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-desktop-shell-polish.proposal",
+    "path": "openspec/changes/archive/2026-12-13-desktop-shell-polish/proposal.md",
+    "title": "Desktop shell polish — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta currently maximizes on launch, which makes the app feel like a full-screen surface inside the desktop frame.",
+    "tags": [
+      "openspec",
+      "memory",
+      "chat",
+      "contract"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-desktop-shell-polish.specs.desktop-window.spec",
+    "path": "openspec/changes/archive/2026-12-13-desktop-shell-polish/specs/desktop-window/spec.md",
+    "title": "Desktop window — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Give Karta a predictable native window that fits the display and keeps its controls available during launch and normal use.",
+    "tags": [
+      "openspec",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-desktop-shell-polish.specs.workspace-appearance.spec",
+    "path": "openspec/changes/archive/2026-12-13-desktop-shell-polish/specs/workspace-appearance/spec.md",
+    "title": "Workspace appearance — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Give users a consistent workspace with font and text-size choices shared by the browser and desktop app using the same Karta home.",
+    "tags": [
+      "openspec",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-desktop-shell-polish.tasks",
+    "path": "openspec/changes/archive/2026-12-13-desktop-shell-polish/tasks.md",
+    "title": "Desktop shell polish — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Replace the startup maximize call with the normal, resizable 1280 × 800 native window and 960 × 640 minimum.",
+    "tags": [
+      "openspec",
+      "memory",
+      "chat",
+      "contract"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-desktop-shell-polish.verification",
+    "path": "openspec/changes/archive/2026-12-13-desktop-shell-polish/verification.md",
+    "title": "Desktop shell polish — verification",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The Linux Wails binary opened centered in a decorated Openbox window at 1280 × 800 logical pixels.",
+    "tags": [
+      "openspec",
+      "desktop",
+      "wails",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-fix-quick-chat-work-status.design",
+    "path": "openspec/changes/archive/2026-12-13-fix-quick-chat-work-status/design.md",
+    "title": "Fix quick chat work status — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The Work tab reads the state API.",
+    "tags": [
+      "openspec",
+      "chat",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-fix-quick-chat-work-status.proposal",
+    "path": "openspec/changes/archive/2026-12-13-fix-quick-chat-work-status/proposal.md",
+    "title": "Fix quick chat work status — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Quick Chat saves its final answer while leaving the execution open.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-fix-quick-chat-work-status.specs.quick-chat-work-status.spec",
+    "path": "openspec/changes/archive/2026-12-13-fix-quick-chat-work-status/specs/quick-chat-work-status/spec.md",
+    "title": "Quick chat work status — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Quick Chat SHALL record a final assistant answer and completed execution together.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-fix-quick-chat-work-status.tasks",
+    "path": "openspec/changes/archive/2026-12-13-fix-quick-chat-work-status/tasks.md",
+    "title": "Fix quick chat work status — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Persist Quick Chat answers and completion atomically.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-karta-agent-creation.design",
+    "path": "openspec/changes/archive/2026-12-13-karta-agent-creation/design.md",
+    "title": "Karta agent creation — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Chats · Agents",
+    "tags": [
+      "openspec",
+      "memory",
+      "recall",
+      "wards"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-karta-agent-creation.proposal",
+    "path": "openspec/changes/archive/2026-12-13-karta-agent-creation/proposal.md",
+    "title": "Karta agent creation — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta already supports Quick Chat and agent creation.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-karta-agent-creation.specs.agent-creation.spec",
+    "path": "openspec/changes/archive/2026-12-13-karta-agent-creation/specs/agent-creation/spec.md",
+    "title": "Agent creation — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Give people a consistent way to create and manage agents and to return to the conversations they started with each agent.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-karta-agent-creation.tasks",
+    "path": "openspec/changes/archive/2026-12-13-karta-agent-creation/tasks.md",
+    "title": "Karta agent creation — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Build the roster and agent details from the existing agent API.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-recover-ward-on-agent-recreation.design",
+    "path": "openspec/changes/archive/2026-12-13-recover-ward-on-agent-recreation/design.md",
+    "title": "Recover ward on agent recreation — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "For image-analyzer, ~/.zbot/agents/image-analyzer.yaml is absent.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "skills"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-recover-ward-on-agent-recreation.proposal",
+    "path": "openspec/changes/archive/2026-12-13-recover-ward-on-agent-recreation/proposal.md",
+    "title": "Recover ward on agent recreation — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Agent deletion removes its manifest while leaving the ward registration and files available for reuse.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "chat"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-recover-ward-on-agent-recreation.specs.ward-agent-recovery.spec",
+    "path": "openspec/changes/archive/2026-12-13-recover-ward-on-agent-recreation/specs/ward-agent-recovery/spec.md",
+    "title": "Ward agent recovery — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Let users recreate an agent when its ward registration, folder, or runtime files survive independently, with an explicit decision before any ward files are replaced.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "skills"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-recover-ward-on-agent-recreation.tasks",
+    "path": "openspec/changes/archive/2026-12-13-recover-ward-on-agent-recreation/tasks.md",
+    "title": "Recover ward on agent recreation — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add the setup inspection and commit contract in OpenAPI, regenerate Go and TypeScript bindings, and verify typed results for each recovery action and conflict.",
+    "tags": [
+      "openspec",
+      "wards",
+      "prompts",
+      "contract"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-from-stitch.design",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-from-stitch/design.md",
+    "title": "Refine karta desktop from stitch — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Reviewed stitchkartadesktopvisualrefresh.zip through Impeccable’s Operate and critique lenses.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "skills"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-from-stitch.proposal",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-from-stitch/proposal.md",
+    "title": "Refine karta desktop from stitch — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta already supports agent chats, ward-backed agent creation, schedules, and memory.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "skills"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-from-stitch.specs.desktop-workspace-presentation.spec",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-from-stitch/specs/desktop-workspace-presentation/spec.md",
+    "title": "Desktop workspace presentation — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Keep conversations, agent setup, and related workspace tools readable and usable across Karta’s native and browser windows.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-from-stitch.tasks",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-from-stitch/tasks.md",
+    "title": "Refine karta desktop from stitch — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Refine the shared type, spacing, and interaction styles, and evaluate the Warm Paper color roles.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "skills"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-workspace.design",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-workspace/design.md",
+    "title": "Refine karta desktop workspace — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The desktop brief is the source for this proposal.",
+    "tags": [
+      "openspec",
+      "memory",
+      "providers",
+      "chat"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-workspace.proposal",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-workspace/proposal.md",
+    "title": "Refine karta desktop workspace — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The desktop design brief found that ordinary replies compete with framing, status labels, and utility controls.",
+    "tags": [
+      "openspec",
+      "memory",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-workspace.specs.agent-directory-and-creation.spec",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-workspace/specs/agent-directory-and-creation/spec.md",
+    "title": "Agent directory and creation — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Make agents easy to distinguish and launch while keeping their authored definitions accessible during configuration.",
+    "tags": [
+      "openspec",
+      "chat",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-workspace.specs.desktop-chats.spec",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-workspace/specs/desktop-chats/spec.md",
+    "title": "Desktop chats — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Make the conversation and the work behind it easy to follow across the browser and the desktop window.",
+    "tags": [
+      "openspec",
+      "memory",
+      "providers",
+      "chat"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-workspace.specs.memory-and-preferences-workspace.spec",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-workspace/specs/memory-and-preferences-workspace/spec.md",
+    "title": "Memory and preferences workspace — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Make Memory and Settings easy to scan with clear entry points, consistent layout, and access to technical detail.",
+    "tags": [
+      "openspec",
+      "memory",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-workspace.specs.schedule-workspace.spec",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-workspace/specs/schedule-workspace/spec.md",
+    "title": "Schedule workspace — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Help operators understand when scheduled work runs, choose who runs it, and inspect the correct run history.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "scheduler",
+      "agent"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-refine-karta-desktop-workspace.tasks",
+    "path": "openspec/changes/archive/2026-12-13-refine-karta-desktop-workspace/tasks.md",
+    "title": "Refine karta desktop workspace — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Align navigation, chat history, toolbar, and the single-action New chat chooser to the Chats mockup.",
+    "tags": [
+      "openspec",
+      "memory",
+      "providers",
+      "chat"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-separate-ward-and-companion-agents.design",
+    "path": "openspec/changes/archive/2026-12-13-separate-ward-and-companion-agents/design.md",
+    "title": "Separate ward and companion agents — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The agent registry loads YAML definitions with optional workspace bindings and delegation hints.",
+    "tags": [
+      "openspec",
+      "wards",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-separate-ward-and-companion-agents.proposal",
+    "path": "openspec/changes/archive/2026-12-13-separate-ward-and-companion-agents/proposal.md",
+    "title": "Separate ward and companion agents — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta currently lists delegation specialists such as Reviewer and Planner alongside agents that can start a conversation.",
+    "tags": [
+      "openspec",
+      "wards",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-separate-ward-and-companion-agents.specs.ward-agent-roles.spec",
+    "path": "openspec/changes/archive/2026-12-13-separate-ward-and-companion-agents/specs/ward-agent-roles/spec.md",
+    "title": "Ward agent roles — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Define which agents can lead a ward conversation and which agents can take delegated work inside one, while keeping existing definitions and history available.",
+    "tags": [
+      "openspec",
+      "wards",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-separate-ward-and-companion-agents.tasks",
+    "path": "openspec/changes/archive/2026-12-13-separate-ward-and-companion-agents/tasks.md",
+    "title": "Separate ward and companion agents — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Update contracts/openapi.yaml for agent types, default selection, and invalid launch responses.",
+    "tags": [
+      "openspec",
+      "wards",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-skills-workspace-navigation.design",
+    "path": "openspec/changes/archive/2026-12-13-skills-workspace-navigation/design.md",
+    "title": "Skills workspace navigation — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Agents already owns its directory and creation workflow.",
+    "tags": [
+      "openspec",
+      "skills",
+      "frontend",
+      "agent"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-skills-workspace-navigation.proposal",
+    "path": "openspec/changes/archive/2026-12-13-skills-workspace-navigation/proposal.md",
+    "title": "Skills workspace navigation — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Settings duplicates access to Agents and puts the Skills library beside configuration.",
+    "tags": [
+      "openspec",
+      "skills",
+      "contract",
+      "agent"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-skills-workspace-navigation.specs.skills-workspace-navigation.spec",
+    "path": "openspec/changes/archive/2026-12-13-skills-workspace-navigation/specs/skills-workspace-navigation/spec.md",
+    "title": "Skills workspace navigation — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta SHALL expose Skills at /skills, immediately after Agents in the workspace sidebar.",
+    "tags": [
+      "openspec",
+      "skills",
+      "frontend",
+      "agent"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-skills-workspace-navigation.tasks",
+    "path": "openspec/changes/archive/2026-12-13-skills-workspace-navigation/tasks.md",
+    "title": "Skills workspace navigation — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add the Skills route and sidebar entry.",
+    "tags": [
+      "openspec",
+      "skills",
+      "desktop",
+      "agent"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-ward-lifecycle.design",
+    "path": "openspec/changes/archive/2026-12-13-ward-lifecycle/design.md",
+    "title": "Ward lifecycle — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The session and agent reference stays the ward name.",
+    "tags": [
+      "openspec",
+      "wards",
+      "session",
+      "agent"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-ward-lifecycle.proposal",
+    "path": "openspec/changes/archive/2026-12-13-ward-lifecycle/proposal.md",
+    "title": "Ward lifecycle — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Stable ward locations and identity across creation, adoption, moves, and relinking.",
+    "tags": [
+      "openspec",
+      "wards",
+      "session",
+      "contract"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-ward-lifecycle.specs.ward-lifecycle.spec",
+    "path": "openspec/changes/archive/2026-12-13-ward-lifecycle/specs/ward-lifecycle/spec.md",
+    "title": "Ward lifecycle — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Stable ward locations and identity across creation, adoption, moves, and relinking.",
+    "tags": [
+      "openspec",
+      "wards",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-ward-lifecycle.tasks",
+    "path": "openspec/changes/archive/2026-12-13-ward-lifecycle/tasks.md",
+    "title": "Ward lifecycle — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add and generate the ward lifecycle API contract.",
+    "tags": [
+      "openspec",
+      "wards",
+      "contract",
+      "frontend"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-ward-runtime-files.design",
+    "path": "openspec/changes/archive/2026-12-13-ward-runtime-files/design.md",
+    "title": "Ward runtime files — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "A ward keeps its shared rules in .zbot/SYSTEMINSTRUCTIONS.md.",
+    "tags": [
+      "openspec",
+      "memory",
+      "distiller",
+      "recall"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-ward-runtime-files.proposal",
+    "path": "openspec/changes/archive/2026-12-13-ward-runtime-files/proposal.md",
+    "title": "Ward runtime files — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Portable ward guidance and agent instructions, scoped Alaya access and local daily history.",
+    "tags": [
+      "openspec",
+      "memory",
+      "recall",
+      "wards"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-ward-runtime-files.specs.ward-runtime-files.spec",
+    "path": "openspec/changes/archive/2026-12-13-ward-runtime-files/specs/ward-runtime-files/spec.md",
+    "title": "Ward runtime files — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Portable ward guidance and agent instructions, scoped Alaya access and local daily history.",
+    "tags": [
+      "openspec",
+      "memory",
+      "recall",
+      "wards"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-13-ward-runtime-files.tasks",
+    "path": "openspec/changes/archive/2026-12-13-ward-runtime-files/tasks.md",
+    "title": "Ward runtime files — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Persist and load ward-owned SYSTEMINSTRUCTIONS.md, skills, and shared MEMORY.md through the ward boundary.",
+    "tags": [
+      "openspec",
+      "memory",
+      "recall",
+      "wards"
+    ],
+    "updated": "2026-12-14"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-adopt-eino-adk-for-agents.design",
+    "path": "openspec/changes/archive/2026-12-14-adopt-eino-adk-for-agents/design.md",
+    "title": "Adopt eino adk for agents — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "engines/einohand/goaldriver.go owns the current model/tool loop.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "skills"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-adopt-eino-adk-for-agents.proposal",
+    "path": "openspec/changes/archive/2026-12-14-adopt-eino-adk-for-agents/proposal.md",
+    "title": "Adopt eino adk for agents — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta already discovers skills and delegates tasks to companion agents.",
+    "tags": [
+      "openspec",
+      "wards",
+      "skills",
+      "hooks"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-adopt-eino-adk-for-agents.specs.agent-execution.spec",
+    "path": "openspec/changes/archive/2026-12-14-adopt-eino-adk-for-agents/specs/agent-execution/spec.md",
+    "title": "Agent execution — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Define how Karta runs existing conversations, loads skills into a run, and executes companion tasks within the parent session’s permissions and lifecycle.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "skills"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-adopt-eino-adk-for-agents.tasks",
+    "path": "openspec/changes/archive/2026-12-14-adopt-eino-adk-for-agents/tasks.md",
+    "title": "Adopt eino adk for agents — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [ ] 1.1 Exercise the pinned ADK with scripted models and capture the current expected behavior for root and child runs, model binding, one wire schema, tool execution order, chunk streaming, and…",
+    "tags": [
+      "openspec",
+      "wards",
+      "skills",
+      "hooks"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-clarify-bash-script-guidance.design",
+    "path": "openspec/changes/archive/2026-12-14-clarify-bash-script-guidance/design.md",
+    "title": "Clarify bash script guidance — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The engine accepts multiline Bash and already exposes scoped Karta capabilities to scripts through the run bridge.",
+    "tags": [
+      "openspec",
+      "skills",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-clarify-bash-script-guidance.proposal",
+    "path": "openspec/changes/archive/2026-12-14-clarify-bash-script-guidance/proposal.md",
+    "title": "Clarify bash script guidance — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The Bash tool accepts entire scripts, but its current guidance emphasizes individual commands.",
+    "tags": [
+      "openspec",
+      "skills",
+      "contract",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-clarify-bash-script-guidance.specs.bash-tool-guidance.spec",
+    "path": "openspec/changes/archive/2026-12-14-clarify-bash-script-guidance/specs/bash-tool-guidance/spec.md",
+    "title": "Bash tool guidance — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Explain how a model can group Bash operations and read eligible skill instructions through the existing tool.",
+    "tags": [
+      "openspec",
+      "skills",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-clarify-bash-script-guidance.tasks",
+    "path": "openspec/changes/archive/2026-12-14-clarify-bash-script-guidance/tasks.md",
+    "title": "Clarify bash script guidance — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Revise model-facing Bash guidance and clarify the command field.",
+    "tags": [
+      "openspec",
+      "wards",
+      "skills",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-fix-chat-stop-run-lifecycle.design",
+    "path": "openspec/changes/archive/2026-12-14-fix-chat-stop-run-lifecycle/design.md",
+    "title": "Fix chat stop run lifecycle — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The composer uses the same live flag for the local send lifecycle, live narration, and Stop.",
+    "tags": [
+      "openspec",
+      "wards",
+      "prompts",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-fix-chat-stop-run-lifecycle.proposal",
+    "path": "openspec/changes/archive/2026-12-14-fix-chat-stop-run-lifecycle/proposal.md",
+    "title": "Fix chat stop run lifecycle — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "A new agent chat briefly offers Stop run before anyone submits a message.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-fix-chat-stop-run-lifecycle.specs.chat-stop-run-lifecycle.spec",
+    "path": "openspec/changes/archive/2026-12-14-fix-chat-stop-run-lifecycle/specs/chat-stop-run-lifecycle/spec.md",
+    "title": "Chat stop run lifecycle — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Keep the composer consistent with the selected conversation's current run and make Stop safe to use across views, tabs, and sequential turns.",
+    "tags": [
+      "openspec",
+      "prompts",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-fix-chat-stop-run-lifecycle.tasks",
+    "path": "openspec/changes/archive/2026-12-14-fix-chat-stop-run-lifecycle/tasks.md",
+    "title": "Fix chat stop run lifecycle — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Make new agent and research chats idle shells.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-refine-agent-chat-layout-and-return.design",
+    "path": "openspec/changes/archive/2026-12-14-refine-agent-chat-layout-and-return/design.md",
+    "title": "Refine agent chat layout and return — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "This is an Operate-mode refinement of the existing desktop workspace.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-refine-agent-chat-layout-and-return.proposal",
+    "path": "openspec/changes/archive/2026-12-14-refine-agent-chat-layout-and-return/proposal.md",
+    "title": "Refine agent chat layout and return — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "An empty agent chat starts with a technical identity row and a disabled Run details control above its welcome prompt.",
+    "tags": [
+      "openspec",
+      "prompts",
+      "chat",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-refine-agent-chat-layout-and-return.specs.agent-chat-workspace.spec",
+    "path": "openspec/changes/archive/2026-12-14-refine-agent-chat-layout-and-return/specs/agent-chat-workspace/spec.md",
+    "title": "Agent chat workspace — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Give dedicated agent chats a stable home for context and configuration while keeping the transcript and composer clear.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-14-refine-agent-chat-layout-and-return.tasks",
+    "path": "openspec/changes/archive/2026-12-14-refine-agent-chat-layout-and-return/tasks.md",
+    "title": "Refine agent chat layout and return — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Remove Run details from dedicated agent chats while preserving unassigned research behavior, terminal notices, and Work history.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-add-chat-attachments.design",
+    "path": "openspec/changes/archive/2026-12-15-add-chat-attachments/design.md",
+    "title": "Add chat attachments — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Chat.svelte sends Quick Chat over SSE and routes agent chat through the research send path.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-add-chat-attachments.proposal",
+    "path": "openspec/changes/archive/2026-12-15-add-chat-attachments/proposal.md",
+    "title": "Add chat attachments — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "People need to send files with a question in Quick Chat and agent chats.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "svelte"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-add-chat-attachments.specs.chat-attachments.spec",
+    "path": "openspec/changes/archive/2026-12-15-add-chat-attachments/specs/chat-attachments/spec.md",
+    "title": "Chat attachments — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "People can send files as part of a chat message.",
+    "tags": [
+      "openspec",
+      "chat",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-add-chat-attachments.tasks",
+    "path": "openspec/changes/archive/2026-12-15-add-chat-attachments/tasks.md",
+    "title": "Add chat attachments — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Define effective-limit discovery, upload, download, attachment metadata, and submit identifiers in contracts/openapi.yaml, then regenerate Go and TypeScript clients with task codegen.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "compaction"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-add-generative-agent-surfaces.design",
+    "path": "openspec/changes/archive/2026-12-15-add-generative-agent-surfaces/design.md",
+    "title": "Add generative agent surfaces — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta’s browser and Wails window render the same Svelte application.",
+    "tags": [
+      "openspec",
+      "wards",
+      "providers",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-add-generative-agent-surfaces.proposal",
+    "path": "openspec/changes/archive/2026-12-15-add-generative-agent-surfaces/proposal.md",
+    "title": "Add generative agent surfaces — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Agents return different kinds of work.",
+    "tags": [
+      "openspec",
+      "wards",
+      "providers",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-add-generative-agent-surfaces.specs.generative-agent-surfaces.spec",
+    "path": "openspec/changes/archive/2026-12-15-add-generative-agent-surfaces/specs/generative-agent-surfaces/spec.md",
+    "title": "Generative agent surfaces — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Let agents present structured, inspectable results in chat while preserving the written answer and the provenance needed to understand what was reviewed.",
+    "tags": [
+      "openspec",
+      "wards",
+      "chat",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-add-generative-agent-surfaces.tasks",
+    "path": "openspec/changes/archive/2026-12-15-add-generative-agent-surfaces/tasks.md",
+    "title": "Add generative agent surfaces — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Use matched synthetic fixtures for Deep Research, finance, sports, and a WhatsApp workflow to compare OpenUI Lang and A2UI JSON.",
+    "tags": [
+      "openspec",
+      "memory",
+      "recall",
+      "connector"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-copy-chat-messages.proposal",
+    "path": "openspec/changes/archive/2026-12-15-copy-chat-messages/proposal.md",
+    "title": "Copy chat messages — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "People can copy a fenced code block, but reusing a whole prompt or answer requires selecting it by hand.",
+    "tags": [
+      "openspec",
+      "prompts",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-copy-chat-messages.specs.chat-message-clipboard.spec",
+    "path": "openspec/changes/archive/2026-12-15-copy-chat-messages/specs/chat-message-clipboard/spec.md",
+    "title": "Chat message clipboard — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The transcript SHALL provide a keyboard and pointer accessible copy control on each saved user message and each saved assistant reply with text.",
+    "tags": [
+      "openspec",
+      "prompts",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-copy-chat-messages.tasks",
+    "path": "openspec/changes/archive/2026-12-15-copy-chat-messages/tasks.md",
+    "title": "Copy chat messages — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add per-message copy controls, accessible feedback, and clipboard compatibility for the web and desktop transcript.",
+    "tags": [
+      "openspec",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-manage-agent-component-catalog.design",
+    "path": "openspec/changes/archive/2026-12-15-manage-agent-component-catalog/design.md",
+    "title": "Manage agent component catalog — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta’s Generative UI proposal adds a small A2UI catalog, final-answer snapshots, and native Svelte rendering.",
+    "tags": [
+      "openspec",
+      "wards",
+      "providers",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-manage-agent-component-catalog.proposal",
+    "path": "openspec/changes/archive/2026-12-15-manage-agent-component-catalog/proposal.md",
+    "title": "Manage agent component catalog — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta operators should be able to reuse a good agent result layout and add more layouts over time.",
+    "tags": [
+      "openspec",
+      "wards",
+      "frontend",
+      "agent"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-manage-agent-component-catalog.specs.agent-component-catalog.spec",
+    "path": "openspec/changes/archive/2026-12-15-manage-agent-component-catalog/specs/agent-component-catalog/spec.md",
+    "title": "Agent component catalog — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Let workspace operators build reusable layouts from installed components and control when agents can use them, while keeping previous results readable.",
+    "tags": [
+      "openspec",
+      "wards",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-manage-agent-component-catalog.tasks",
+    "path": "openspec/changes/archive/2026-12-15-manage-agent-component-catalog/tasks.md",
+    "title": "Manage agent component catalog — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Check the library and editor with finance, sports, research, and WhatsApp examples in the current Settings shell.",
+    "tags": [
+      "openspec",
+      "chat",
+      "contract",
+      "svelte"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-preserve-workspace-layout-across-themes.design",
+    "path": "openspec/changes/archive/2026-12-15-preserve-workspace-layout-across-themes/design.md",
+    "title": "Preserve workspace layout across themes — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "One workspace structure.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "wails"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-preserve-workspace-layout-across-themes.proposal",
+    "path": "openspec/changes/archive/2026-12-15-preserve-workspace-layout-across-themes/proposal.md",
+    "title": "Preserve workspace layout across themes — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Switching from Signature Light to Warm Paper changes both the palette and the workspace.",
+    "tags": [
+      "openspec",
+      "chat",
+      "svelte",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-preserve-workspace-layout-across-themes.specs.workspace-theme-independence.spec",
+    "path": "openspec/changes/archive/2026-12-15-preserve-workspace-layout-across-themes/specs/workspace-theme-independence/spec.md",
+    "title": "Workspace theme independence — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Preserve the approved Karta workspace while letting people select different palettes in the browser and desktop client.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-preserve-workspace-layout-across-themes.tasks",
+    "path": "openspec/changes/archive/2026-12-15-preserve-workspace-layout-across-themes/tasks.md",
+    "title": "Preserve workspace layout across themes — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Record the Signature-to-Warm-Paper reproduction and add failing measurements for the header, rail, reading column, result hierarchy, and model and Work controls.",
+    "tags": [
+      "openspec",
+      "chat",
+      "desktop",
+      "wails"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-reskin-workspace-and-parameterize-brand.design",
+    "path": "openspec/changes/archive/2026-12-15-reskin-workspace-and-parameterize-brand/design.md",
+    "title": "Reskin workspace and parameterize brand — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The Wails window loads the same Svelte frontend served to browsers.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "timeline"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-reskin-workspace-and-parameterize-brand.mockup.README",
+    "path": "openspec/changes/archive/2026-12-15-reskin-workspace-and-parameterize-brand/mockup/README.md",
+    "title": "Mockup — README",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Approved visual reference and functional desktop capture.",
+    "tags": [
+      "openspec",
+      "memory",
+      "providers",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-reskin-workspace-and-parameterize-brand.proposal",
+    "path": "openspec/changes/archive/2026-12-15-reskin-workspace-and-parameterize-brand/proposal.md",
+    "title": "Reskin workspace and parameterize brand — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The current workspace has the required chat and agent workflows, but its visual hierarchy gives navigation, conversation, and generated results similar weight.",
+    "tags": [
+      "openspec",
+      "providers",
+      "chat",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-reskin-workspace-and-parameterize-brand.specs.rebrand-product-presentation.spec",
+    "path": "openspec/changes/archive/2026-12-15-reskin-workspace-and-parameterize-brand/specs/rebrand-product-presentation/spec.md",
+    "title": "Rebrand product presentation — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Allow the product's future public name and icon to be applied consistently across its visible surfaces through one repeatable repository command.",
+    "tags": [
+      "openspec",
+      "providers",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-reskin-workspace-and-parameterize-brand.specs.workspace-signature-theme.spec",
+    "path": "openspec/changes/archive/2026-12-15-reskin-workspace-and-parameterize-brand/specs/workspace-signature-theme/spec.md",
+    "title": "Workspace signature theme — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Give the browser and native desktop workspace a recognizable appearance while retaining the app's existing model, chat, navigation, and result workflows.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-15-reskin-workspace-and-parameterize-brand.tasks",
+    "path": "openspec/changes/archive/2026-12-15-reskin-workspace-and-parameterize-brand/tasks.md",
+    "title": "Reskin workspace and parameterize brand — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Retain the approved image and functional captures as the acceptance baseline.",
+    "tags": [
+      "openspec",
+      "memory",
+      "skills",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-16-add-agent-row-new-chat.design",
+    "path": "openspec/changes/archive/2026-12-16-add-agent-row-new-chat/design.md",
+    "title": "Add agent row new chat — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The Chats sidebar already separates agent history from session creation.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "wails"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-16-add-agent-row-new-chat.proposal",
+    "path": "openspec/changes/archive/2026-12-16-add-agent-row-new-chat/proposal.md",
+    "title": "Add agent row new chat — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Starting a chat with an agent already visible in the Chats pane requires opening New chat and finding the same agent again.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "wails"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-16-add-agent-row-new-chat.specs.agent-chat-launch.spec",
+    "path": "openspec/changes/archive/2026-12-16-add-agent-row-new-chat/specs/agent-chat-launch/spec.md",
+    "title": "Agent chat launch — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Let users start a fresh chat directly from an agent in the Chats pane while preserving access to that agent's conversation history.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-16-add-agent-row-new-chat.tasks",
+    "path": "openspec/changes/archive/2026-12-16-add-agent-row-new-chat/tasks.md",
+    "title": "Add agent row new chat — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add the trailing plus beside each eligible agent's disclosure button.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "wails"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-16-unify-agent-prompt-authoring.design",
+    "path": "openspec/changes/archive/2026-12-16-unify-agent-prompt-authoring/design.md",
+    "title": "Unify agent prompt authoring — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The registry already validates ~/.zbot/agents/<handle>.yaml, loads the manifest's referenced <handle>/<revision>/SOUL.md, and renders fragments in AgentSpec.AuthoredPrompt.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-16-unify-agent-prompt-authoring.proposal",
+    "path": "openspec/changes/archive/2026-12-16-unify-agent-prompt-authoring/proposal.md",
+    "title": "Unify agent prompt authoring — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Create Agent and Configure Agent expose different instruction fields, and the browser assembles its own prompt preview.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-16-unify-agent-prompt-authoring.specs.agent-prompt-authoring.spec",
+    "path": "openspec/changes/archive/2026-12-16-unify-agent-prompt-authoring/specs/agent-prompt-authoring/spec.md",
+    "title": "Agent prompt authoring — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Give agent authors one set of editable fragments and a trustworthy preview of the text those fragments contribute to a run.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-16-unify-agent-prompt-authoring.tasks",
+    "path": "openspec/changes/archive/2026-12-16-unify-agent-prompt-authoring/tasks.md",
+    "title": "Unify agent prompt authoring — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Define the preview, additive update patch, nested Soul alias rules, and new drafting sections in contracts/openapi.yaml.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-accept-and-dispatch-connector-events.design",
+    "path": "openspec/changes/archive/2026-12-18-accept-and-dispatch-connector-events/design.md",
+    "title": "Accept and dispatch connector events — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Registration already keeps connector operations on a generated, separate loopback router.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-accept-and-dispatch-connector-events.proposal",
+    "path": "openspec/changes/archive/2026-12-18-accept-and-dispatch-connector-events/proposal.md",
+    "title": "Accept and dispatch connector events — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Registered connector workers can establish their identity and negotiate permissions.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-accept-and-dispatch-connector-events.specs.connector-event-ingress.spec",
+    "path": "openspec/changes/archive/2026-12-18-accept-and-dispatch-connector-events/specs/connector-event-ingress/spec.md",
+    "title": "Connector event ingress — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Allow a registered local worker to deliver a normalized event to a configured Karta lead agent and recover the event's receipt independently of run admission.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-accept-and-dispatch-connector-events.tasks",
+    "path": "openspec/changes/archive/2026-12-18-accept-and-dispatch-connector-events/tasks.md",
+    "title": "Accept and dispatch connector events — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add the two Connector Spec v1 event operations to contracts/openapi.yaml, regenerate bindings, and prove the routes are absent from the general daemon listener.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-connectors-from-git.design",
+    "path": "openspec/changes/archive/2026-12-18-add-connectors-from-git/design.md",
+    "title": "Add connectors from git — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Connector setup currently depends on an operator-created registration.",
+    "tags": [
+      "openspec",
+      "memory",
+      "connector",
+      "hooks"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-connectors-from-git.proposal",
+    "path": "openspec/changes/archive/2026-12-18-add-connectors-from-git/proposal.md",
+    "title": "Add connectors from git — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Operators need a direct way to add a connector built by someone else.",
+    "tags": [
+      "openspec",
+      "connector",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-connectors-from-git.specs.git-connector-import.spec",
+    "path": "openspec/changes/archive/2026-12-18-add-connectors-from-git/specs/git-connector-import/spec.md",
+    "title": "Git connector import — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Give desktop users a main-sidebar workflow to review and add a connector from a Git URL.",
+    "tags": [
+      "openspec",
+      "connector",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-connectors-from-git.tasks",
+    "path": "openspec/changes/archive/2026-12-18-add-connectors-from-git/tasks.md",
+    "title": "Add connectors from git — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add the Git review and confirmation contracts and the connector-scoped desktop bootstrap.",
+    "tags": [
+      "openspec",
+      "connector",
+      "contract",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-programmatic-agent-access.acp-draft",
+    "path": "openspec/changes/archive/2026-12-18-add-programmatic-agent-access/acp-draft.md",
+    "title": "Add programmatic agent access — acp-draft",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "This is the proposed stdio protocol for programmatic agent access.",
+    "tags": [
+      "openspec",
+      "wards",
+      "prompts",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-programmatic-agent-access.design",
+    "path": "openspec/changes/archive/2026-12-18-add-programmatic-agent-access/design.md",
+    "title": "Add programmatic agent access — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The existing goal handler starts an engine run under the session lease.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-programmatic-agent-access.proposal",
+    "path": "openspec/changes/archive/2026-12-18-add-programmatic-agent-access/proposal.md",
+    "title": "Add programmatic agent access — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "An external program needs to submit work to Karta, receive progress and results, and recover when its connection drops.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-programmatic-agent-access.specs.programmatic-agent-access.spec",
+    "path": "openspec/changes/archive/2026-12-18-add-programmatic-agent-access/specs/programmatic-agent-access/spec.md",
+    "title": "Programmatic agent access — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Let trusted external programs start and observe Karta work from their own process and recover accepted submissions across connection failures.",
+    "tags": [
+      "openspec",
+      "wards",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-programmatic-agent-access.tasks",
+    "path": "openspec/changes/archive/2026-12-18-add-programmatic-agent-access/tasks.md",
+    "title": "Add programmatic agent access — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add the loopback and OpenSSH setup to the operator documentation.",
+    "tags": [
+      "openspec",
+      "session",
+      "timeline",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-scoped-connector-actions.design",
+    "path": "openspec/changes/archive/2026-12-18-add-scoped-connector-actions/design.md",
+    "title": "Add scoped connector actions — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The connector worker contract currently offers reply jobs with durable claim, begin, result, lease expiry, reconciliation, and lifecycle fences.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "hooks"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-scoped-connector-actions.proposal",
+    "path": "openspec/changes/archive/2026-12-18-add-scoped-connector-actions/proposal.md",
+    "title": "Add scoped connector actions — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "A lead can receive connector events and send an authorized reply through the original channel.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-scoped-connector-actions.specs.scoped-connector-actions.spec",
+    "path": "openspec/changes/archive/2026-12-18-add-scoped-connector-actions/specs/scoped-connector-actions/spec.md",
+    "title": "Scoped connector actions — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Let an authorized Karta agent call a versioned connector operation on an approved account and receive a bounded typed result in the originating execution.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-scoped-connector-actions.tasks",
+    "path": "openspec/changes/archive/2026-12-18-add-scoped-connector-actions/tasks.md",
+    "title": "Add scoped connector actions — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Define action definitions, exact-version negotiation, discriminated action jobs, typed results, and limits in the connector contract and contracts/openapi.yaml.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "hooks"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-telegram-bot-connector.design",
+    "path": "openspec/changes/archive/2026-12-18-add-telegram-bot-connector/design.md",
+    "title": "Add telegram bot connector — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Use one explicitly registered connection per Telegram bot and one active poller per bot.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-telegram-bot-connector.proposal",
+    "path": "openspec/changes/archive/2026-12-18-add-telegram-bot-connector/proposal.md",
+    "title": "Add telegram bot connector — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Slice 8 will prove a Telegram Bot API text round trip through Karta.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-telegram-bot-connector.specs.telegram-bot-connector.spec",
+    "path": "openspec/changes/archive/2026-12-18-add-telegram-bot-connector/specs/telegram-bot-connector/spec.md",
+    "title": "Telegram bot connector — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The Telegram worker SHALL verify the configured bot's identity and use its connection-scoped worker credential.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-add-telegram-bot-connector.tasks",
+    "path": "openspec/changes/archive/2026-12-18-add-telegram-bot-connector/tasks.md",
+    "title": "Add telegram bot connector — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Define bot-token provisioning, verified identity, polling readiness, and operator allowlists.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-complete-connector-ux-and-resume.design",
+    "path": "openspec/changes/archive/2026-12-18-complete-connector-ux-and-resume/design.md",
+    "title": "Complete connector ux and resume — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The language-independent Connector Spec v1 remains the worker wire contract.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-complete-connector-ux-and-resume.proposal",
+    "path": "openspec/changes/archive/2026-12-18-complete-connector-ux-and-resume/proposal.md",
+    "title": "Complete connector ux and resume — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The delivered connector workspace now covers package configuration, usage guides, account and agent association, safe package version maintenance, and automatic recovery of approved read-action wor…",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-complete-connector-ux-and-resume.specs.connector-managed-resume.spec",
+    "path": "openspec/changes/archive/2026-12-18-complete-connector-ux-and-resume/specs/connector-managed-resume/spec.md",
+    "title": "Connector managed resume — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Preserve explicit local connector activation across Karta restarts while keeping each worker generation independently authorized and recoverable.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-complete-connector-ux-and-resume.specs.connector-settings.spec",
+    "path": "openspec/changes/archive/2026-12-18-complete-connector-ux-and-resume/specs/connector-settings/spec.md",
+    "title": "Connector settings — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The Connectors workspace SHALL show registered apps and accounts with separate worker, authorization and event-source states.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-complete-connector-ux-and-resume.specs.git-connector-import.spec",
+    "path": "openspec/changes/archive/2026-12-18-complete-connector-ux-and-resume/specs/git-connector-import/spec.md",
+    "title": "Git connector import — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta SHALL accept a credential-free HTTPS Git URL, validate a repository-root connector descriptor, and show the exact commit and declared runtime, setup, and capabilities before import.",
+    "tags": [
+      "openspec",
+      "connector",
+      "frontend",
+      "agent"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-complete-connector-ux-and-resume.specs.scoped-connector-actions.spec",
+    "path": "openspec/changes/archive/2026-12-18-complete-connector-ux-and-resume/specs/scoped-connector-actions/spec.md",
+    "title": "Scoped connector actions — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The first action profile SHALL permit only registered supported reads, including simulated provider reads and approved local managed read actions.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-complete-connector-ux-and-resume.tasks",
+    "path": "openspec/changes/archive/2026-12-18-complete-connector-ux-and-resume/tasks.md",
+    "title": "Complete connector ux and resume — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] Add metadata, reviewed README projection and safe configuration validation with generated contracts.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-configure-and-link-connector-accounts.design",
+    "path": "openspec/changes/archive/2026-12-18-configure-and-link-connector-accounts/design.md",
+    "title": "Configure and link connector accounts — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Operator-approved registration metadata declares typed fields and a synthetic OAuth profile.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-configure-and-link-connector-accounts.proposal",
+    "path": "openspec/changes/archive/2026-12-18-configure-and-link-connector-accounts/proposal.md",
+    "title": "Configure and link connector accounts — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Operators need to configure an app and link a verified provider account before enabling a live integration.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-configure-and-link-connector-accounts.specs.connector-account-setup.spec",
+    "path": "openspec/changes/archive/2026-12-18-configure-and-link-connector-accounts/specs/connector-account-setup/spec.md",
+    "title": "Connector account setup — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta SHALL expose declared fields and steps, validate scoped configuration, and keep secret values in the platform keyring.",
+    "tags": [
+      "openspec",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-configure-and-link-connector-accounts.tasks",
+    "path": "openspec/changes/archive/2026-12-18-configure-and-link-connector-accounts/tasks.md",
+    "title": "Configure and link connector accounts — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Define operator setup operations in OpenAPI and regenerate bindings.",
+    "tags": [
+      "openspec",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-deliver-and-recover-connector-replies.design",
+    "path": "openspec/changes/archive/2026-12-18-deliver-and-recover-connector-replies/design.md",
+    "title": "Deliver and recover connector replies — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The connector ledger completes the event with a durable reply reservation as an outbox.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-deliver-and-recover-connector-replies.proposal",
+    "path": "openspec/changes/archive/2026-12-18-deliver-and-recover-connector-replies/proposal.md",
+    "title": "Deliver and recover connector replies — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Accepted events now run the configured Karta lead.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-deliver-and-recover-connector-replies.specs.connector-reply-delivery.spec",
+    "path": "openspec/changes/archive/2026-12-18-deliver-and-recover-connector-replies/specs/connector-reply-delivery/spec.md",
+    "title": "Connector reply delivery — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta SHALL persist at most one reply job for an eligible final keyed root answer.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-deliver-and-recover-connector-replies.tasks",
+    "path": "openspec/changes/archive/2026-12-18-deliver-and-recover-connector-replies/tasks.md",
+    "title": "Deliver and recover connector replies — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Adopt and generate the approved job operations on the dedicated worker listener.",
+    "tags": [
+      "openspec",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-manage-connector-removal.design",
+    "path": "openspec/changes/archive/2026-12-18-manage-connector-removal/design.md",
+    "title": "Manage connector removal — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The general loopback API requires the configured operator token.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-manage-connector-removal.proposal",
+    "path": "openspec/changes/archive/2026-12-18-manage-connector-removal/proposal.md",
+    "title": "Manage connector removal — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Trusted connector workers now have a complete synthetic reply round trip.",
+    "tags": [
+      "openspec",
+      "connector"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-manage-connector-removal.specs.connector-lifecycle.spec",
+    "path": "openspec/changes/archive/2026-12-18-manage-connector-removal/specs/connector-lifecycle/spec.md",
+    "title": "Connector lifecycle — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta SHALL require operator authorization and a fresh preview before mutating connector lifecycle state.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-manage-connector-removal.tasks",
+    "path": "openspec/changes/archive/2026-12-18-manage-connector-removal/tasks.md",
+    "title": "Manage connector removal — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Define the operator preview, apply, and operation lookup API and regenerate clients.",
+    "tags": [
+      "openspec",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-register-local-connector-worker.design",
+    "path": "openspec/changes/archive/2026-12-18-register-local-connector-worker/design.md",
+    "title": "Register local connector worker — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The daemon currently starts a general HTTP server from its shared boot recipe.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-register-local-connector-worker.proposal",
+    "path": "openspec/changes/archive/2026-12-18-register-local-connector-worker/proposal.md",
+    "title": "Register local connector worker — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Karta needs to establish which external worker may act for a configured account before it lets workers submit events or claim replies.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-register-local-connector-worker.specs.connector-worker-registration.spec",
+    "path": "openspec/changes/archive/2026-12-18-register-local-connector-worker/specs/connector-worker-registration/spec.md",
+    "title": "Connector worker registration — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Let an operator authorize a trusted local connector worker for one configured account and verify its negotiated capabilities before enabling event or reply handling.",
+    "tags": [
+      "openspec",
+      "connector",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-register-local-connector-worker.tasks",
+    "path": "openspec/changes/archive/2026-12-18-register-local-connector-worker/tasks.md",
+    "title": "Register local connector worker — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add only GET /api/connectors/v1/self and PUT /api/connectors/v1/manifest from the approved profile to contracts/openapi.yaml.",
+    "tags": [
+      "openspec",
+      "connector",
+      "contract",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-render-connector-settings.design",
+    "path": "openspec/changes/archive/2026-12-18-render-connector-settings/design.md",
+    "title": "Render connector settings — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "The operator APIs already enforce a loopback peer and bearer token.",
+    "tags": [
+      "openspec",
+      "memory",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-render-connector-settings.proposal",
+    "path": "openspec/changes/archive/2026-12-18-render-connector-settings/proposal.md",
+    "title": "Render connector settings — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Registered connectors can be managed through the operator API and CLI.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-render-connector-settings.specs.connector-settings.spec",
+    "path": "openspec/changes/archive/2026-12-18-render-connector-settings/specs/connector-settings/spec.md",
+    "title": "Connector settings — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "Let a local operator configure and manage registered connector accounts in Settings with the same authority and lifecycle controls used by the CLI.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.archive.2026-12-18-render-connector-settings.tasks",
+    "path": "openspec/changes/archive/2026-12-18-render-connector-settings/tasks.md",
+    "title": "Render connector settings — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "archived",
+    "summary": "- [x] 1.1 Add and regenerate the redacted inventory and pending authorization metadata contract.",
+    "tags": [
+      "openspec",
+      "connector",
+      "contract"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.baseline",
+    "path": "openspec/changes/optimize-agent-execution-and-context/baseline.md",
+    "title": "S01 local turn baseline",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Matched Quick Chat and Agent Session latency, allocations, phase distributions and token counts for synthetic workloads.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.context-results",
+    "path": "openspec/changes/optimize-agent-execution-and-context/context-results.md",
+    "title": "S02–S04 context measurements",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Execution history reads, working budget candidates and repeated tool evidence compared with the S01 baseline.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.continuity-results",
+    "path": "openspec/changes/optimize-agent-execution-and-context/continuity-results.md",
+    "title": "S05–S07 execution measurements",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Local measurements of continuity, request stability and progress recovery against the S04 implementation.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.design",
+    "path": "openspec/changes/optimize-agent-execution-and-context/design.md",
+    "title": "Agent performance design",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Measure a complete task, bound repeated context and preserve safe execution and delivery.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.execution-results",
+    "path": "openspec/changes/optimize-agent-execution-and-context/execution-results.md",
+    "title": "S08–S10 shell, tool dispatch and Quick Chat measurements",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Local execution measurements, concurrency controls and interrupted-stream recovery for S08 through S10.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.proposal",
+    "path": "openspec/changes/optimize-agent-execution-and-context/proposal.md",
+    "title": "Faster agent turns and smaller requests",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Reduce repeat generation, long shell waits and context costs while keeping conversations recoverable.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.release-results",
+    "path": "openspec/changes/optimize-agent-execution-and-context/release-results.md",
+    "title": "S12 comparable release evidence",
+    "type": "note",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Matched S01 and release workloads, local delivery and recovery checks, per-phase distributions, limitations and rollback.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.specs.response-delivery.spec",
+    "path": "openspec/changes/optimize-agent-execution-and-context/specs/response-delivery/spec.md",
+    "title": "Chat response delivery requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Reduce waiting before generation and deliver eligible answer text progressively.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.specs.tool-execution-efficiency.spec",
+    "path": "openspec/changes/optimize-agent-execution-and-context/specs/tool-execution-efficiency/spec.md",
+    "title": "Efficient tool execution requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Bound wasted model and tool work while retaining authorization and execution order.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.specs.turn-performance.spec",
+    "path": "openspec/changes/optimize-agent-execution-and-context/specs/turn-performance/spec.md",
+    "title": "Turn performance requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Measure latency and token use across comparable Quick Chat and agent workloads.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.specs.working-context.spec",
+    "path": "openspec/changes/optimize-agent-execution-and-context/specs/working-context/spec.md",
+    "title": "Working context requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Keep model inputs economical while preserving durable evidence and ongoing instructions.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.optimize-agent-execution-and-context.tasks",
+    "path": "openspec/changes/optimize-agent-execution-and-context/tasks.md",
+    "title": "Agent performance implementation slices",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Fourteen independently scoped delivery prompts, dependencies and verification checks for the next implementation sessions.",
+    "tags": [
+      "openspec",
+      "chat"
+    ],
+    "updated": "2026-12-25"
+  },
+  {
+    "id": "openspec.changes.rebrand-botworks-adaptive-workspace.design",
+    "path": "openspec/changes/rebrand-botworks-adaptive-workspace/design.md",
+    "title": "Rebrand botworks adaptive workspace — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "The existing Svelte SPA is served by the product and embedded in Wails.",
+    "tags": [
+      "openspec",
+      "session",
+      "timeline",
+      "svelte"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.rebrand-botworks-adaptive-workspace.proposal",
+    "path": "openspec/changes/rebrand-botworks-adaptive-workspace/proposal.md",
+    "title": "Rebrand botworks adaptive workspace — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "The approved Botworks concept establishes a distinctive public identity and a compact, expandable workspace.",
+    "tags": [
+      "openspec",
+      "chat",
+      "desktop",
+      "wails"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.rebrand-botworks-adaptive-workspace.specs.adaptive-desktop-workspace.spec",
+    "path": "openspec/changes/rebrand-botworks-adaptive-workspace/specs/adaptive-desktop-workspace/spec.md",
+    "title": "Adaptive desktop workspace — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Provide reversible compact and expanded workspace modes for a single ongoing conversation in web and native desktop clients, with native window controls and live run monitoring.",
+    "tags": [
+      "openspec",
+      "timeline",
+      "contract",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.rebrand-botworks-adaptive-workspace.specs.rebrand-product-presentation.spec",
+    "path": "openspec/changes/rebrand-botworks-adaptive-workspace/specs/rebrand-product-presentation/spec.md",
+    "title": "Rebrand product presentation — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "The Botworks distribution SHALL use the approved display name Botworks, the lowercase presentation wordmark, and the exact icon assets frozen in docs/design-docs/botworks-reference/.",
+    "tags": [
+      "openspec",
+      "providers",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.rebrand-botworks-adaptive-workspace.specs.workspace-signature-theme.spec",
+    "path": "openspec/changes/rebrand-botworks-adaptive-workspace/specs/workspace-signature-theme/spec.md",
+    "title": "Workspace signature theme — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Botworks SHALL render the approved signature appearance in docs/design-docs/botworks-reference/.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.rebrand-botworks-adaptive-workspace.specs.workspace-theme-independence.spec",
+    "path": "openspec/changes/rebrand-botworks-adaptive-workspace/specs/workspace-theme-independence/spec.md",
+    "title": "Workspace theme independence — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Botworks SHALL render the approved workspace structure for every supported theme and scheme.",
+    "tags": [
+      "openspec",
+      "chat",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.rebrand-botworks-adaptive-workspace.tasks",
+    "path": "openspec/changes/rebrand-botworks-adaptive-workspace/tasks.md",
+    "title": "Rebrand botworks adaptive workspace — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "- [x] 1.1 Verify the approved reference hashes with sha256sum -c SHA256SUMS in docs/design-docs/botworks-reference; build the deterministic reference-vs-product capture harness with the exact fixtu…",
+    "tags": [
+      "openspec",
+      "memory",
+      "connector",
+      "chat"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.changes.refine-agent-workspace.design",
+    "path": "openspec/changes/refine-agent-workspace/design.md",
+    "title": "Workspace delivery decisions",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Define evidence, layout and interaction boundaries for eight independent workspace slices.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "chat"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.refine-agent-workspace.proposal",
+    "path": "openspec/changes/refine-agent-workspace/proposal.md",
+    "title": "Refine the Botworks agent workspace",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Keep two-level navigation while improving task launch, steering and review.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "chat"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.refine-agent-workspace.specs.agent-chat-launch.spec",
+    "path": "openspec/changes/refine-agent-workspace/specs/agent-chat-launch/spec.md",
+    "title": "Agent chat launch requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Make eligible agents easy to identify and start from the Chats sidebar.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "chat"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.refine-agent-workspace.specs.conversation-review.spec",
+    "path": "openspec/changes/refine-agent-workspace/specs/conversation-review/spec.md",
+    "title": "Conversation review requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let users inspect published results and continue from a saved answer.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "chat"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.refine-agent-workspace.specs.conversation-workspace.spec",
+    "path": "openspec/changes/refine-agent-workspace/specs/conversation-workspace/spec.md",
+    "title": "Conversation workspace requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Keep task entry and reading comfortable as conversation state and window size change.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "chat"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.refine-agent-workspace.specs.run-inspection.spec",
+    "path": "openspec/changes/refine-agent-workspace/specs/run-inspection/spec.md",
+    "title": "Run inspection requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Help users verify what a run has done and which work remains.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "chat"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.refine-agent-workspace.specs.run-steering.spec",
+    "path": "openspec/changes/refine-agent-workspace/specs/run-steering/spec.md",
+    "title": "Run steering requirements",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let users redirect live work without confusing it with sending a new message.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "chat"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.refine-agent-workspace.tasks",
+    "path": "openspec/changes/refine-agent-workspace/tasks.md",
+    "title": "Workspace refinement backlog",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Eight deliverable slices with dependencies, implementation tasks and acceptance checks.",
+    "tags": [
+      "openspec",
+      "frontend",
+      "chat"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.skills-decision-model.design",
+    "path": "openspec/changes/skills-decision-model/design.md",
+    "title": "Skills decision model — design",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "The shape of the change across its eight slices; each slice's own design is in its plan under docs/architecture/design.",
+    "tags": [
+      "openspec",
+      "skills",
+      "chat",
+      "prompts"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "openspec.changes.skills-decision-model.proposal",
+    "path": "openspec/changes/skills-decision-model/proposal.md",
+    "title": "Skills decision model — proposal",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Decide per turn which skills an agent is given — load, suggest or ignore — instead of putting the whole roster in the prompt; eight slices, each planned and reviewed before it is built.",
+    "tags": [
+      "openspec",
+      "skills",
+      "chat",
+      "prompts"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "openspec.changes.skills-decision-model.specs.goal-run-skills.spec",
+    "path": "openspec/changes/skills-decision-model/specs/goal-run-skills/spec.md",
+    "title": "Goal run skills — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "A goal run may load a skill by name under the rules a Quick Chat load follows, its children included under one allowance; the prompt's roster names skills without paths and points at the verb.",
+    "tags": [
+      "openspec",
+      "skills",
+      "research",
+      "prompts"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.skills-decision-model.specs.quick-chat-prompt.spec",
+    "path": "openspec/changes/skills-decision-model/specs/quick-chat-prompt/spec.md",
+    "title": "Quick chat prompt — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "What is stable in Quick Chat's prompt, what rides a turn, and what is recorded about the provider's cache.",
+    "tags": [
+      "openspec",
+      "skills",
+      "chat",
+      "prompts"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "openspec.changes.skills-decision-model.specs.quick-chat-skills.spec",
+    "path": "openspec/changes/skills-decision-model/specs/quick-chat-skills/spec.md",
+    "title": "Quick chat skills — spec",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "The skill verb Quick Chat may run — karta skill load NAME — and the rules a load is admitted, bounded and reviewed under.",
+    "tags": [
+      "openspec",
+      "skills",
+      "chat",
+      "hooks",
+      "security"
+    ],
+    "updated": "2026-12-24"
+  },
+  {
+    "id": "openspec.changes.skills-decision-model.tasks",
+    "path": "openspec/changes/skills-decision-model/tasks.md",
+    "title": "Skills decision model — tasks",
+    "type": "change",
+    "area": "openspec",
+    "status": "active",
+    "summary": "One section per slice; S0 is detailed, the rest are filled in as each is planned and built.",
+    "tags": [
+      "openspec",
+      "skills",
+      "chat",
+      "prompts"
+    ],
+    "updated": "2026-12-23"
+  },
+  {
+    "id": "openspec.specs.agent-chat-launch.spec",
+    "path": "openspec/specs/agent-chat-launch/spec.md",
+    "title": "agent-chat-launch Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let users start a fresh chat directly from an agent in the Chats pane while preserving access to that agent's conversation history.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.agent-component-catalog.spec",
+    "path": "openspec/specs/agent-component-catalog/spec.md",
+    "title": "agent-component-catalog Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let workspace operators build reusable layouts from installed components and control when agents can use them, while keeping previous results readable.",
+    "tags": [
+      "openspec",
+      "wards",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.agent-prompt-authoring.spec",
+    "path": "openspec/specs/agent-prompt-authoring/spec.md",
+    "title": "agent-prompt-authoring Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Give agent authors one set of editable fragments and a trustworthy preview of the text those fragments contribute to a run.",
+    "tags": [
+      "openspec",
+      "memory",
+      "wards",
+      "prompts"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.chat-attachments.spec",
+    "path": "openspec/specs/chat-attachments/spec.md",
+    "title": "chat-attachments Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "People can send files as part of a chat message.",
+    "tags": [
+      "openspec",
+      "chat",
+      "desktop",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.chat-message-clipboard.spec",
+    "path": "openspec/specs/chat-message-clipboard/spec.md",
+    "title": "chat-message-clipboard Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let people copy individual prompts and answers from the transcript in Quick Chat and agent sessions, preserving message text and Markdown.",
+    "tags": [
+      "openspec",
+      "prompts",
+      "chat",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.connector-account-setup.spec",
+    "path": "openspec/specs/connector-account-setup/spec.md",
+    "title": "connector-account-setup Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Allow local operators to configure connector definitions and accounts, store secrets in the keyring, and link synthetic OAuth identities.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.connector-event-ingress.spec",
+    "path": "openspec/specs/connector-event-ingress/spec.md",
+    "title": "connector-event-ingress Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Allow a registered local worker to deliver a normalized event to a configured Karta lead agent and recover the event's receipt independently of run admission.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.connector-lifecycle.spec",
+    "path": "openspec/specs/connector-lifecycle/spec.md",
+    "title": "connector-lifecycle Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Manage connector account, app and launch lifecycle with explicit scoped previews, durable cutoffs and safe recovery.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.connector-managed-resume.spec",
+    "path": "openspec/specs/connector-managed-resume/spec.md",
+    "title": "connector-managed-resume Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Preserve explicit local connector activation across Karta restarts while keeping each worker generation independently authorized and recoverable.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.connector-reply-delivery.spec",
+    "path": "openspec/specs/connector-reply-delivery/spec.md",
+    "title": "connector-reply-delivery Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Deliver an eligible final agent response through a fenced connector job to the original provider destination.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.connector-settings.spec",
+    "path": "openspec/specs/connector-settings/spec.md",
+    "title": "connector-settings Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let a local operator configure and manage registered connector accounts in Settings with the same authority and lifecycle controls used by the CLI.",
+    "tags": [
+      "openspec",
+      "connector",
+      "providers",
+      "session"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.connector-worker-registration.spec",
+    "path": "openspec/specs/connector-worker-registration/spec.md",
+    "title": "connector-worker-registration Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let an operator authorize a trusted local connector worker for one configured account and verify its negotiated capabilities before enabling event or reply handling.",
+    "tags": [
+      "openspec",
+      "connector",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.generative-agent-surfaces.spec",
+    "path": "openspec/specs/generative-agent-surfaces/spec.md",
+    "title": "generative-agent-surfaces Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let agents present structured, inspectable results in chat while preserving the written answer and the provenance needed to understand what was reviewed.",
+    "tags": [
+      "openspec",
+      "wards",
+      "chat",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.git-connector-import.spec",
+    "path": "openspec/specs/git-connector-import/spec.md",
+    "title": "git-connector-import Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Give desktop users a main-sidebar workflow to review and add a connector from a Git URL.",
+    "tags": [
+      "openspec",
+      "connector",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.programmatic-agent-access.spec",
+    "path": "openspec/specs/programmatic-agent-access/spec.md",
+    "title": "programmatic-agent-access Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let trusted external programs start and observe Karta work from their own process and recover accepted submissions across connection failures.",
+    "tags": [
+      "openspec",
+      "wards",
+      "session",
+      "frontend"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.rebrand-product-presentation.spec",
+    "path": "openspec/specs/rebrand-product-presentation/spec.md",
+    "title": "rebrand-product-presentation Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Allow the product's future public name and icon to be applied consistently across its visible surfaces through one repeatable repository command.",
+    "tags": [
+      "openspec",
+      "providers",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.scoped-connector-actions.spec",
+    "path": "openspec/specs/scoped-connector-actions/spec.md",
+    "title": "scoped-connector-actions Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Let an authorized Karta agent call a versioned connector operation on an approved account and receive a bounded typed result in the originating execution.",
+    "tags": [
+      "openspec",
+      "connector",
+      "wards",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.telegram-bot-connector.spec",
+    "path": "openspec/specs/telegram-bot-connector/spec.md",
+    "title": "telegram-bot-connector Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Prove inbound Telegram text and same-origin replies using the simulated Bot API, with explicit authorization required for live trials.",
+    "tags": [
+      "openspec",
+      "connector",
+      "hooks",
+      "providers"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.workspace-signature-theme.spec",
+    "path": "openspec/specs/workspace-signature-theme/spec.md",
+    "title": "workspace-signature-theme Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Give the browser and native desktop workspace a recognizable appearance while retaining the app's existing model, chat, navigation, and result workflows.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  },
+  {
+    "id": "openspec.specs.workspace-theme-independence.spec",
+    "path": "openspec/specs/workspace-theme-independence/spec.md",
+    "title": "workspace-theme-independence Specification",
+    "type": "spec",
+    "area": "openspec",
+    "status": "active",
+    "summary": "Preserve the approved Karta workspace while letting people select different palettes in the browser and desktop client.",
+    "tags": [
+      "openspec",
+      "chat",
+      "session",
+      "desktop"
+    ],
+    "updated": "2026-12-19"
+  }
+]

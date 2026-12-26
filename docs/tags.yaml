@@ -1,0 +1,46 @@
+# The tag vocabulary for every document's frontmatter (`tags:`). A tag that is
+# not listed here fails `task docs:check`. Add a tag when a topic needs it;
+# prefer a tag that already exists.
+- agent
+- alaya
+- architecture
+- boundaries
+- brand
+- chat
+- cli
+- compaction
+- concurrency
+- connector
+- contract
+- daemon
+- desktop
+- distiller
+- dream
+- errors
+- frontend
+- go
+- hooks
+- knowledge-graph
+- memory
+- openspec
+- privacy
+- product
+- prompts
+- providers
+- quality
+- recall
+- reference
+- release
+- reliability
+- research
+- rules
+- scheduler
+- security
+- session
+- skills
+- svelte
+- testing
+- timeline
+- ui
+- wards
+- wails

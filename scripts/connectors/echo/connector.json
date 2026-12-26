@@ -1,0 +1,73 @@
+{
+  "id": "echo",
+  "version": "1.0.0",
+  "runtime": "python",
+  "entrypoint": "worker.py",
+  "setup": {
+    "schema_version": 1,
+    "label": "Echo",
+    "fields": [],
+    "steps": [],
+    "actions": [
+      {
+        "operation": {
+          "name": "echo.text",
+          "version": 1
+        },
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "input_bytes": 4096,
+        "result_bytes": 4096
+      }
+    ]
+  },
+  "event_types": [],
+  "job_kinds": [
+    "action"
+  ],
+  "ux": {
+    "schema_version": 1,
+    "summary": "Returns text unchanged to the calling agent.",
+    "category": "automation",
+    "icon": "connector",
+    "actions": [
+      {
+        "operation": {
+          "name": "echo.text",
+          "version": 1
+        },
+        "label": "Echo text",
+        "description": "Return the supplied text in a JSON object.",
+        "example": {
+          "prompt": "Use Echo to return Hello Karta.",
+          "input": {
+            "text": "Hello Karta"
+          }
+        }
+      }
+    ]
+  }
+}

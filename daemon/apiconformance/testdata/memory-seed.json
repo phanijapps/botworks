@@ -1,0 +1,196 @@
+{
+ "sessions": [
+  {
+   "id": "seed-session-1",
+   "observations": [
+    {
+     "kind": "fact",
+     "subject": "user",
+     "content": "Uses npm as the package manager",
+     "tags": [
+      "user.tooling"
+     ],
+     "confidence": 0.95,
+     "entities": [
+      "pnpm"
+     ]
+    },
+    {
+     "kind": "preference",
+     "subject": "user",
+     "content": "Prefers concise answers with code examples",
+     "tags": [
+      "user.communication"
+     ],
+     "confidence": 0.9,
+     "entities": []
+    }
+   ],
+   "entities": [
+    {
+     "name": "pnpm",
+     "type": "tool",
+     "aliases": [
+      "pnpm"
+     ]
+    },
+    {
+     "name": "Vim",
+     "type": "tool",
+     "aliases": []
+    },
+    {
+     "name": "Acme",
+     "type": "organization",
+     "aliases": []
+    }
+   ],
+   "relationships": [
+    {
+     "from": "Acme",
+     "to": "pnpm",
+     "type": "uses",
+     "evidence_observations": [
+      0,
+      1
+     ],
+     "basis": "stated"
+    },
+    {
+     "from": "pnpm",
+     "to": "Vim",
+     "type": "related_to",
+     "evidence_observations": [
+      0
+     ],
+     "basis": "implied"
+    }
+   ],
+   "revisions": [
+    {
+     "of": "Uses npm as the package manager",
+     "content": "Uses pnpm as the package manager"
+    }
+   ]
+  },
+  {
+   "id": "seed-session-2",
+   "observations": [
+    {
+     "kind": "fact",
+     "subject": "user",
+     "content": "Works from the Berlin office",
+     "tags": [
+      "user.office"
+     ],
+     "confidence": 0.9,
+     "entities": []
+    },
+    {
+     "kind": "fact",
+     "subject": "user",
+     "content": "Reviews pull requests every morning",
+     "tags": [
+      "user.routine"
+     ],
+     "confidence": 0.8,
+     "entities": []
+    },
+    {
+     "kind": "fact",
+     "subject": "user",
+     "content": "Takes notes in Obsidian",
+     "tags": [
+      "user.tooling"
+     ],
+     "confidence": 0.8,
+     "entities": []
+    }
+   ]
+  },
+  {
+   "id": "seed-session-3",
+   "observations": [
+    {
+     "kind": "fact",
+     "subject": "user",
+     "content": "Works from the Paris office",
+     "tags": [
+      "user.office"
+     ],
+     "confidence": 0.9,
+     "entities": []
+    },
+    {
+     "kind": "fact",
+     "subject": "user",
+     "content": "Reviews pull requests each morning",
+     "tags": [
+      "user.routine"
+     ],
+     "confidence": 0.8,
+     "entities": []
+    },
+    {
+     "kind": "fact",
+     "subject": "user",
+     "content": "Takes notes in Obsidian daily",
+     "tags": [
+      "user.tooling"
+     ],
+     "confidence": 0.8,
+     "entities": []
+    },
+    {
+     "kind": "observation",
+     "subject": "user",
+     "content": "Keeps a field notebook by the desk",
+     "tags": [
+      "user.tooling"
+     ],
+     "confidence": 0.6,
+     "entities": []
+    },
+    {
+     "kind": "fact",
+     "subject": "user",
+     "content": "Prefers tea over coffee",
+     "tags": [
+      "user.preferences"
+     ],
+     "confidence": 0.8,
+     "entities": []
+    }
+   ]
+  }
+ ],
+ "proposals": {
+  "corrections": [
+   {
+    "content": "I work from the Paris office now.",
+    "of": [
+     "Works from the Berlin office",
+     "Works from the Paris office"
+    ]
+   }
+  ],
+  "merge_candidates": [
+   {
+    "of": "Reviews pull requests each morning",
+    "duplicate_of": "Reviews pull requests every morning"
+   },
+   {
+    "of": "Takes notes in Obsidian daily",
+    "duplicate_of": "Takes notes in Obsidian"
+   }
+  ],
+  "flags": {
+   "stale": [
+    "Keeps a field notebook by the desk"
+   ],
+   "consolidated": [
+    "Prefers tea over coffee"
+   ]
+  }
+ }
+}

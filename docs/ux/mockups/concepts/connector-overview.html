@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Karta connectors work</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --stage: #e2eaf7;
+      --panel: #f7faff;
+      --ink: #14243c;
+      --muted: #394d68;
+      --line: #b7c8df;
+      --accent: #233f78;
+      --accent-hover: #192e5a;
+      --wash: #eaf2fe;
+      --focus: #2557b4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--stage);
+      color: var(--ink);
+      font-family: system-ui, sans-serif;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    [hidden] { display: none !important; }
+    a { color: var(--accent); text-underline-offset: .19em; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    ::selection { color: white; background: var(--accent); }
+    .frame { width: min(76rem, calc(100% - 2rem)); margin: 0 auto; }
+    header, .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: 1rem 0;
+    }
+    header strong { letter-spacing: .04em; }
+    .slide {
+      min-height: min(39rem, 70vh);
+      display: grid;
+      align-content: center;
+      margin-block-end: 1rem;
+      padding: clamp(1.25rem, 5vw, 4.25rem);
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--panel);
+      overflow-wrap: anywhere;
+    }
+    h1, h2 {
+      max-width: 22ch;
+      margin: 0 0 .95rem;
+      font-family: Georgia, serif;
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+    h1 { font-size: clamp(2.75rem, 8vw, 6rem); }
+    h2 { font-size: clamp(2.125rem, 5.2vw, 4.6rem); }
+    h3, .flow strong { font-size: 1.375rem; line-height: 1.2; }
+    h3 { margin: 0 0 .5rem; }
+    p { margin: 0; }
+    .intro { max-width: 57ch; color: var(--muted); font-size: clamp(1.125rem, 2vw, 1.25rem); }
+    .grid, .flow, .sequence { display: grid; gap: .7rem; margin: 1.5rem 0 0; }
+    .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+    .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; }
+    .grid > *, .flow > li { padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; }
+    .flow > li { background: var(--wash); }
+    .flow strong { display: block; margin-bottom: .5rem; }
+    .sequence { max-width: 65ch; padding-inline-start: 1.7rem; }
+    .sequence > li { padding-inline-start: .45rem; }
+    .sequence > li::marker { color: var(--accent); font-weight: 700; }
+    .note { max-width: 70ch; margin-top: 1.25rem; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--muted); }
+    .links { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+    .controls { padding-top: 0; }
+    .buttons { display: flex; gap: .6rem; }
+    button {
+      border: 1px solid var(--accent);
+      border-radius: .35rem;
+      min-height: 2.75rem;
+      padding: .5rem .9rem;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:not(:disabled):hover { background: var(--accent-hover); }
+    button:disabled { background: transparent; color: var(--muted); border-color: var(--line); cursor: default; }
+    .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+    @media (max-width: 40rem) {
+      .slide { min-height: auto; }
+      .flow { grid-template-columns: 1fr; }
+    }
+    @media print {
+      header, .controls { display: none; }
+      body, .slide { background: white; color: black; }
+      .frame { width: 100%; }
+      .slide, .slide[hidden] {
+        display: block !important;
+        min-height: auto;
+        margin: 0;
+        border: 0;
+        padding: 1cm .3cm;
+        break-before: page;
+      }
+      .slide:first-child { break-before: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header>
+      <strong>Karta · Connector design</strong>
+      <a href="connector-contract-slice-0.md">Slice 0 decision</a>
+    </header>
+    <main id="deck">
+      <section class="slide" id="overview" aria-labelledby="overview-title">
+        <h1 id="overview-title" tabindex="-1">How Karta connectors work</h1>
+        <p class="intro">A connector lets an external service start work in Karta and carry out an authorized reply or action. It translates provider-specific events and calls into a common contract.</p>
+        <ol class="flow" aria-label="Inbound event path">
+          <li><strong>1. Provider</strong>A Telegram bot receives text from an approved chat. A resource connector can also report a change.</li>
+          <li><strong>2. Connector worker</strong>A separate process translates the event and submits it over local HTTP.</li>
+          <li><strong>3. Karta</strong>Karta checks the account and route, records the event, and dispatches the agent run.</li>
+        </ol>
+        <p class="note">The approved profile starts with a synthetic provider and a trusted local worker.</p>
+      </section>
+      <section class="slide" id="boundary" aria-labelledby="boundary-title">
+        <h2 id="boundary-title" tabindex="-1">One boundary, any worker language</h2>
+        <p class="intro">A Node, Python, or Go worker can speak the same HTTP/JSON protocol. Each runtime credential identifies one configured connection.</p>
+        <div class="grid">
+          <div><h3>Worker</h3><p>Handles provider formats and reports supported events and jobs in its runtime manifest.</p></div>
+          <div><h3>Operator</h3><p>Approves the executable, connected account, routes, and granted capabilities.</p></div>
+          <div><h3>Karta</h3><p>The route picks one lead agent and session. The lead can delegate to eligible companions. The accepted event fixes the reply destination.</p></div>
+        </div>
+      </section>
+      <section class="slide" id="message" aria-labelledby="message-title">
+        <h2 id="message-title" tabindex="-1">A message comes in. A reply goes back.</h2>
+        <ol class="sequence">
+          <li>The worker submits a message event with a stable ID. Karta acknowledges it after recording the event and its dispatch obligation.</li>
+          <li>Karta starts a run on the approved route. If the run produces a permitted final reply, Karta records one delivery job.</li>
+          <li>The worker claims the job and waits for Karta to confirm it can begin. It sends to the original conversation and thread, then reports the provider outcome.</li>
+        </ol>
+        <p class="note">A later profile lets agents request other granted provider actions using the same job model.</p>
+      </section>
+      <section class="slide" id="recovery" aria-labelledby="recovery-title">
+        <h2 id="recovery-title" tabindex="-1">A timeout leaves an open question</h2>
+        <div class="grid">
+          <div><h3>Before Karta accepts</h3><p>The first profile submits an inbound event once. If the response is lost, the worker can look up the receipt. Automatic retry and buffering come later.</p></div>
+          <div><h3>After Karta accepts</h3><p>Karta recovers the dispatch obligation after restart. A stable goal key lets it find a run it already admitted.</p></div>
+          <div><h3>After a send can begin</h3><p>A missing result leaves the outcome unknown. Reconciliation can settle it from provider evidence. A timeout alone never triggers another send.</p></div>
+        </div>
+      </section>
+      <section class="slide" id="setup" aria-labelledby="setup-title">
+        <h2 id="setup-title" tabindex="-1">Connect an account, then receive events</h2>
+        <p class="intro">A versioned setup descriptor tells an operator, and later Settings, which fields, permissions, and event sources a connector needs.</p>
+        <div class="grid">
+          <div><h3>App and account</h3><p>Metadata describes app-level fields such as a client ID and per-account authorization. Secret values stay in an approved credential store.</p></div>
+          <div><h3>Telegram bot trial</h3><p>The worker verifies the bot with a write-only token, polls approved chats, and sends the final answer back to the original message and topic.</p></div>
+        </div>
+        <p class="note">The first Telegram trial uses long polling and keeps Karta on loopback. OAuth and webhook-based integrations follow as separate provider profiles.</p>
+        <div class="links"><a href="connector-contract.md#telegram-bot-profile">Telegram bot profile</a> <a href="connector-contract.md#strava-setup-example">Later Strava example</a></div>
+      </section>
+      <section class="slide" id="removal" aria-labelledby="removal-title">
+        <h2 id="removal-title" tabindex="-1">What happens when a connector is removed?</h2>
+        <ol class="sequence">
+          <li><strong>Disable</strong> to stop new work and block new send authorizations. An already authorized send may still reach the provider during shutdown.</li>
+          <li><strong>Disconnect</strong> to revoke an account's authorization and track any provider cleanup. Other accounts can keep using the app.</li>
+          <li><strong>Remove</strong> the configured connection. Keep receipts and unsettled outcomes under the retention policy.</li>
+          <li><strong>Uninstall</strong> Karta-managed package files when no connections depend on them. <strong>Purge</strong> eligible retained data through a separate explicit operation.</li>
+        </ol>
+      </section>
+      <section class="slide" id="deliverables" aria-labelledby="deliverables-title">
+        <h2 id="deliverables-title" tabindex="-1">What Slice 0 delivered</h2>
+        <div class="grid">
+          <div><h3>Connector Spec v1</h3><p>A versioned contract using OpenAPI for the HTTP binding, JSON Schema for payloads, and IETF conventions for normative requirements and HTTP semantics.</p></div>
+          <div><h3>Conformance fixtures</h3><p>Examples for success, rejection, and recovery with expected outcomes checked from two languages.</p></div>
+          <div><h3>Companion deck</h3><p>This walkthrough explains the approved connector model.</p></div>
+        </div>
+        <p class="note">Slice 0 established the wire contract. The synthetic worker round trip and trusted local read-action milestones are delivered. See the <a href="connector-delivery-record.md">delivery record</a> for implementation and verification, including connector UX and Linux automatic resume.</p>
+        <div class="links">
+          <a href="connector-spec-v1.md">Connector Spec v1</a>
+          <a href="connector-contract-slice-0.md#standards-profile">Standards profile</a>
+          <a href="connector-delivery-plan.md#sequence-and-exit-tests">Delivery sequence</a>
+        </div>
+      </section>
+    </main>
+    <nav class="controls" aria-label="Slide navigation" hidden>
+      <span class="count" aria-live="polite"></span>
+      <div class="buttons">
+        <button type="button" id="previous">Previous</button>
+        <button type="button" id="next">Next</button>
+      </div>
+    </nav>
+  </div>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const controls = document.querySelector(".controls");
+    const count = document.querySelector(".count");
+    const previous = document.querySelector("#previous");
+    const next = document.querySelector("#next");
+    let current = 0;
+
+    function render(focusHeading) {
+      const requested = slides.findIndex(slide => "#" + slide.id === location.hash);
+      current = Math.max(0, requested);
+      slides.forEach((slide, index) => { slide.hidden = index !== current; });
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      count.textContent = "Slide " + (current + 1) + " of " + slides.length;
+      if (focusHeading) slides[current].querySelector("h1, h2").focus();
+    }
+
+    function move(offset) {
+      const target = slides[current + offset];
+      if (target) location.hash = target.id;
+    }
+
+    previous.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    window.addEventListener("hashchange", () => render(true));
+    document.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        move(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    });
+    render(false);
+    controls.hidden = false;
+  </script>
+</body>
+</html>

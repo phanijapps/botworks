@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botworks · Set up your assistant</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="chrome">
+  <div class="brand"><img src="../botworks-reference/icon-192.png" alt=""><span>botworks<span class="period">.</span></span></div>
+  <span class="prototype">Interactive prototype</span>
+  <button class="quiet chrome-button" id="skip">Skip setup</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-title">Get started</div>
+    <nav id="steps" aria-label="Setup progress"></nav>
+    <div class="side-note"><span class="icon" data-icon="lock"></span><p>Built around your local workspace. Your model connection is yours to choose.</p></div>
+  </aside>
+  <main id="main">
+    <div class="mobile-progress" id="mobile-progress"></div>
+    <div class="surface" id="surface"></div>
+    <footer class="footer" id="footer"></footer>
+  </main>
+</div>
+<script src="catalog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

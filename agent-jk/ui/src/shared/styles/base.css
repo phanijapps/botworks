@@ -1,0 +1,229 @@
+* { box-sizing: border-box; }
+body { margin: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-family: var(--ds-font-sans); background: var(--ds-color-background); color: var(--ds-color-text); font-size: var(--ds-font-control); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; border: 0; background: none; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: var(--ds-focus-width) solid var(--ds-color-focus); outline-offset: var(--ds-focus-offset); }
+/* Hover styling only on hover-capable pointers (a tap would latch it). */
+@media (hover: hover) { button:hover:not(:disabled) { background-color: var(--ds-color-hover); } }
+button, input, select { border-radius: var(--ds-radius-control); }
+/* Workspace tabs use a text label and underline across all themes. */
+[role="tablist"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ds-space-6);
+}
+[role="tablist"] > [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-height: var(--ds-control-standard);
+  position: relative;
+  padding: var(--ds-space-2) 0 calc(var(--ds-space-3) + 2px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-color-muted);
+  font-weight: var(--ds-weight-semibold);
+  text-align: start;
+  transition: color var(--ds-motion-interactive);
+}
+[role="tablist"] > [role="tab"][aria-selected="true"] {
+  color: var(--ds-color-accent-text);
+}
+/* Paint the active underline alone so forced-colors modes keep the shape. */
+[role="tablist"] > [role="tab"][aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-block-end: 2px solid currentColor;
+}
+@media (hover: hover) {
+  [role="tablist"] > [role="tab"]:hover:not(:disabled) {
+    background-color: transparent;
+    color: var(--ds-color-accent-text);
+  }
+}
+
+input, select, textarea { color: inherit; background: transparent; }
+input, select { border: 1px solid var(--ds-color-border-strong); padding: var(--ds-space-2) var(--ds-space-3); min-height: var(--ds-control-standard); width: 100%; }
+select option { background: var(--ds-color-surface); }
+label { display: grid; gap: var(--ds-space-2); }
+h1, h2, h3, p { margin: 0; }
+svg { flex-shrink: 0; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--ds-control-standard); height: var(--ds-control-standard); flex-shrink: 0; border-radius: var(--ds-radius-control); }
+.muted { color: var(--ds-color-muted); }
+.mono { font-family: var(--ds-font-mono); }
+.tabular { font-variant-numeric: tabular-nums; }
+.badge { font-size: var(--ds-font-caption); color: var(--ds-color-muted); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-control); padding: 2px 6px; white-space: nowrap; }
+.agent-pill { display: inline-flex; align-items: center; gap: var(--ds-space-1); padding: 2px 8px; border-radius: var(--ds-radius-pill); background: var(--ds-color-agent-badge); color: var(--ds-color-agent-badge-text); font-family: var(--ds-font-mono); font-size: var(--ds-font-caption); font-weight: 500; white-space: nowrap; }
+.studio-card { border: 1px solid var(--ds-color-border); border-radius: 10px; background: var(--ds-color-surface); }
+.studio-section-label { font-size: var(--ds-font-caption); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ds-color-muted); }
+
+/* Shared confirm dialog (the removal card, agent delete): align-content: start is
+   load-bearing in WebKitGTK — a modal <dialog> that is itself a grid sizes its
+   rows to the viewport there, where Chromium content-sizes them. The default
+   action's ring is the app's decision (WebKitGTK draws it after the opening
+   click, Chromium does not): Cancel takes focus when the card opens. */
+.confirm-card::backdrop { background: var(--ds-color-overlay); }
+.confirm-card { color: var(--ds-color-text); background: var(--ds-color-background); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-dialog); padding: var(--ds-space-6); width: min(24rem, 90vw); margin: auto; overflow-wrap: anywhere; }
+.confirm-card[open] { display: grid; gap: var(--ds-space-4); align-content: start; }
+.confirm-card h3 { font-size: 1.05rem; font-weight: 600; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: var(--ds-space-2); }
+.confirm-actions button { padding: var(--ds-space-2) var(--ds-space-4); min-height: var(--ds-control-standard); border-radius: var(--ds-radius-control); font-size: var(--ds-font-nav); cursor: pointer; }
+.confirm-card .cancel { border: 1px solid var(--ds-color-border); background: var(--ds-color-background); color: var(--ds-color-text); }
+.confirm-card .cancel:focus { outline: var(--ds-focus-width) solid var(--ds-color-focus); outline-offset: var(--ds-focus-offset); }
+.confirm-card .danger { border: 1px solid var(--ds-color-danger-text); background: var(--ds-color-danger-text); color: var(--ds-color-on-danger); }
+/* The destructive action keeps its measured pair on hover: the generic
+   `button:hover` rule (0,2,1) would otherwise repaint the fill to the hover
+   surface under the on-danger label. Dim the fill with the sanctioned dark
+   instead (a role, never a literal). */
+.confirm-card .danger:hover:not(:disabled) { background: color-mix(in oklch, var(--ds-color-danger-text) 92%, var(--ds-color-overlay)); }
+/* The visually-hidden utility. top/left: 0 anchors an absolutely-positioned
+   sr-only span at its containing block's origin — without them it lands at
+   its static position, which for a span at the END of a long scrolling grid
+   is thousands of pixels down, growing the document past the viewport (it
+   escapes the scroller's clip: its containing block is outside it). */
+.sr-only { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; top: -100px; left: var(--ds-space-4); z-index: 100; padding: var(--ds-space-3); background: var(--ds-color-surface); color: var(--ds-color-text); }
+.skip-link:focus { top: var(--ds-space-4); }
+@media (prefers-reduced-motion: no-preference) { button { transition: background-color var(--ds-motion-interactive); } }
+
+/* Open WebUI-flavored Settings surface, scoped to the settings dialog so
+   app-shell classes (the sidebar's `primary` nav container, composer
+   inputs, shell badges) are untouched. */
+.settings-content input, .settings-content select, .settings-content textarea {
+  background: var(--ds-color-field); border: 1px solid var(--ds-color-border-strong);
+  padding: var(--ds-space-2) var(--ds-space-3); min-height: var(--ds-control-standard); width: 100%;
+}
+.settings-content textarea { min-height: 0; resize: vertical; line-height: 1.6; }
+.settings-content input[readonly], .settings-content textarea[readonly] { color: var(--ds-color-muted); }
+.settings-content .badge { color: var(--ds-color-muted); background: var(--ds-color-hover); border: 0; border-radius: var(--ds-radius-pill); padding: 3px var(--ds-space-2); font-weight: 500; }
+
+/* ONE button system for every surface. The Settings classes (.primary /
+   .secondary / .danger) and the app-wide .studio-btn classes share their
+   declarations, so Providers, MCP, Skills, the Agents Hub and the dialogs
+   read as one surface. .studio-btn alone is the quiet secondary. */
+.studio-btn, .settings-content .primary, .settings-content .secondary, .settings-content .danger {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3); min-height: var(--ds-control-standard);
+  border-radius: var(--ds-radius-control); font-size: var(--ds-font-nav); font-weight: 500;
+  transition: background-color var(--ds-motion-interactive), border-color var(--ds-motion-interactive), color var(--ds-motion-interactive);
+}
+.studio-btn, .settings-content .secondary { background: var(--ds-color-surface); border: 1px solid var(--ds-color-border); color: var(--ds-color-text); }
+.studio-btn:hover:not(:disabled), .settings-content .secondary:hover:not(:disabled) { background: var(--ds-color-hover); }
+.studio-btn.primary, .settings-content .primary { border-color: transparent; background: var(--ds-color-primary); color: var(--ds-color-on-primary); }
+.studio-btn.primary:hover:not(:disabled), .settings-content .primary:hover:not(:disabled) { background: var(--ds-color-primary-hover); }
+.studio-btn.danger, .settings-content .danger { background: transparent; border: 1px solid var(--ds-color-border-strong); color: var(--ds-color-danger-text); }
+.studio-btn.danger:hover:not(:disabled), .settings-content .danger:hover:not(:disabled) { background: var(--ds-color-danger-soft); border-color: transparent; }
+.settings-content .form-error, .workspace-page .form-error { color: var(--ds-color-danger-text); font-size: var(--ds-font-nav); }
+
+/* Small toggle switch (Open WebUI-style) — the native checkbox stays
+   the labeled control; the track is presentational. */
+.settings-content .switch { display: flex; align-items: center; gap: var(--ds-space-3); min-height: var(--ds-control-standard); cursor: pointer; position: relative; }
+.settings-content .switch input { position: absolute; left: 0; top: calc(50% - 10px); width: 34px; height: 20px; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.settings-content .switch .track { width: 34px; height: 20px; border-radius: var(--ds-radius-pill); background: var(--ds-color-border); position: relative; transition: background-color var(--ds-motion-interactive); flex-shrink: 0; }
+.settings-content .switch .track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: var(--ds-radius-pill); background: var(--ds-color-surface); transition: transform var(--ds-motion-interactive); }
+.settings-content .switch input:checked + .track { background: var(--ds-color-primary); }
+.settings-content .switch input:checked + .track::after { transform: translateX(14px); background: var(--ds-color-on-primary); }
+.settings-content .switch input:focus-visible + .track { outline: var(--ds-focus-width) solid var(--ds-color-focus); outline-offset: var(--ds-focus-offset); }
+
+/* Capability cards (Settings → Advanced): one collapsible card per
+   setting — matching Providers/MCP item-card quality. Scoped to
+   settings-content so the app shell is untouched. */
+.settings-content .capability-card {
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface);
+  overflow: hidden;
+}
+.settings-content .card-head {
+  display: flex; align-items: center; gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  cursor: pointer; user-select: none; text-align: left; width: 100%;
+  min-height: 56px;
+}
+.settings-content .card-head:hover { background: var(--ds-color-hover); }
+.settings-content .card-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--ds-control-standard); height: var(--ds-control-standard); border-radius: var(--ds-radius-control);
+  background: var(--ds-color-hover); flex-shrink: 0;
+}
+.settings-content .card-meta { flex: 1; min-width: 0; }
+.settings-content .card-title {
+  font-size: var(--ds-font-control); font-weight: 600;
+  display: flex; align-items: center; gap: var(--ds-space-2);
+}
+.settings-content .card-desc {
+  font-size: var(--ds-font-nav); color: var(--ds-color-muted);
+  line-height: 1.4; margin-top: 2px;
+}
+.settings-content .card-summary {
+  font-size: var(--ds-font-nav); color: var(--ds-color-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.settings-content .card-chevron { color: var(--ds-color-muted); transition: transform var(--ds-motion-interactive); flex-shrink: 0; }
+.settings-content .card-head[aria-expanded="true"] .card-chevron { transform: rotate(90deg); }
+.settings-content .card-body {
+  padding: 0 var(--ds-space-4) var(--ds-space-4);
+  border-top: 1px solid var(--ds-color-border);
+}
+.settings-content .badge.ok { color: var(--ds-color-success-text); background: transparent; border-color: var(--ds-color-success); }
+.settings-content .badge.warn { color: var(--ds-color-danger-text); background: var(--ds-color-danger-soft); border-color: transparent; }
+.settings-content .kv {
+  display: grid; grid-template-columns: minmax(140px, auto) 1fr;
+  gap: var(--ds-space-2) var(--ds-space-6); font-size: var(--ds-font-control);
+}
+.settings-content .kv dt { color: var(--ds-color-muted); font-weight: 500; }
+.settings-content .kv dd { margin: 0; overflow-wrap: anywhere; }
+.settings-content .group-label {
+  font-size: var(--ds-font-nav); font-weight: 600; color: var(--ds-color-muted);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  margin: var(--ds-space-8) 0 var(--ds-space-3);
+}
+.settings-content .group-label:first-child { margin-top: 0; }
+
+@media (forced-colors: none) {
+  * { scrollbar-color: var(--ds-color-border-strong) transparent; }
+}
+
+.workspace-page {
+  box-sizing: border-box; width: 100%; height: 100%; overflow: auto;
+  display: grid; align-content: start; gap: var(--ds-space-6);
+  padding: var(--ds-space-8) clamp(var(--ds-space-4), 4vw, var(--ds-workspace-inset));
+}
+@media (max-width: 64rem) { .workspace-page { padding-inline: var(--ds-space-6); } }
+@media (max-width: 767px) { .workspace-page { padding-inline: var(--ds-space-4); } }
+.workspace-page-head, .workspace-inline-status {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ds-space-3);
+}
+.workspace-page-head > div, .workspace-inline-status > p { min-inline-size: 0; }
+.workspace-page-head h1 {
+  font-size: var(--ds-font-page); line-height: var(--ds-line-heading);
+  font-weight: var(--ds-weight-heading); letter-spacing: var(--ds-tracking-heading);
+}
+
+/* Workspace directory list and detail navigation. */
+.directory-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-control); background: var(--ds-color-surface); }
+.directory-line { display: flex; align-items: center; gap: var(--ds-space-2); }
+.directory-line + .directory-line { border-block-start: 1px solid var(--ds-color-border); }
+.directory-row { display: flex; flex: 1; min-width: 0; min-height: 4.5rem; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-3) var(--ds-space-4); text-align: start; border-radius: var(--ds-radius-control); }
+.directory-row:hover { background: var(--ds-color-hover); }
+.directory-row:focus-visible { outline-offset: calc(-1 * var(--ds-focus-width)); }
+.directory-label { flex: 1; min-width: 0; display: grid; gap: var(--ds-space-1); }
+.directory-label > * { overflow-wrap: anywhere; }
+.directory-label strong { font-size: var(--ds-font-control); font-weight: var(--ds-weight-semibold); }
+.directory-description { font-size: var(--ds-font-nav); }
+.directory-meta { font-size: var(--ds-font-caption); }
+.directory-back { justify-self: start; display: flex; align-items: center; gap: var(--ds-space-1); min-height: var(--ds-control-compact); padding-inline: var(--ds-space-2); }
+
+/* Workspace modal shell with a scrolling body. */
+.workspace-dialog { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }
+.workspace-dialog-head, .workspace-dialog-footer { display: flex; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-3) var(--ds-space-6); }
+.workspace-dialog-head { justify-content: space-between; border-block-end: 1px solid var(--ds-color-border); }
+.workspace-dialog-head h2 { font-size: var(--ds-font-dialog); font-weight: 650; letter-spacing: -0.02em; }
+.workspace-dialog-footer { flex-wrap: wrap; justify-content: flex-end; border-block-start: 1px solid var(--ds-color-border); }
+.workspace-dialog-content { display: grid; gap: var(--ds-space-3); min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--ds-space-4) var(--ds-space-6); }
+.workspace-dialog-head, .workspace-dialog-footer { flex: none; }

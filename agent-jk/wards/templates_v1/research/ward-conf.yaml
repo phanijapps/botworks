@@ -1,0 +1,29 @@
+# Ward layout: research ward (Karta v1 trimmed tree). The spec/plan/tasks
+# roles are where the flow skills land their outputs (spec skill →
+# spec.md, plan skill → plan.md, task skill → tasks/*.md); pages/,
+# subjects/, sources/, data/, outputs/ hold the research material.
+# User-owned after seeding — edit freely, lint follows.
+archetype: research
+layout:
+  kind: directory
+  children:
+    - { id: canonical, match: "{ward}.md", kind: file, format: markdown }
+    - { id: agent-instructions, match: AGENTS.md, kind: file, format: markdown }
+    - { id: log, match: log.md, kind: file, format: markdown }
+    - { id: spec, match: spec.md, kind: file, required: false, format: markdown }
+    - { id: plan, match: plan.md, kind: file, required: false, format: markdown }
+    - id: tasks
+      match: tasks
+      kind: directory
+      required: false
+      children:
+        - { id: task, match: "*.md", kind: file, required: false, repeat: true, format: markdown }
+    - { id: pages, match: pages, kind: directory, required: false }
+    - { id: subjects, match: subjects, kind: directory, required: false }
+    - { id: sources, match: sources, kind: directory, required: false }
+    - { id: data, match: data, kind: directory, required: false }
+    - { id: outputs, match: outputs, kind: directory, required: false }
+    # v2 homes (optional; the linter treats them as built-in in every ward)
+    - { id: wiki, match: wiki, kind: directory, required: false }
+    - { id: reports, match: reports, kind: directory, required: false }
+    - { id: apps, match: apps, kind: directory, required: false }

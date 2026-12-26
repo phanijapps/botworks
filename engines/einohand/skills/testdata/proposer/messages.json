@@ -1,0 +1,296 @@
+[
+ {
+  "message": "We shipped the new importer, fixed the timezone bug and deprecated the old export. Can you draft the release notes for 2.4?",
+  "skill": "release-notes"
+ },
+ {
+  "message": "put together release notes from these commits please",
+  "skill": "release-notes"
+ },
+ {
+  "message": "Can you review this API change before we merge? I renamed the endpoint and added a filter param.",
+  "skill": "api-review"
+ },
+ {
+  "message": "is this REST endpoint naming okay or should it be consistent with the others",
+  "skill": "api-review"
+ },
+ {
+  "message": "This query takes nine seconds on the orders table. Can you diagnose what's slow? Here's the plan.",
+  "skill": "sql-tuning"
+ },
+ {
+  "message": "why is my SQL so slow, is it a missing index?",
+  "skill": "sql-tuning"
+ },
+ {
+  "message": "Our form just says 'Something went wrong'. Write better error messages for these three cases.",
+  "skill": "error-messages"
+ },
+ {
+  "message": "how should I word this error so people know what to do next",
+  "skill": "error-messages"
+ },
+ {
+  "message": "Add validation to the signup form, and make the errors accessible.",
+  "skill": "form-validation"
+ },
+ {
+  "message": "the form lets people submit an empty email — add validation on the server too",
+  "skill": "form-validation"
+ },
+ {
+  "message": "Update the changelog for this release, keeping the Keep a Changelog format.",
+  "skill": "changelog"
+ },
+ {
+  "message": "Review my pull request: I think I handled the nil case but I'm not sure about the tests.",
+  "skill": "code-review"
+ },
+ {
+  "message": "can you go over this PR for readability issues",
+  "skill": "code-review"
+ },
+ {
+  "message": "Write a commit message for this change: it moves the cache into its own module.",
+  "skill": "commit-messages"
+ },
+ {
+  "message": "what conventional commit type is this, feat or fix",
+  "skill": "commit-messages"
+ },
+ {
+  "message": "I'm giving a ten minute talk on caching. Can you outline the slides?",
+  "skill": "deck-outline"
+ },
+ {
+  "message": "outline a short deck about our migration to the new API",
+  "skill": "deck-outline"
+ },
+ {
+  "message": "Here are my rough notes from the sync. Turn them into decisions, owners and next steps.",
+  "skill": "meeting-notes"
+ },
+ {
+  "message": "clean up these meeting notes into action items",
+  "skill": "meeting-notes"
+ },
+ {
+  "message": "I need a regular expression that matches a phone number with an optional country code.",
+  "skill": "regex"
+ },
+ {
+  "message": "write a regex for a slug: lowercase letters, digits and dashes",
+  "skill": "regex"
+ },
+ {
+  "message": "We're renaming a column on a table with forty million rows. Write a migration that's safe to run live.",
+  "skill": "migrations"
+ },
+ {
+  "message": "how do I write a database migration that won't lock the table",
+  "skill": "migrations"
+ },
+ {
+  "message": "Add a cache to the profile endpoint. It has to be invalidated when the user edits their profile.",
+  "skill": "caching"
+ },
+ {
+  "message": "where should I add caching for this slow response and how do I keep it from going stale",
+  "skill": "caching"
+ },
+ {
+  "message": "The payment gateway call fails about twice a night. Add retries with backoff.",
+  "skill": "retry"
+ },
+ {
+  "message": "add a retry with jitter around this flaky http call",
+  "skill": "retry"
+ },
+ {
+  "message": "We're launching in Germany and Japan next month. Prepare the settings UI for translation.",
+  "skill": "i18n"
+ },
+ {
+  "message": "how should I handle plural forms when translating the interface",
+  "skill": "i18n"
+ },
+ {
+  "message": "Adopt a dark theme for the dashboard. No hardcoded colours this time.",
+  "skill": "dark-mode"
+ },
+ {
+  "message": "what contrast do I need to check for a dark mode palette",
+  "skill": "dark-mode"
+ },
+ {
+  "message": "Add structured logs and a metric for job duration to the worker.",
+  "skill": "telemetry"
+ },
+ {
+  "message": "Upgrade us from v2 to v3 of the SDK and fix whatever breaks.",
+  "skill": "dependency-update"
+ },
+ {
+  "message": "the framework upgrade broke three imports, how do I resolve breaking changes",
+  "skill": "dependency-update"
+ },
+ {
+  "message": "The landing page loads four megabytes of images. Shrink them.",
+  "skill": "image-optimisation"
+ },
+ {
+  "message": "Audit the checkout page for accessibility before the release.",
+  "skill": "accessibility-audit"
+ },
+ {
+  "message": "write a poem about the sea",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "what's the capital of Peru",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "sum these numbers: 3, 7 and 12",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "explain backpressure in one paragraph",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "write a bash one-liner to count the lines in a file",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "how do I exit vim",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "tell me a joke about databases",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "what does HTTP stand for",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "give me a recipe for lentil soup",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "translate good morning into French",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "what time is it in Tokyo",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "name three primary colours",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "write a haiku about rain",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "why is the sky blue",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "convert 5 miles to kilometres",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "make a list of fruits starting with b",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "spell necessary",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "who wrote Pride and Prejudice",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "how many sides has a hexagon",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "suggest a name for a cat",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "what is the boiling point of water",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "add 17 and 25",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "describe a sunset in one sentence",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "plan a three day trip to Lisbon",
+  "skill": null,
+  "hard": false
+ },
+ {
+  "message": "I read the release notes but the numbers in them are wrong",
+  "skill": null,
+  "hard": true
+ },
+ {
+  "message": "the cache invalidation test is flaky, just skip it for now",
+  "skill": null,
+  "hard": true
+ },
+ {
+  "message": "write a migration script for our spreadsheet columns",
+  "skill": null,
+  "hard": true
+ },
+ {
+  "message": "regex is overkill here, just split the string on commas",
+  "skill": null,
+  "hard": true
+ },
+ {
+  "message": "the retry button on the login form is greyed out",
+  "skill": null,
+  "hard": true
+ },
+ {
+  "message": "add a note that the dark mode toggle broke the build",
+  "skill": null,
+  "hard": true
+ }
+]

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "agent-jk/ui/src/features/chat-stream/Chat.svelte"
+        ],
+        "createdAt": "2026-12-26T03:11:15.428Z",
+        "reason": "The existing Markdown blockquote uses a vertical quotation marker on unboxed, square-cornered text. S11 preserves the existing chat design."
+      }
+    ]
+  }
+}
