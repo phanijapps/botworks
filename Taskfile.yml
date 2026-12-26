@@ -1,0 +1,400 @@
+version: '3'
+
+# Karta's tasks — ONE tree since 10 (the donor is gone): zh/ (the harness),
+# shards/ (capabilities), engines/ (the engines behind the AgentEngine seam,
+# 18), daemon/ (the HTTP surface + the composition recipe), agent-jk/ (the
+# product: wards, UI, CLI, main). Prerequisites:
+# Go 1.26+, Task (taskfile.dev), Node (contract tooling + the UI build),
+# golangci-lint — and `task setup:alaya` ONCE per machine (the vendored
+# LadybugDB driver under third_party/ is gitignored). Plain `go` commands
+# also work; these are thin wrappers.
+
+vars:
+  CONTRACT: contracts/openapi.yaml
+  # The memory capability embeds LadybugDB via cgo (vendored at
+  # third_party/go-ladybug by `task setup:alaya` — see
+  # shards/memory/AGENTS.md). Every cgo module's tasks run with CGO_ENABLED=1.
+  CGO: 'CGO_ENABLED=1'
+  # desktop/ — Wails v3.1.0's Linux backend. v3 defaults to GTK4/WebKitGTK-6.0; the
+  # GTK3/WebKitGTK-4.1 stack (libgtk-3-dev + libwebkit2gtk-4.1-dev) is behind the
+  # `gtk3` tag. Measured (10): on this machine the default does not link, the tag does.
+  # scripts/gates.sh and scripts/hygiene-gates.sh read the same DESKTOP_TAGS from the env (default gtk3).
+  DESKTOP_TAGS: gtk3
+
+tasks:
+  brand:apply:
+    desc: Apply a display brand to web, desktop, and CLI resources
+    cmds:
+      - python3 scripts/brand.py {{.CLI_ARGS}}
+
+  brand:check:
+    desc: Check that generated display branding matches the committed manifest
+    cmds:
+      - python3 scripts/brand.py --check
+
+  build:
+    desc: Build every module of the one tree — zh, each shard, each engine, the daemon, the product, the window (standalone, GOWORK=off)
+    cmds:
+      - cd zh && GOWORK=off go build ./...
+      - |
+        for d in shards/*/ engines/*/; do [ -f "$d/go.mod" ] || continue; (cd "$d" && CGO_ENABLED=1 GOWORK=off go build ./...) || exit 1; done
+      - cd daemon && CGO_ENABLED=1 GOWORK=off go build ./...
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off go build ./...
+      - cd desktop && CGO_ENABLED=1 GOWORK=off go build -tags {{.DESKTOP_TAGS}} ./...
+
+  test:
+    desc: Every module's unit tests — zh, each shard, the daemon, the product, the CLI, the window (incl. its real-product run) (standalone, GOWORK=off), race on
+    cmds:
+      - task: test:zh
+      - task: test:shards
+      - task: test:engines
+      - task: test:daemon
+      - task: test:agent-jk
+      - task: test:cli
+      - task: test:desktop
+
+  lint:
+    desc: gofmt over the whole tree, then golangci-lint over every module (zero findings since 10 — lint:zh / lint:shards / lint:engines / lint:daemon / lint:agent-jk / lint:desktop)
+    cmds:
+      - test -z "$(gofmt -l zh shards engines daemon agent-jk desktop)" || { gofmt -l zh shards engines daemon agent-jk desktop; echo 'gofmt needed - run task fmt'; exit 1; }
+      - task: lint:zh
+      - task: lint:shards
+      - task: lint:engines
+      - task: lint:daemon
+      - task: lint:agent-jk
+      - task: lint:desktop
+
+  gates:
+    desc: Mechanical docs/ENGINEERING_RULES.md gates over the one tree (LOC budget, names, ctx, test floor, docs, unit boundaries 6.1–6.6, contract drift, retired names, all enforced)
+    cmds:
+      - scripts/gates.sh
+
+  fmt:
+    desc: Format the whole tree
+    cmds:
+      - gofmt -w zh shards engines daemon agent-jk desktop
+
+  test:alaya:recall:
+    desc: Golden recall evaluation with floors (nDCG@10, MRR@10) on the deterministic fake embedder — fast, offline, budget-safe; the vector floors are reported, not enforced (see test:alaya:recall:real)
+    cmds:
+      - cd shards/memory && CGO_ENABLED=1 GOWORK=off go test ./alaya/internal/recalleval/ -v -timeout 300s
+
+  test:alaya:recall:real:
+    desc: The recall harness with the REAL embedding model — fails when the model cache is cold (run `task setup:alaya` first)
+    cmds:
+      - cd shards/memory && CGO_ENABLED=1 GOWORK=off ALAYA_RECALL_REAL=1 go test ./alaya/internal/recalleval/ -run 'TestGoldenFloors|TestVectorFixturesDiscriminate' -v -count=1 -timeout 600s
+
+  build:daemon:
+    desc: The new tree's daemon binary — daemon/cmd/zbotd, standalone (GOWORK=off so every replace resolves), cgo (the memory driver)
+    cmds:
+      - cd daemon && CGO_ENABLED=1 GOWORK=off go build -o bin/zbotd ./cmd/zbotd
+
+  build:cli:
+    desc: Karta's terminal client — agent-jk/cmd/zbot (the binary keeps its name, zbot) — contract-only, standalone (GOWORK=off)
+    cmds:
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off go build -o bin/zbot ./cmd/zbot
+
+  test:cli:
+    desc: The CLI's tests, standalone — including its conformance-driven ones against the PRODUCT binary (they read wards)
+    cmds:
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off go test -race -count=1 ./cmd/...
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off ZBOT_CONFORMANCE=1 ZBOT_CONFORMANCE_TARGET=product go test -race -count=1 ./cmd/zbot/
+
+  build:ui:
+    desc: The product's web UI — agent-jk/ui (Svelte 5), the static build that the product binary embeds
+    dir: agent-jk/ui
+    cmds:
+      - test -d node_modules || pnpm install --frozen-lockfile # a fresh clone has none yet
+      - pnpm build
+
+  build:agent-jk:backend:
+    desc: Backend-only PRODUCT binary — agent-jk (one engine, einohand) with the ward vault bound and NO UI build (ui_none.go), plus the karta bridge client beside it
+    cmds:
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off go build -o bin/agent-jk .
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off go build -o bin/karta-bridge ./cmd/karta
+      - |
+        test "$(strings agent-jk/bin/karta-bridge | grep -c 'KARTA_SOCKET')" -gt 0
+        test "$(strings agent-jk/bin/agent-jk | grep -c 'einohand: ')" -gt 0
+
+  build:agent-jk:
+    desc: THE PRODUCT binary — agent-jk (one engine, einohand) with the ward vault bound AND its UI embedded (built first; -tags embedui), standalone (GOWORK=off), cgo; the run bridge's client beside it
+    cmds:
+      - task: build:ui
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off go build -tags embedui -o bin/agent-jk .
+      # the run bridge's client beside the product (20): a script's `karta` call runs this, never the daemon
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off go build -o bin/karta-bridge ./cmd/karta
+      # the client carries the bridge's socket variable; the product carries the engine
+      - |
+        test "$(strings agent-jk/bin/karta-bridge | grep -c 'KARTA_SOCKET')" -gt 0
+        test "$(strings agent-jk/bin/agent-jk | grep -c 'einohand: ')" -gt 0
+
+  test:conformance:
+    desc: Client conformance suite against a REAL daemon in a throwaway home — the NEW binary (daemon/cmd/zbotd, built fresh by the suite), driven through the generated client. The definition of "same behavior". Opt-in (ZBOT_CONFORMANCE=1); needs `task setup:alaya` once.
+    cmds:
+      - cd daemon && {{.CGO}} GOWORK=off ZBOT_CONFORMANCE=1 go test -race -count=1 ./apiconformance/
+
+  test:conformance:product:
+    desc: The client conformance suite against the PRODUCT binary (agent-jk, the vault bound — the ward scenarios run; the karta client built beside it). In verify beside the daemon's.
+    cmds:
+      - cd daemon && {{.CGO}} GOWORK=off ZBOT_CONFORMANCE_TARGET=product ZBOT_CONFORMANCE=1 go test -race -count=1 ./apiconformance/
+
+  test:zh:
+    desc: The rebuilt harness — zbot/zh, standalone (GOWORK=off), race on
+    cmds:
+      - cd zh && GOWORK=off go vet ./... && GOWORK=off go test -race -count=1 ./...
+
+  test:shards:
+    desc: The rebuilt shards — each its own module, standalone (GOWORK=off), race on; every dir under shards/ with a go.mod
+    cmds:
+      - |
+        for d in shards/*/; do
+          [ -f "$d/go.mod" ] || continue
+          echo "== $d"
+          (cd "$d" && CGO_ENABLED=1 GOWORK=off go vet ./... && CGO_ENABLED=1 GOWORK=off go test -race -count=1 ./...) || exit 1
+        done
+        # The memory shard's real-LadybugDB suite is env-gated (ALAYA_DRIVER=ladybug); run it for real.
+        if [ -d shards/memory/alaya ]; then
+          (cd shards/memory && ALAYA_DRIVER=ladybug CGO_ENABLED=1 GOWORK=off go test -race -count=1 -timeout 600s ./alaya/ ./alaya/internal/ladybug/) || exit 1
+        fi
+
+  test:engines:
+    desc: The engines — each its own module under engines/ (18), standalone (GOWORK=off), race on; every dir under engines/ with a go.mod
+    cmds:
+      - |
+        for d in engines/*/; do
+          [ -f "$d/go.mod" ] || continue
+          echo "== $d"
+          (cd "$d" && CGO_ENABLED=1 GOWORK=off go vet ./... && CGO_ENABLED=1 GOWORK=off go test -race -count=1 -timeout 600s ./...) || exit 1
+        done
+
+  lint:zh:
+    desc: golangci-lint over zbot/zh with the repo's config, standalone (GOWORK=off)
+    cmds:
+      - cd zh && CGO_ENABLED=1 GOWORK=off golangci-lint run --config ../golangci.yml ./...
+
+  lint:shards:
+    desc: golangci-lint over every shard (each its own module) with the repo's config, standalone (GOWORK=off)
+    cmds:
+      - |
+        for d in shards/*/; do
+          [ -f "$d/go.mod" ] || continue
+          echo "== $d"
+          (cd "$d" && CGO_ENABLED=1 GOWORK=off golangci-lint run --config ../../golangci.yml ./...) || exit 1
+        done
+
+  lint:engines:
+    desc: golangci-lint over every engine (each its own module under engines/) with the repo's config, standalone (GOWORK=off)
+    cmds:
+      - |
+        for d in engines/*/; do
+          [ -f "$d/go.mod" ] || continue
+          echo "== $d"
+          (cd "$d" && CGO_ENABLED=1 GOWORK=off golangci-lint run --config ../../golangci.yml ./...) || exit 1
+        done
+
+  test:daemon:
+    desc: The daemon — module zbot/daemon, standalone (CGO_ENABLED=1 GOWORK=off), race on
+    cmds:
+      - cd daemon && CGO_ENABLED=1 GOWORK=off go vet ./... && CGO_ENABLED=1 GOWORK=off go test -race -count=1 ./...
+
+  lint:daemon:
+    desc: golangci-lint over the daemon (module zbot/daemon) with the repo's config, standalone (GOWORK=off)
+    cmds:
+      - cd daemon && CGO_ENABLED=1 GOWORK=off golangci-lint run --config ../golangci.yml ./...
+
+  test:agent-jk:
+    desc: THE PRODUCT's unit tests — agent-jk (the vault; the ward host/tools — the source guards, containment, the tool plane against a real vault), standalone (GOWORK=off), race on
+    cmds:
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off go vet ./... && CGO_ENABLED=1 GOWORK=off go test -race -count=1 ./...
+
+  lint:agent-jk:
+    desc: golangci-lint over the product (module zbot/agent-jk) with the repo's config, standalone (GOWORK=off)
+    cmds:
+      - cd agent-jk && CGO_ENABLED=1 GOWORK=off golangci-lint run --config ../golangci.yml ./...
+
+  build:desktop:
+    desc: THE WINDOW — desktop/bin/karta (Wails v3.1.0, -tags DESKTOP_TAGS on Linux) with the product binary beside it (the product built first, UI embedded)
+    deps: [build:agent-jk]
+    cmds:
+      - cd desktop && {{.CGO}} GOWORK=off go build -tags {{.DESKTOP_TAGS}} -o bin/karta .
+      - install -m 644 desktop/karta.desktop desktop/bin/karta.desktop
+      - install -m 644 desktop/icon-512.png desktop/bin/karta.png
+      - cp agent-jk/bin/agent-jk desktop/bin/agent-jk.tmp && mv -f desktop/bin/agent-jk.tmp desktop/bin/agent-jk # rename over a running product: cp into it fails with "Text file busy" when a window is open
+      - cp agent-jk/bin/karta-bridge desktop/bin/karta-bridge.tmp && mv -f desktop/bin/karta-bridge.tmp desktop/bin/karta-bridge
+
+  test:desktop:
+    desc: The window's process manager, headless — the sidecar's tests against a fake product (-tags nogui, -race), then the REAL product started through it in a throwaway home (KARTA_DESKTOP_CONFORMANCE=1), then the real webview engine on Xvfb driving the product's UI (TestWindowParity, -tags webkit)
+    deps: [build:agent-jk]
+    cmds:
+      - cd desktop && {{.CGO}} GOWORK=off go test -race -count=1 -tags nogui ./...
+      - cd desktop && KARTA_DESKTOP_CONFORMANCE=1 {{.CGO}} GOWORK=off go test -race -count=1 -timeout 300s -tags nogui -v -run TestRealProduct ./sidecar/
+      # The window's engine, for real: WebKitGTK on a framebuffer the test starts itself (never the operator's screen: the display vars are cleared). Skips, saying so, where no Xvfb exists.
+      # One WebKitGTK session per process: a second New() after the first session quit aborts inside GTK (measured in 16) — each parity test is its own test process.
+      # race-exempt: ThreadSanitizer and WebKitGTK's signal-based GC abort each other in one process (measured in 13 and 15: 2 of 3 race runs died inside WebKit's own main loop — SIGABRT on the GTK thread; the probe's Go side is a mutex and channels).
+      - cd desktop && DISPLAY= WAYLAND_DISPLAY= {{.CGO}} GOWORK=off go test -count=1 -timeout 180s -v -tags webkit,nogui -run TestWindowParity ./...
+      # race-exempt: WebKitGTK uses its own signal-based garbage collector, which conflicts with ThreadSanitizer.
+      - cd desktop && DISPLAY= WAYLAND_DISPLAY= {{.CGO}} GOWORK=off go test -count=1 -timeout 180s -v -tags webkit,nogui -run TestWindowConnectorSources ./...
+      # race-exempt: ThreadSanitizer and WebKitGTK's signal-based GC abort each other in one process (same as the command above).
+      - cd desktop && DISPLAY= WAYLAND_DISPLAY= {{.CGO}} GOWORK=off go test -count=1 -timeout 180s -v -tags webkit,nogui -run TestWindowModelMetadata ./...
+      # race-exempt: WebKitGTK uses a signal-based garbage collector that conflicts with ThreadSanitizer.
+      - cd desktop && DISPLAY= WAYLAND_DISPLAY= {{.CGO}} GOWORK=off go test -count=1 -timeout 180s -v -tags webkit,nogui -run TestWindowResultCards ./...
+      # race-exempt: the native drag-and-drop probe uses WebKitGTK's signal-based garbage collector.
+      - cd desktop && DISPLAY= WAYLAND_DISPLAY= {{.CGO}} GOWORK=off go test -count=1 -timeout 180s -v -tags webkit,nogui -run TestWindowChatAttachments ./...
+      # race-exempt: the Markdown artifact viewer uses WebKitGTK with its signal-based garbage collector.
+      - cd desktop && DISPLAY= WAYLAND_DISPLAY= {{.CGO}} GOWORK=off go test -count=1 -timeout 180s -v -tags webkit,nogui -run TestWindowArtifactMarkdown ./...
+
+  lint:desktop:
+    desc: golangci-lint over the window (module zbot/desktop) with the repo's config and the production + parity tags, so the GUI file and the WebKitGTK probe are checked too (standalone, GOWORK=off)
+    cmds:
+      - cd desktop && {{.CGO}} GOWORK=off golangci-lint run --config ../golangci.yml --build-tags {{.DESKTOP_TAGS}},webkit ./...
+
+  hygiene:
+    desc: "Bloat, dead code and tech debt (go-rules rule 7) — a ratchet: numbers may only go down"
+    cmds:
+      - scripts/hygiene-gates.sh
+
+  catalog:bundle:
+    desc: |
+      Regenerate the pinned models.dev snapshot from a RECORDED api.json — the fetch is a separate, explicit act; its date goes into FETCHED. Writes engines/einohand/lib/modelsdev/bundle/{models.dev.json.gz,meta.json}. The same inputs always yield the same bytes (TestBundleIsReproducible).
+      Usage: task catalog:bundle RAW=/path/to/api.json FETCHED=2026-12-07T12:00:00Z [SOURCE=https://models.dev/api.json]
+    cmds:
+      - |
+        RAW="$(realpath {{.RAW}})"; cd engines/einohand && CGO_ENABLED=0 GOWORK=off go run ./lib/modelsdev/cmd/bundle -in "$RAW" -out lib/modelsdev/bundle -source '{{.SOURCE | default "https://models.dev/api.json"}}' -fetched '{{.FETCHED}}' && sha256sum lib/modelsdev/bundle/models.dev.json.gz
+
+  setup:alaya:
+    desc: Vendor the LadybugDB driver + engine + extensions and fetch the embedding model — once per machine and home; the daemon never downloads at runtime. Needs the network (one GitHub fetch, one release download, the model). The ONLY prerequisite for a fresh clone
+    cmds:
+      - |
+        # 1. The driver: a shallow checkout of the upstream commit the three
+        #    go.mod replaces point at (module identity v0.17.0; this commit
+        #    carries the cgo pkg-config openssl line). Pinned 2026-12-06 (10)
+        #    at the commit the suites were measured on. Gitignored.
+        # The checkout is complete only when its script is there; a half-made
+        # clone (a failed fetch) is redone, not skipped.
+        if [ ! -f third_party/go-ladybug/download_lbug.sh ]; then
+          rm -rf third_party/go-ladybug && mkdir -p third_party/go-ladybug
+          git -C third_party/go-ladybug init -q
+          git -C third_party/go-ladybug remote add origin https://github.com/LadybugDB/go-ladybug
+          git -C third_party/go-ladybug fetch -q --depth 1 origin 42bbf464c74c59088f59691dbd9f204015be3463
+          git -C third_party/go-ladybug checkout -q FETCH_HEAD
+        fi
+      - |
+        # 2. The engine library the driver's cgo links (lib/). Pinned to the
+        #    release the extensions were vendored from, as a shared library (the
+        #    form the suites were measured on); "latest" would let a new
+        #    engine drift from the driver and the vendored extensions.
+        # Complete = the engine library itself, not merely any file in lib/.
+        if ! ls third_party/go-ladybug/lib/liblbug.* >/dev/null 2>&1; then
+          rm -rf third_party/go-ladybug/lib
+          (cd third_party/go-ladybug && LBUG_VERSION=0.22.3 LBUG_LIB_KIND=shared sh download_lbug.sh)
+        fi
+      # 3. The extensions the runtime loads (fts, vector) — the tool runs the
+      #    engine, INSTALLs both and copies the version-matching libraries.
+      - cd shards/memory && {{.CGO}} GOWORK=off go run ./tools/lbug-setup ../../third_party/ladybug-ext
+      - |
+        # 4. The embedding model, once, under the daemon's home (ZBOT_HOME or
+        #    ~/.zbot) — the daemon recipe's own --setup path, run from source:
+        #    `zbot daemon setup` spawns a BUILT daemon with --setup, and a
+        #    fresh clone has no binary yet (memory-recall-embeddings D-MR3).
+        cd agent-jk && {{.CGO}} GOWORK=off go run . --setup
+
+  codegen:
+    desc: Validate the API contract and regenerate clients (always runs validation)
+    cmds:
+      # Always: validate the contract (fails the task on any error).
+      - npx --yes @redocly/cli lint --format summary {{.CONTRACT}}
+      # The UI's TypeScript client (agent-jk/ui).
+      - |
+        if [ -f agent-jk/ui/package.json ]; then
+          cd agent-jk/ui && npx --yes openapi-typescript ../../{{.CONTRACT}} \
+            --output src/shared/api/schema.d.ts
+        else
+          echo "agent-jk/ui not scaffolded yet - skipping client generation"
+        fi
+      # Go SERVER types — the daemon's: oapi-codegen via the daemon module's
+      # own tool directive (GOWORK=off so the module's PIN applies, not the
+      # workspace's version); output committed.
+      - |
+        cd daemon && GOWORK=off go tool oapi-codegen \
+          --config server/apigen/oapi-codegen.yaml \
+          ../{{.CONTRACT}}
+      - |
+        cd daemon && GOWORK=off go tool oapi-codegen \
+          --config server/apigen/worker/oapi-codegen.yaml \
+          ../{{.CONTRACT}}
+      # Go CLIENT (client-conformance D-C1): the typed Client, into
+      # daemon/apiclient — apiconformance drives both binaries through it,
+      # and the product's CLI (agent-jk/cmd/zbot) is its consumer. Pinned
+      # to the same generator as the server types; committed; the drift gate
+      # hashes it.
+      - |
+        cd daemon && GOWORK=off go tool oapi-codegen \
+          --config apiclient/oapi-codegen.yaml \
+          ../{{.CONTRACT}}
+
+  dev:
+    desc: Start the frontend-only workspace preview
+    dir: agent-jk/ui
+    cmds:
+      - pnpm dev
+
+  dev:all:
+    desc: Dev stack — Vite HMR on :9245 (proxying /api to the daemon) + the product binary on :8787 (Ctrl-C stops both)
+    cmds:
+      - |
+        cleanup() { kill 0 2>/dev/null || true; }
+        trap cleanup EXIT INT TERM
+        (cd agent-jk/ui && pnpm dev) &
+        (cd daemon && GOWORK= ../agent-jk/bin/agent-jk -home "${ZBOT_HOME:-$HOME/.zbot}") &
+        wait
+
+  check:frontend:
+    desc: Check Svelte and TypeScript, build the static SPA, and report bundle sizes
+    dir: agent-jk/ui
+    cmds:
+      - pnpm check
+      - pnpm build
+      - ../../scripts/ui-budget.sh sizes
+
+  budget:frontend:
+    desc: The UI build's wall-clock budget — three builds, the median against 7.0 s (machine-qualified; 2026-12-07). NOT in task verify — the same suite varied 3.0–4.3 min by machine load. Run on a quiet machine.
+    cmds:
+      - scripts/ui-budget.sh time
+
+  test:frontend:
+    desc: Run offline Chromium shell interaction tests
+    dir: agent-jk/ui
+    cmds:
+      - pnpm test
+
+  verify:backend:
+    desc: Pure backend verification — gates, codegen (+ drift), gofmt + backend lint, every backend Go module's -race tests (incl. real LadybugDB), CLI + CLI conformance, backend binaries, hygiene, and both daemon & product conformance suites (UI/desktop excluded while UI is deferred)
+    cmds:
+      - task: brand:check
+      - python3 scripts/test_brand.py
+      - python3 -B scripts/connectors/test_telegram_worker.py
+      - test -z "$(gofmt -l zh shards engines daemon agent-jk)" || { gofmt -l zh shards engines daemon agent-jk; echo 'gofmt needed - run task fmt'; exit 1; }
+      - task: gates
+      - task: codegen
+      - task: lint:zh
+      - task: lint:shards
+      - task: lint:engines
+      - task: lint:daemon
+      - task: lint:agent-jk
+      - task: test:zh
+      - task: test:shards
+      - task: test:engines
+      - task: test:daemon
+      - task: test:agent-jk
+      - task: build:daemon
+      - task: build:agent-jk:backend
+      - task: build:cli
+      - task: test:cli
+      - task: hygiene
+      - task: test:conformance
+      - task: test:conformance:product
+
+  verify:
+    desc: End-to-end backend check (delegates to verify:backend while UI/desktop refresh is deferred; run check:frontend / test:frontend / build:desktop / test:desktop explicitly when touching UI)
+    cmds:
+      - task: verify:backend

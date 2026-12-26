@@ -1,0 +1,23 @@
+{
+  "sessions": [
+    {
+      "id": "seed-session-1",
+      "observations": [
+        { "kind": "fact", "subject": "user", "content": "Uses npm as the package manager", "tags": ["user.tooling"], "confidence": 0.95, "entities": ["pnpm"] },
+        { "kind": "preference", "subject": "user", "content": "Prefers concise answers with code examples", "tags": ["user.communication"], "confidence": 0.9, "entities": [] }
+      ],
+      "entities": [
+        { "name": "pnpm", "type": "tool", "aliases": ["pnpm"] },
+        { "name": "Vim", "type": "tool", "aliases": [] },
+        { "name": "Acme", "type": "organization", "aliases": [] }
+      ],
+      "relationships": [
+        { "from": "Acme", "to": "pnpm", "type": "uses", "evidence_observations": [0, 1], "basis": "stated" },
+        { "from": "pnpm", "to": "Vim", "type": "related_to", "evidence_observations": [0], "basis": "implied" }
+      ],
+      "revisions": [
+        { "of": "Uses npm as the package manager", "content": "Uses pnpm as the package manager" }
+      ]
+    }
+  ]
+}

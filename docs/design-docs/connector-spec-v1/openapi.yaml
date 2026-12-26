@@ -1,0 +1,245 @@
+openapi: 3.1.0
+info:
+  title: Karta Connector Spec v1 — Local worker profile
+  version: 1.0.0
+  description: Approved design profile for the synthetic provider milestone. Supported operations enter production in implementation order. The operator provisions the actual loopback port.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+servers:
+  - url: http://127.0.0.1:{port}/api/connectors/v1
+    variables:
+      port:
+        default: '18787'
+        description: Illustrative port for the dedicated worker listener.
+security:
+  - workerCredential: []
+paths:
+  /self:
+    get:
+      operationId: getConnectorSelf
+      summary: Read the effective connection profile
+      responses:
+        '200':
+          description: Authenticated connection, capabilities, and limits.
+          content:
+            application/json:
+              schema: { $ref: './schemas.json#/$defs/Self' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /manifest:
+    put:
+      operationId: putConnectorManifest
+      summary: Publish worker capabilities
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './schemas.json#/$defs/Manifest' }
+      responses:
+        '200':
+          description: Capabilities granted by the intersection with operator policy.
+          content:
+            application/json:
+              schema: { $ref: './schemas.json#/$defs/EffectiveCapabilities' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409':
+          description: unsupported_version.
+          content: &problem
+            application/problem+json:
+              schema: { $ref: './schemas.json#/$defs/Problem' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /events/{event_id}:
+    parameters:
+      - name: event_id
+        in: path
+        required: true
+        schema: { $ref: './schemas.json#/$defs/Identifier' }
+    put:
+      operationId: putConnectorEvent
+      summary: Submit a normalized event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './schemas.json#/$defs/Event' }
+      responses:
+        '200':
+          description: Identical existing submission or terminal ignored receipt.
+          content: &receipt
+            application/json:
+              schema: { $ref: './schemas.json#/$defs/Receipt' }
+        '202':
+          description: First durable acceptance with a dispatch obligation.
+          content: *receipt
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: forbidden for an ungranted capability or route_not_allowed when no permitted route matches.
+          content: *problem
+        '409':
+          description: ambiguous_route or idempotency_conflict.
+          content: *problem
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '429': { $ref: '#/components/responses/Backpressure' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    get:
+      operationId: getConnectorEvent
+      summary: Read the current event receipt
+      responses:
+        '200':
+          description: Receipt.
+          content: *receipt
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/claim:
+    post:
+      operationId: claimConnectorJob
+      summary: Claim a reply or negotiated read action for execution, or a reply for reconciliation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './schemas.json#/$defs/Claim' }
+      responses:
+        '200':
+          description: A job and its durable lease.
+          content:
+            application/json:
+              schema: { $ref: './schemas.json#/$defs/ClaimedJob' }
+        '204':
+          description: No eligible work. No claim ID reserved.
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: claim_expired or idempotency_conflict.
+          content: *problem
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '429': { $ref: '#/components/responses/Backpressure' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/{job_id}:
+    parameters: &jobParameter
+      - name: job_id
+        in: path
+        required: true
+        schema: { $ref: './schemas.json#/$defs/Identifier' }
+    get:
+      operationId: getConnectorJob
+      summary: Read the current reply job disposition
+      responses:
+        '200':
+          description: Current job disposition.
+          content: &jobStatus
+            application/json:
+              schema: { $ref: './schemas.json#/$defs/JobStatus' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/{job_id}/begin:
+    parameters: *jobParameter
+    post:
+      operationId: beginConnectorJob
+      summary: Acquire one durable authorization to begin a provider call
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './schemas.json#/$defs/LeaseProof' }
+      responses:
+        '200':
+          description: Execution attempt began or a current valid begin acknowledgement was replayed.
+          content:
+            application/json:
+              schema: { $ref: './schemas.json#/$defs/BeginAck' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleLease' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/{job_id}/result:
+    parameters: *jobParameter
+    put:
+      operationId: putConnectorJobResult
+      summary: Commit an execution attempt result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './schemas.json#/$defs/Result' }
+      responses: &reportResponses
+        '200':
+          description: Disposition recorded at commit, including on replay.
+          content: *jobStatus
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: stale_lease or idempotency_conflict.
+          content: *problem
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /jobs/{job_id}/reconciliation:
+    parameters: *jobParameter
+    put:
+      operationId: putConnectorJobReconciliation
+      summary: Commit an outcome lookup under a reconciliation lease
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './schemas.json#/$defs/Reconciliation' }
+      responses: *reportResponses
+components:
+  securitySchemes:
+    workerCredential:
+      type: http
+      scheme: bearer
+      description: Opaque local runtime credential scoped to one operator-configured connection.
+  responses:
+    InvalidInput:
+      description: invalid_input for malformed JSON, invalid schema, or invalid route discriminator.
+      content: *problem
+    Unauthenticated:
+      description: unauthenticated for a missing, invalid, or hard-revoked credential.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema: { type: string, const: 'Bearer realm="karta-connectors"' }
+      content: *problem
+    Forbidden:
+      description: forbidden for a valid credential missing a required active grant or lease mode.
+      content: *problem
+    NotFound:
+      description: not_found for a missing resource or a resource owned by another connection.
+      content: *problem
+    StaleLease:
+      description: stale_lease for a lease that is unrecognized, expired, superseded, or outside the current attempt.
+      content: *problem
+    TooLarge:
+      description: payload_too_large for a request exceeding its admitted byte limit.
+      content: *problem
+    UnsupportedMediaType:
+      description: unsupported_media_type for a request body outside the JSON profile.
+      content: *problem
+    Backpressure:
+      description: backpressure for transient intake, claim, or queue pressure.
+      headers: &retryAfter
+        Retry-After:
+          schema: { type: integer, minimum: 0 }
+      content: *problem
+    Unavailable:
+      description: unavailable for a temporary failure to serve the operation.
+      headers: *retryAfter
+      content: *problem

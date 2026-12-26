@@ -1,0 +1,273 @@
+{
+  "schema_cases": [
+    {
+      "id": "echo",
+      "valid": true,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Returns text unchanged to the calling agent.",
+        "category": "automation",
+        "icon": "connector",
+        "actions": [
+          {
+            "operation": {
+              "name": "echo.text",
+              "version": 1
+            },
+            "label": "Echo text",
+            "description": "Return the supplied text in a JSON object.",
+            "example": {
+              "prompt": "Use Echo to return Hello Karta.",
+              "input": {
+                "text": "Hello Karta"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mail-setup",
+      "valid": true,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Connect an SMTP account to an authorized mail workflow.",
+        "category": "communication",
+        "icon": "mail",
+        "groups": [
+          {
+            "id": "server",
+            "label": "Mail server",
+            "scope": "connection"
+          }
+        ],
+        "fields": {
+          "server": {
+            "description": "SMTP server address from your mail administrator.",
+            "group_id": "server"
+          },
+          "password": {
+            "description": "Application password from your mail provider.",
+            "group_id": "server"
+          }
+        }
+      }
+    },
+    {
+      "id": "minimal",
+      "valid": true,
+      "ux": {
+        "schema_version": 1,
+        "summary": "A local integration."
+      }
+    },
+    {
+      "id": "unsupported-major",
+      "valid": false,
+      "ux": {
+        "schema_version": 2,
+        "summary": "Unsupported."
+      }
+    },
+    {
+      "id": "custom-component",
+      "valid": false,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Bad package",
+        "component": "https://example.invalid/widget.js"
+      }
+    },
+    {
+      "id": "remote-icon",
+      "valid": false,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Bad icon",
+        "icon": "https://example.invalid/tracker.png"
+      }
+    },
+    {
+      "id": "secret-default",
+      "valid": false,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Bad credential example",
+        "fields": {
+          "password": {
+            "default": "example-password"
+          }
+        }
+      }
+    },
+    {
+      "id": "unknown-category",
+      "valid": false,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Unknown",
+        "category": "unreviewed"
+      }
+    },
+    {
+      "id": "empty-summary",
+      "valid": false,
+      "ux": {
+        "schema_version": 1,
+        "summary": "   "
+      }
+    },
+    {
+      "id": "invalid-action-version",
+      "valid": false,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Invalid action version",
+        "actions": [
+          {
+            "operation": {
+              "name": "echo.text",
+              "version": 0
+            },
+            "label": "Echo",
+            "description": "Echo text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "untyped-event",
+      "valid": false,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Unknown event",
+        "events": {
+          "custom.event": {
+            "label": "Custom",
+            "description": "Event"
+          }
+        }
+      }
+    },
+    {
+      "id": "unknown-step-behavior",
+      "valid": false,
+      "ux": {
+        "schema_version": 1,
+        "summary": "Unsupported behavior",
+        "steps": {
+          "connect": {
+            "description": "Connect",
+            "callback": "run.sh"
+          }
+        }
+      }
+    }
+  ],
+  "semantic_cases": [
+    {
+      "id": "legacy-no-ux-no-readme",
+      "expect": "accept legacy with fallback guide"
+    },
+    {
+      "id": "ux-without-readme",
+      "expect": "reject new UX profile at review"
+    },
+    {
+      "id": "unknown-field-reference",
+      "expect": "reject with /ux/fields/<key>"
+    },
+    {
+      "id": "group-scope-mismatch",
+      "expect": "reject with field group reference path"
+    },
+    {
+      "id": "duplicate-group-id",
+      "expect": "reject duplicate group ID"
+    },
+    {
+      "id": "duplicate-action-reference",
+      "expect": "reject repeated operation name and version"
+    },
+    {
+      "id": "secret-placeholder",
+      "expect": "reject secret field placeholder"
+    },
+    {
+      "id": "wrong-action-input",
+      "expect": "reject example incompatible with declared input schema"
+    },
+    {
+      "id": "oversized-action-input",
+      "expect": "reject example above declared input_bytes"
+    },
+    {
+      "id": "undeclared-action-version",
+      "expect": "reject action annotation"
+    },
+    {
+      "id": "undeclared-event",
+      "expect": "reject event annotation"
+    },
+    {
+      "id": "unrequested-oauth-scope",
+      "expect": "reject scope purpose annotation"
+    },
+    {
+      "id": "readme-invalid-utf8",
+      "expect": "reject UX package review"
+    },
+    {
+      "id": "readme-over-32-kib",
+      "expect": "reject UX package review"
+    },
+    {
+      "id": "pinned-readme-changed",
+      "expect": "show guide unavailable with integrity reason"
+    },
+    {
+      "id": "boolean-placeholder",
+      "expect": "reject presentation placeholder for boolean field"
+    },
+    {
+      "id": "control-character-in-label",
+      "expect": "reject C0/C1 control or newline in label/summary"
+    },
+    {
+      "id": "description-line-feed",
+      "expect": "accept LF in otherwise valid description"
+    },
+    {
+      "id": "whitespace-only-readme",
+      "expect": "reject UX package review"
+    },
+    {
+      "id": "manifest-changed-after-install",
+      "expect": "omit UX metadata; show source integrity changed; do not mutate registered definition"
+    },
+    {
+      "id": "legacy-provenance-not-anchored",
+      "expect": "guide labeled legacy; no verified source claim"
+    },
+    {
+      "id": "lost-install-receipt-after-eviction",
+      "expect": "refresh authoritative source anchor and current state; do not launch again"
+    },
+    {
+      "id": "lost-install-receipt-after-restart",
+      "expect": "matching approved source is installed; worker current state observed, historical activation unknown"
+    },
+    {
+      "id": "mixed-app-with-missing-required-field",
+      "expect": "mixed account summary includes incomplete configuration; no secret values or references"
+    },
+    {
+      "id": "setup-ledger-unavailable",
+      "expect": "configuration unknown while inventory remains visible"
+    },
+    {
+      "id": "first-error-safe-path",
+      "expect": "stable review code and JSON pointer without raw offending value"
+    }
+  ]
+}

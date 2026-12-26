@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Botworks
+Comment=A local-first agent workspace
+Exec=karta
+Icon=karta
+Terminal=false
+Categories=Office;

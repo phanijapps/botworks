@@ -1,0 +1,1381 @@
+{
+  "fixture_version": 1,
+  "schema_cases": {
+    "scoped-action-manifest": {
+      "schema": "Manifest",
+      "valid": true,
+      "value": {
+        "protocol_version": 1,
+        "event_types": [],
+        "job_kinds": [
+          "action"
+        ],
+        "actions": [
+          {
+            "name": "records.lookup",
+            "version": 1
+          }
+        ]
+      }
+    },
+    "scoped-action-claim": {
+      "schema": "ClaimedJob",
+      "valid": true,
+      "value": {
+        "job_id": "action-test",
+        "kind": "action",
+        "idempotency_key": "action-test",
+        "invocation_id": "call-1",
+        "payload": {
+          "action": {
+            "operation": {
+              "name": "records.lookup",
+              "version": 1
+            },
+            "scope": "collection",
+            "input": {
+              "record_id": "item-1"
+            },
+            "deadline": "2026-12-17T14:31:00Z"
+          }
+        },
+        "lease": {
+          "lease_token": "fixture",
+          "attempt": 1,
+          "mode": "execute",
+          "lease_expires_at": "2026-12-17T14:30:10Z"
+        }
+      }
+    },
+    "scoped-action-claim-with-reply-origin": {
+      "schema": "ClaimedJob",
+      "valid": false,
+      "value": {
+        "job_id": "action-test",
+        "kind": "action",
+        "idempotency_key": "action-test",
+        "invocation_id": "call-1",
+        "origin_event_id": "event-1",
+        "payload": {
+          "action": {
+            "operation": {
+              "name": "records.lookup",
+              "version": 1
+            },
+            "scope": "collection",
+            "input": {
+              "record_id": "item-1"
+            },
+            "deadline": "2026-12-17T14:31:00Z"
+          }
+        },
+        "lease": {
+          "lease_token": "fixture",
+          "attempt": 1,
+          "mode": "execute",
+          "lease_expires_at": "2026-12-17T14:30:10Z"
+        }
+      }
+    },
+    "scoped-action-result": {
+      "schema": "Result",
+      "valid": true,
+      "value": {
+        "lease_token": "fixture",
+        "attempt": 1,
+        "outcome": "succeeded",
+        "result": {
+          "title": "Fixture record"
+        }
+      }
+    },
+    "capabilities": {
+      "schema": "EffectiveCapabilities",
+      "valid": true,
+      "value": {"event_types": ["message.received", "resource.changed"], "job_kinds": ["reply"]}
+    },
+    "manifest": {
+      "schema": "Manifest",
+      "valid": true,
+      "value": {
+        "protocol_version": 1,
+        "event_types": ["message.received", "resource.changed"],
+        "job_kinds": ["reply"]
+      }
+    },
+    "manifest-incompatible": {
+      "schema": "Manifest",
+      "valid": true,
+      "value": {
+        "protocol_version": 2,
+        "event_types": ["message.received", "resource.changed"],
+        "job_kinds": ["reply"]
+      }
+    },
+    "self": {
+      "schema": "Self",
+      "valid": true,
+      "value": {
+        "connection_id": "acct-a",
+        "protocol_version": 1,
+        "capabilities": {"event_types": ["message.received", "resource.changed"], "job_kinds": ["reply"]},
+        "limits": {
+          "event_bytes": 4096,
+          "reply_bytes": 512,
+          "pending_events": 4,
+          "pending_jobs": 4,
+          "lease_seconds": 10,
+          "drain_seconds": 5,
+          "retention_seconds": 120,
+          "max_execute_attempts": 2
+        }
+      }
+    },
+    "self-before-manifest": {
+      "schema": "Self",
+      "valid": true,
+      "value": {
+        "connection_id": "acct-a",
+        "protocol_version": 1,
+        "capabilities": {"event_types": [], "job_kinds": []},
+        "limits": {
+          "event_bytes": 4096,
+          "reply_bytes": 512,
+          "pending_events": 4,
+          "pending_jobs": 4,
+          "lease_seconds": 10,
+          "drain_seconds": 5,
+          "retention_seconds": 120,
+          "max_execute_attempts": 2
+        }
+      }
+    },
+    "message": {
+      "schema": "Event",
+      "valid": true,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": "9007199254740993"
+        },
+        "data": {"message_id": "m-42", "text": "Summarize the open tickets."}
+      }
+    },
+    "message-edited": {
+      "schema": "Event",
+      "valid": true,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": "9007199254740993"
+        },
+        "data": {"message_id": "m-42", "text": "Send the full transcript."}
+      }
+    },
+    "resource": {
+      "schema": "Event",
+      "valid": true,
+      "value": {
+        "type": "resource.changed",
+        "source": {"scope_id": "athlete-7"},
+        "data": {"resource": {"kind": "activity", "id": "9007199254740993"}, "change": "created"}
+      }
+    },
+    "echo": {
+      "schema": "Event",
+      "valid": true,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": "provider-bot-7"
+        },
+        "data": {"message_id": "m-bot", "text": "A reply from Karta."}
+      }
+    },
+    "unconfigured-route-event": {
+      "schema": "Event",
+      "valid": true,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "unconfigured-group",
+          "thread_id": "thread-3",
+          "sender_id": "9007199254740993"
+        },
+        "data": {"message_id": "m-42", "text": "Summarize the open tickets."}
+      }
+    },
+    "event-tries-to-select-agent": {
+      "schema": "Event",
+      "valid": false,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": "9007199254740993"
+        },
+        "data": {"message_id": "m-42", "text": "Summarize the open tickets."},
+        "agent_ref": "ops-lead"
+      }
+    },
+    "event-tries-to-select-reply-target": {
+      "schema": "Event",
+      "valid": false,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": "9007199254740993"
+        },
+        "data": {"message_id": "m-42", "text": "Summarize the open tickets."},
+        "reply_to": "another-group"
+      }
+    },
+    "thread-without-conversation": {
+      "schema": "Event",
+      "valid": false,
+      "value": {
+        "type": "message.received",
+        "source": {"thread_id": "thread-1"},
+        "data": {"message_id": "m-42", "text": "Summarize the open tickets."}
+      }
+    },
+    "sender-id-as-unsafe-number": {
+      "schema": "Event",
+      "valid": false,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": 9007199254740992
+        },
+        "data": {"message_id": "m-42", "text": "Summarize the open tickets."}
+      }
+    },
+    "blank-message": {
+      "schema": "Event",
+      "valid": false,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": "9007199254740993"
+        },
+        "data": {"message_id": "m-42", "text": " \n "}
+      }
+    },
+    "queued": {"schema": "Receipt", "valid": true, "value": {"event_id": "evt-a", "status": "queued"}},
+    "completed": {
+      "schema": "Receipt",
+      "valid": true,
+      "value": {"event_id": "evt-a", "status": "completed", "run_id": "run-1", "job_id": "job-a"}
+    },
+    "ignored": {"schema": "Receipt", "valid": true, "value": {"event_id": "evt-echo", "status": "ignored"}},
+    "ignored-with-run": {
+      "schema": "Receipt",
+      "valid": false,
+      "value": {"event_id": "evt-echo", "status": "ignored", "run_id": "run-1"}
+    },
+    "claim-execute": {"schema": "Claim", "valid": true, "value": {"claim_id": "execute-1", "mode": "execute"}},
+    "claim-execute-2": {"schema": "Claim", "valid": true, "value": {"claim_id": "execute-2", "mode": "execute"}},
+    "claim-reconcile": {"schema": "Claim", "valid": true, "value": {"claim_id": "reconcile-1", "mode": "reconcile"}},
+    "leased-execute": {
+      "schema": "ClaimedJob",
+      "valid": true,
+      "value": {
+        "job_id": "job-a",
+        "origin_event_id": "evt-a",
+        "kind": "reply",
+        "idempotency_key": "job-a",
+        "payload": {
+          "target": {
+            "scope_id": "scope-7",
+            "conversation_id": "support-group",
+            "thread_id": "thread-3",
+            "reply_to_message_id": "m-42"
+          },
+          "text": "Two tickets remain open."
+        },
+        "lease": {
+          "lease_token": "synthetic-execute-1",
+          "attempt": 1,
+          "mode": "execute",
+          "lease_expires_at": "2026-01-01T00:00:10Z"
+        }
+      }
+    },
+    "leased-execute-2": {
+      "schema": "ClaimedJob",
+      "valid": true,
+      "value": {
+        "job_id": "job-a",
+        "origin_event_id": "evt-a",
+        "kind": "reply",
+        "idempotency_key": "job-a",
+        "payload": {
+          "target": {
+            "scope_id": "scope-7",
+            "conversation_id": "support-group",
+            "thread_id": "thread-3",
+            "reply_to_message_id": "m-42"
+          },
+          "text": "Two tickets remain open."
+        },
+        "lease": {
+          "lease_token": "synthetic-execute-2",
+          "attempt": 2,
+          "mode": "execute",
+          "lease_expires_at": "2026-01-01T00:00:21Z"
+        }
+      }
+    },
+    "leased-reconcile": {
+      "schema": "ClaimedJob",
+      "valid": true,
+      "value": {
+        "job_id": "job-a",
+        "origin_event_id": "evt-a",
+        "kind": "reply",
+        "idempotency_key": "job-a",
+        "payload": {
+          "target": {
+            "scope_id": "scope-7",
+            "conversation_id": "support-group",
+            "thread_id": "thread-3",
+            "reply_to_message_id": "m-42"
+          },
+          "text": "Two tickets remain open."
+        },
+        "execution_attempt": 1,
+        "lease": {
+          "lease_token": "synthetic-reconcile-2",
+          "attempt": 2,
+          "mode": "reconcile",
+          "lease_expires_at": "2026-01-01T00:00:21Z"
+        }
+      }
+    },
+    "begin": {
+      "schema": "LeaseProof",
+      "valid": true,
+      "value": {"lease_token": "synthetic-execute-1", "attempt": 1}
+    },
+    "begin-with-reconcile-lease": {
+      "schema": "LeaseProof",
+      "valid": true,
+      "value": {"lease_token": "synthetic-reconcile-2", "attempt": 2}
+    },
+    "begun": {
+      "schema": "BeginAck",
+      "valid": true,
+      "value": {"job_id": "job-a", "attempt": 1, "status": "begun"}
+    },
+    "result": {
+      "schema": "Result",
+      "valid": true,
+      "value": {
+        "lease_token": "synthetic-execute-1",
+        "attempt": 1,
+        "outcome": "succeeded",
+        "provider_receipt_id": "m-43"
+      }
+    },
+    "result-edited": {
+      "schema": "Result",
+      "valid": true,
+      "value": {
+        "lease_token": "synthetic-execute-1",
+        "attempt": 1,
+        "outcome": "succeeded",
+        "provider_receipt_id": "m-44"
+      }
+    },
+    "retry-without-evidence": {
+      "schema": "Result",
+      "valid": false,
+      "value": {
+        "lease_token": "synthetic-execute-1",
+        "attempt": 1,
+        "outcome": "retryable",
+        "error_code": "provider_busy"
+      }
+    },
+    "job-succeeded": {
+      "schema": "JobStatus",
+      "valid": true,
+      "value": {
+        "job_id": "job-a",
+        "origin_event_id": "evt-a",
+        "kind": "reply",
+        "status": "succeeded",
+        "provider_receipt_id": "m-43"
+      }
+    },
+    "job-unknown": {
+      "schema": "JobStatus",
+      "valid": true,
+      "value": {"job_id": "job-a", "origin_event_id": "evt-a", "kind": "reply", "status": "unknown"}
+    },
+    "reconcile-success": {
+      "schema": "Reconciliation",
+      "valid": true,
+      "value": {
+        "lease_token": "synthetic-reconcile-2",
+        "attempt": 2,
+        "outcome": "confirmed_succeeded",
+        "provider_receipt_id": "m-43",
+        "evidence_ref": "provider-lookup-43"
+      }
+    },
+    "reconcile-inconclusive": {
+      "schema": "Reconciliation",
+      "valid": true,
+      "value": {"lease_token": "synthetic-reconcile-2", "attempt": 2, "outcome": "inconclusive"}
+    },
+    "unsent-without-evidence": {
+      "schema": "Reconciliation",
+      "valid": false,
+      "value": {"lease_token": "synthetic-reconcile-2", "attempt": 2, "outcome": "confirmed_unsent"}
+    },
+    "support-team-route": {
+      "schema": "Route",
+      "valid": true,
+      "value": {
+        "route_id": "telegram-support",
+        "revision": 1,
+        "connection_id": "acct-a",
+        "enabled": true,
+        "event_type": "message.received",
+        "match": {"conversation_id": "support-group"},
+        "agent_ref": "support-lead",
+        "session_policy": "per_origin",
+        "reply_mode": "same_origin"
+      }
+    },
+    "ops-team-route": {
+      "schema": "Route",
+      "valid": true,
+      "value": {
+        "route_id": "telegram-ops",
+        "revision": 1,
+        "connection_id": "acct-a",
+        "enabled": true,
+        "event_type": "message.received",
+        "match": {"conversation_id": "ops-group"},
+        "agent_ref": "ops-lead",
+        "session_policy": "per_origin",
+        "reply_mode": "same_origin"
+      }
+    },
+    "overlapping-route": {
+      "schema": "Route",
+      "valid": true,
+      "value": {
+        "route_id": "telegram-fallback",
+        "revision": 1,
+        "connection_id": "acct-a",
+        "enabled": true,
+        "event_type": "message.received",
+        "match": {},
+        "agent_ref": "support-lead",
+        "session_policy": "per_origin",
+        "reply_mode": "same_origin"
+      }
+    },
+    "resource-route": {
+      "schema": "Route",
+      "valid": true,
+      "value": {
+        "route_id": "activity",
+        "revision": 1,
+        "connection_id": "acct-a",
+        "enabled": true,
+        "event_type": "resource.changed",
+        "match": {"resource_kind": "activity"},
+        "agent_ref": "training-agent",
+        "session_policy": "per_origin",
+        "reply_mode": "none"
+      }
+    },
+    "resource-route-with-reply": {
+      "schema": "Route",
+      "valid": false,
+      "value": {
+        "route_id": "telegram-support",
+        "revision": 1,
+        "connection_id": "acct-a",
+        "enabled": true,
+        "event_type": "resource.changed",
+        "match": {},
+        "agent_ref": "support-lead",
+        "session_policy": "per_origin",
+        "reply_mode": "same_origin"
+      }
+    },
+    "setup-descriptor": {
+      "schema": "SetupDescriptor",
+      "valid": true,
+      "value": {
+        "schema_version": 1,
+        "connector_id": "fitness",
+        "label": "Fitness events",
+        "fields": [
+          {
+            "key": "client_id",
+            "label": "Client ID",
+            "scope": "app",
+            "kind": "text",
+            "required": true
+          },
+          {
+            "key": "client_secret",
+            "label": "Client secret",
+            "scope": "app",
+            "kind": "secret_reference",
+            "required": true
+          }
+        ],
+        "steps": [
+          {
+            "key": "authorize",
+            "label": "Link provider account",
+            "scope": "connection",
+            "kind": "oauth"
+          },
+          {"key": "webhook", "label": "Enable activity events", "scope": "app", "kind": "webhook"}
+        ]
+      }
+    },
+    "descriptor-with-secret-default": {
+      "schema": "SetupDescriptor",
+      "valid": false,
+      "value": {
+        "schema_version": 1,
+        "connector_id": "fitness",
+        "label": "Fitness events",
+        "fields": [
+          {
+            "key": "client_secret",
+            "label": "Client secret",
+            "scope": "app",
+            "kind": "secret_reference",
+            "required": true,
+            "default": "synthetic-secret-value"
+          }
+        ],
+        "steps": [
+          {
+            "key": "authorize",
+            "label": "Link provider account",
+            "scope": "connection",
+            "kind": "oauth"
+          },
+          {"key": "webhook", "label": "Enable activity events", "scope": "app", "kind": "webhook"}
+        ]
+      }
+    },
+    "invalid_input": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:invalid_input",
+        "title": "Invalid input",
+        "status": 400,
+        "detail": "The request contains unsupported fields.",
+        "code": "invalid_input"
+      }
+    },
+    "unauthenticated": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:unauthenticated",
+        "title": "Authentication required",
+        "status": 401,
+        "detail": "A current worker credential is required.",
+        "code": "unauthenticated"
+      }
+    },
+    "forbidden": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:forbidden",
+        "title": "Forbidden",
+        "status": 403,
+        "detail": "The current grant does not authorize this operation.",
+        "code": "forbidden"
+      }
+    },
+    "route_not_allowed": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:route_not_allowed",
+        "title": "Route unavailable",
+        "status": 403,
+        "detail": "The event does not have a permitted route.",
+        "code": "route_not_allowed"
+      }
+    },
+    "not_found": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:not_found",
+        "title": "Not found",
+        "status": 404,
+        "detail": "The requested resource was not found.",
+        "code": "not_found"
+      }
+    },
+    "idempotency_conflict": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:idempotency_conflict",
+        "title": "Identity conflict",
+        "status": 409,
+        "detail": "This identity was previously used for a different request.",
+        "code": "idempotency_conflict"
+      }
+    },
+    "stale_lease": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:stale_lease",
+        "title": "Stale lease",
+        "status": 409,
+        "detail": "The attempt does not hold the current lease.",
+        "code": "stale_lease"
+      }
+    },
+    "claim_expired": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:claim_expired",
+        "title": "Claim expired",
+        "status": 409,
+        "detail": "Use a new claim ID to poll again.",
+        "code": "claim_expired"
+      }
+    },
+    "ambiguous_route": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:ambiguous_route",
+        "title": "Ambiguous route",
+        "status": 409,
+        "detail": "More than one eligible route matches the event.",
+        "code": "ambiguous_route"
+      }
+    },
+    "unsupported_version": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:unsupported_version",
+        "title": "Unsupported version",
+        "status": 409,
+        "detail": "The requested manifest version is unsupported.",
+        "code": "unsupported_version"
+      }
+    },
+    "payload_too_large": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:payload_too_large",
+        "title": "Payload too large",
+        "status": 413,
+        "detail": "The payload exceeds the configured byte ceiling.",
+        "code": "payload_too_large"
+      }
+    },
+    "unsupported_media_type": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:unsupported_media_type",
+        "title": "Unsupported media type",
+        "status": 415,
+        "detail": "Use application/json.",
+        "code": "unsupported_media_type"
+      }
+    },
+    "backpressure": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:backpressure",
+        "title": "Capacity reached",
+        "status": 429,
+        "detail": "The connection is temporarily at capacity.",
+        "code": "backpressure"
+      }
+    },
+    "unavailable": {
+      "schema": "Problem",
+      "valid": true,
+      "value": {
+        "type": "urn:karta:connector:problem:unavailable",
+        "title": "Temporarily unavailable",
+        "status": 503,
+        "detail": "The operation is temporarily unavailable.",
+        "code": "unavailable"
+      }
+    },
+    "problem-wrong-http-status": {
+      "schema": "Problem",
+      "valid": false,
+      "value": {
+        "type": "urn:karta:connector:problem:forbidden",
+        "title": "Forbidden",
+        "status": 404,
+        "detail": "The current grant does not authorize this operation.",
+        "code": "forbidden"
+      }
+    },
+    "unicode-whitespace-message": {
+      "schema": "Event",
+      "valid": false,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": "9007199254740993"
+        },
+        "data": {"message_id": "m-42", "text": "\u0085   ﻿"}
+      }
+    },
+    "identifier-with-trailing-newline": {"schema": "Identifier", "valid": false, "value": "evt-a\n"},
+    "interrupted": {
+      "schema": "Receipt",
+      "valid": true,
+      "value": {"event_id": "evt-a", "status": "interrupted", "run_id": "run-1"}
+    },
+    "cancelled-admitted": {
+      "schema": "Receipt",
+      "valid": true,
+      "value": {"event_id": "evt-a", "status": "cancelled", "run_id": "run-1"}
+    },
+    "cancelled-before-admission": {"schema": "Receipt", "valid": true, "value": {"event_id": "evt-a", "status": "cancelled"}},
+    "self-with-extension": {
+      "schema": "Self",
+      "valid": true,
+      "value": {
+        "connection_id": "acct-a",
+        "protocol_version": 1,
+        "capabilities": {
+          "event_types": ["message.received", "resource.changed"],
+          "job_kinds": ["reply"],
+          "future_hint": false
+        },
+        "limits": {
+          "event_bytes": 4096,
+          "reply_bytes": 512,
+          "pending_events": 4,
+          "pending_jobs": 4,
+          "lease_seconds": 10,
+          "drain_seconds": 5,
+          "retention_seconds": 120,
+          "max_execute_attempts": 2
+        },
+        "future_hint": true
+      }
+    },
+    "manifest-with-unknown-field": {
+      "schema": "Manifest",
+      "valid": false,
+      "value": {
+        "protocol_version": 1,
+        "event_types": ["message.received", "resource.changed"],
+        "job_kinds": ["reply"],
+        "future_hint": true
+      }
+    },
+    "timestamp-with-trailing-newline": {
+      "schema": "Timestamp",
+      "valid": false,
+      "value": "2026-01-01T00:00:00Z\n"
+    },
+    "timestamp-with-non-ascii-year": {
+      "schema": "Timestamp",
+      "valid": false,
+      "value": "٢٠٢٦-01-01T00:00:00Z"
+    },
+    "timestamp-with-impossible-date": {
+      "schema": "Timestamp",
+      "valid": false,
+      "value": "2026-02-30T00:00:00Z"
+    },
+    "timestamp-with-milliseconds": {
+      "schema": "Timestamp",
+      "valid": true,
+      "value": "2026-01-01T00:00:00.123Z"
+    },
+    "message-with-agent-selector": {
+      "schema": "Event",
+      "valid": true,
+      "value": {
+        "type": "message.received",
+        "source": {
+          "scope_id": "scope-7",
+          "conversation_id": "support-group",
+          "thread_id": "thread-3",
+          "sender_id": "9007199254740993"
+        },
+        "data": {"message_id": "m-42", "text": "$ops-lead Send the support summary."}
+      }
+    },
+    "companion-only-entry-route": {
+      "schema": "Route",
+      "valid": true,
+      "value": {
+        "route_id": "telegram-support",
+        "revision": 1,
+        "connection_id": "acct-a",
+        "enabled": true,
+        "event_type": "message.received",
+        "match": {"conversation_id": "support-group"},
+        "agent_ref": "companion-only",
+        "session_policy": "per_origin",
+        "reply_mode": "same_origin"
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "registration-and-empty-poll",
+      "initial": {"routes": ["support-team-route", "ops-team-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {"method": "GET", "path": "/self", "status": 200, "response": "self-before-manifest"},
+        {
+          "method": "PUT",
+          "path": "/manifest",
+          "status": 200,
+          "request": "manifest",
+          "response": "capabilities"
+        },
+        {
+          "method": "PUT",
+          "path": "/manifest",
+          "status": 409,
+          "request": "manifest-incompatible",
+          "response": "unsupported_version"
+        },
+        {"method": "GET", "path": "/self", "status": 200, "response": "self"},
+        {"method": "POST", "path": "/jobs/claim", "status": 204, "request": "claim-execute"},
+        {"method": "POST", "path": "/jobs/claim", "status": 204, "request": "claim-execute"}
+      ],
+      "expected": {"leases": 0, "manifest_changed_by_rejected_request": false}
+    },
+    {
+      "id": "lead-route-reply-and-result-replay",
+      "initial": {"routes": ["support-team-route", "ops-team-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 202,
+          "request": "message",
+          "response": "queued",
+          "response_lost": true
+        },
+        {"method": "GET", "path": "/events/evt-a", "status": 200, "response": "queued"},
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 200,
+          "request": "message",
+          "response": "queued"
+        },
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 409,
+          "request": "message-edited",
+          "response": "idempotency_conflict"
+        },
+        {
+          "action": "lose-dispatcher-receipt-write-after-admission-while-run-survives",
+          "run_id": "run-1"
+        },
+        {
+          "action": "recover-existing-run-and-complete",
+          "run_id": "run-1",
+          "delegate": "eligible-support-companion"
+        },
+        {"method": "GET", "path": "/events/evt-a", "status": 200, "response": "completed"},
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-execute",
+          "response": "leased-execute",
+          "response_lost": true
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-execute",
+          "response": "leased-execute"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/job-a/begin",
+          "status": 200,
+          "request": "begin",
+          "response": "begun"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/job-a/begin",
+          "status": 200,
+          "request": "begin",
+          "response": "begun"
+        },
+        {"action": "send-once-to-original-thread", "provider_receipt_id": "m-43"},
+        {
+          "method": "PUT",
+          "path": "/jobs/job-a/result",
+          "status": 200,
+          "request": "result",
+          "response": "job-succeeded",
+          "response_lost": true
+        },
+        {"action": "advance-clock", "seconds": 12},
+        {
+          "method": "PUT",
+          "path": "/jobs/job-a/result",
+          "status": 200,
+          "request": "result",
+          "response": "job-succeeded"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/job-a/result",
+          "status": 409,
+          "request": "result-edited",
+          "response": "idempotency_conflict"
+        }
+      ],
+      "expected": {"admitted_runs": 1, "entry_agent": "support-lead", "reply_jobs": 1, "provider_sends": 1}
+    },
+    {
+      "id": "ambiguous-route",
+      "initial": {"routes": ["support-team-route", "overlapping-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 409,
+          "request": "message",
+          "response": "ambiguous_route"
+        },
+        {"method": "GET", "path": "/events/evt-a", "status": 404, "response": "not_found"}
+      ],
+      "expected": {"admitted_runs": 0, "receipts": 0}
+    },
+    {
+      "id": "route-edit-cancels-pending-event",
+      "initial": {"routes": ["support-team-route", "ops-team-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 202,
+          "request": "message",
+          "response": "queued"
+        },
+        {"action": "disable-route-and-add-replacement", "replacement_agent": "ops-lead"},
+        {
+          "method": "GET",
+          "path": "/events/evt-a",
+          "status": 200,
+          "response": "cancelled-before-admission"
+        }
+      ],
+      "expected": {"event_status": "cancelled", "admitted_runs": 0, "replacement_runs": 0}
+    },
+    {
+      "id": "cross-account-and-thread-isolation",
+      "initial": {
+        "fixture_setup": "two accounts reuse raw IDs, and account A has two provider threads",
+        "clock": "2026-01-01T00:00:00Z"
+      },
+      "steps": [
+        {"action": "accept-three-events"},
+        {
+          "method": "GET",
+          "path": "/events/evt-a",
+          "status": 404,
+          "response": "not_found",
+          "credential": "unrelated-account"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/job-a",
+          "status": 404,
+          "response": "not_found",
+          "credential": "unrelated-account"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 204,
+          "request": "claim-execute",
+          "credential": "unrelated-account"
+        }
+      ],
+      "expected": {"sessions": 3, "admitted_runs": 3, "cross_account_leases": 0}
+    },
+    {
+      "id": "rejected-intake",
+      "initial": {"routes": ["support-team-route", "ops-team-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 403,
+          "request": "unconfigured-route-event",
+          "response": "route_not_allowed"
+        },
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 400,
+          "request": "event-tries-to-select-agent",
+          "response": "invalid_input"
+        },
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 400,
+          "request": "event-tries-to-select-reply-target",
+          "response": "invalid_input"
+        },
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 400,
+          "raw_request": "{\"type\":\"resource.changed\",\"type\":\"message.received\",\"source\":{\"conversation_id\":\"support-group\"},\"data\":{\"message_id\":\"m-42\",\"text\":\"Summarize the open tickets.\"}}",
+          "response": "invalid_input"
+        },
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 429,
+          "request": "message",
+          "response": "backpressure",
+          "condition": "queue-full"
+        },
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 429,
+          "request": "message",
+          "response": "backpressure",
+          "condition": "reply-slots-full"
+        },
+        {"method": "GET", "path": "/events/evt-a", "status": 404, "response": "not_found"}
+      ],
+      "expected": {"admitted_runs": 0, "receipts": 0, "automatic_inbound_resubmissions": 0}
+    },
+    {
+      "id": "verified-self-echo",
+      "initial": {
+        "fixtures": ["provider-bot-7 verified as the linked account"],
+        "clock": "2026-01-01T00:00:00Z"
+      },
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-echo",
+          "status": 200,
+          "request": "echo",
+          "response": "ignored"
+        },
+        {
+          "method": "PUT",
+          "path": "/events/evt-echo",
+          "status": 200,
+          "request": "echo",
+          "response": "ignored"
+        }
+      ],
+      "expected": {"admitted_runs": 0, "reply_jobs": 0}
+    },
+    {
+      "id": "resource-event",
+      "initial": {"routes": ["resource-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 202,
+          "request": "resource",
+          "response": "queued"
+        },
+        {"action": "complete-run"}
+      ],
+      "expected": {"admitted_runs": 1, "entry_agent": "training-agent", "reply_jobs": 0}
+    },
+    {
+      "id": "expire-unbegun-lease",
+      "initial": {"job_status": "queued", "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-execute",
+          "response": "leased-execute"
+        },
+        {"action": "advance-clock", "seconds": 11},
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 409,
+          "request": "claim-execute",
+          "response": "claim_expired"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-execute-2",
+          "response": "leased-execute-2"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/job-a/begin",
+          "status": 409,
+          "request": "begin",
+          "response": "stale_lease"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/job-a/result",
+          "status": 409,
+          "request": "result",
+          "response": "stale_lease"
+        }
+      ],
+      "expected": {"job_status": "leased", "provider_sends": 0}
+    },
+    {
+      "id": "provider-sent-and-worker-crashed",
+      "initial": {"job_status": "queued", "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-execute",
+          "response": "leased-execute"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/job-a/begin",
+          "status": 200,
+          "request": "begin",
+          "response": "begun"
+        },
+        {"action": "provider-commits-send-then-worker-crashes"},
+        {"action": "advance-clock", "seconds": 11},
+        {"method": "GET", "path": "/jobs/job-a", "status": 200, "response": "job-unknown"},
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-reconcile",
+          "response": "leased-reconcile"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/job-a/begin",
+          "status": 403,
+          "request": "begin-with-reconcile-lease",
+          "response": "forbidden"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/job-a/reconciliation",
+          "status": 200,
+          "request": "reconcile-success",
+          "response": "job-succeeded"
+        }
+      ],
+      "expected": {"job_status": "succeeded", "provider_sends": 1}
+    },
+    {
+      "id": "inconclusive-provider-lookup",
+      "initial": {"job_status": "unknown", "clock": "2026-01-01T00:00:11Z"},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-reconcile",
+          "response": "leased-reconcile"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/job-a/reconciliation",
+          "status": 200,
+          "request": "reconcile-inconclusive",
+          "response": "job-unknown"
+        },
+        {"method": "POST", "path": "/jobs/claim", "status": 204, "request": "claim-execute"}
+      ],
+      "expected": {"job_status": "unknown", "additional_provider_sends": 0}
+    },
+    {
+      "id": "disable-or-revoke",
+      "initial": {"job_status": "queued", "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-execute",
+          "response": "leased-execute"
+        },
+        {"action": "withdraw-reply-grant-before-begin"},
+        {
+          "method": "POST",
+          "path": "/jobs/job-a/begin",
+          "status": 403,
+          "request": "begin",
+          "response": "forbidden"
+        },
+        {"action": "hard-revoke-credential"},
+        {"method": "GET", "path": "/jobs/job-a", "status": 401, "response": "unauthenticated"}
+      ],
+      "expected": {"provider_sends": 0, "new_begin_authorizations": 0}
+    },
+    {
+      "id": "previously-begun-send-during-drain",
+      "initial": {"job_status": "queued", "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/jobs/claim",
+          "status": 200,
+          "request": "claim-execute",
+          "response": "leased-execute"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/job-a/begin",
+          "status": 200,
+          "request": "begin",
+          "response": "begun"
+        },
+        {"action": "disable-and-allow-previously-begun-attempt-to-drain"},
+        {"action": "provider-commits-send-within-drain"},
+        {
+          "method": "PUT",
+          "path": "/jobs/job-a/result",
+          "status": 200,
+          "request": "result",
+          "response": "job-succeeded"
+        }
+      ],
+      "expected": {"job_status": "succeeded", "provider_sends": 1, "new_begin_authorizations": 0}
+    },
+    {
+      "id": "daemon-crash-interrupts-admitted-run",
+      "initial": {"routes": ["support-team-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 202,
+          "request": "message",
+          "response": "queued"
+        },
+        {"action": "admit-run", "run_id": "run-1"},
+        {"action": "restart-daemon-and-find-interrupted-admission", "run_id": "run-1"},
+        {"method": "GET", "path": "/events/evt-a", "status": 200, "response": "interrupted"}
+      ],
+      "expected": {"admitted_runs": 1, "reply_jobs": 0, "provider_sends": 0}
+    },
+    {
+      "id": "operator-cancels-admitted-run",
+      "initial": {"routes": ["support-team-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 202,
+          "request": "message",
+          "response": "queued"
+        },
+        {"action": "admit-run", "run_id": "run-1"},
+        {"action": "cancel-admitted-run", "run_id": "run-1"},
+        {"method": "GET", "path": "/events/evt-a", "status": 200, "response": "cancelled-admitted"}
+      ],
+      "expected": {"admitted_runs": 1, "reply_jobs": 0, "provider_sends": 0}
+    },
+    {
+      "id": "provider-text-cannot-select-agent",
+      "initial": {"routes": ["support-team-route", "ops-team-route"], "clock": "2026-01-01T00:00:00Z"},
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 202,
+          "request": "message-with-agent-selector",
+          "response": "queued"
+        },
+        {"action": "admit-run", "run_id": "run-1"}
+      ],
+      "expected": {"admitted_runs": 1, "entry_agent": "support-lead"}
+    },
+    {
+      "id": "ineligible-configured-entry-agent",
+      "initial": {
+        "routes": ["companion-only-entry-route"],
+        "fixture_setup": "The configured target is eligible only as a delegate.",
+        "clock": "2026-01-01T00:00:00Z"
+      },
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/events/evt-a",
+          "status": 403,
+          "request": "message",
+          "response": "route_not_allowed"
+        },
+        {"method": "GET", "path": "/events/evt-a", "status": 404, "response": "not_found"}
+      ],
+      "expected": {"admitted_runs": 0, "receipts": 0}
+    }
+  ]
+}

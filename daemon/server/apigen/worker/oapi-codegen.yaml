@@ -1,0 +1,7 @@
+package: worker
+output: server/apigen/worker/gen.go
+generate:
+  models: true
+  chi-server: true
+output-options:
+  include-tags: [connector-worker]

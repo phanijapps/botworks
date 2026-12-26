@@ -1,0 +1,269 @@
+{
+  "$comment": "The client conformance manifest (cli-foundation D-L4). Every cross-client behavior has an id, the endpoints it exercises, and the clients that exercise it. The Go suite (daemon/apiconformance) must have a scenario per id; every id that lists 'web' must be tagged '@scenario:<id>' in a Playwright test title (agent-jk/ui/tests/unit/conformance-coverage.test.ts). A 'gap' is something the web client derives today that a second client would have to copy, with the proposed contract fix — recorded, never copied. JSON, not YAML: both sides parse it with their standard library.",
+  "scenarios": [
+    {
+      "id": "health",
+      "title": "GET /healthz answers the daemon's service, status and version",
+      "endpoints": [
+        "GET /healthz"
+      ],
+      "clients": [
+        "cli"
+      ]
+    },
+    {
+      "id": "health.memory-embeddings",
+      "title": "GET /healthz reports the memory embeddings producer — in a fresh home: off, cold_cache, the configured model (memory-recall-embeddings D-E1)",
+      "endpoints": [
+        "GET /healthz"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "wards.list",
+      "title": "GET /api/wards lists the vault's wards",
+      "endpoints": [
+        "GET /api/wards"
+      ],
+      "clients": [
+        "cli"
+      ]
+    },
+    {
+      "id": "sessions.list",
+      "title": "GET /api/sessions lists sessions (id, type, ward, status, title, updated_at) and the truncated flag",
+      "endpoints": [
+        "GET /api/sessions"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "sessions.cursor",
+      "title": "The sessions cursor is next_cursor passed through (pages to the end); non-numeric, negative or 32-bit-overflow cursors are 400 invalid_request",
+      "endpoints": [
+        "GET /api/sessions"
+      ],
+      "clients": [
+        "cli"
+      ]
+    },
+    {
+      "id": "sessions.create",
+      "title": "POST /api/sessions creates a shell session and answers 201 with it",
+      "endpoints": [
+        "POST /api/sessions"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "sessions.get",
+      "title": "GET /api/sessions/{id} answers the session or a typed 404 Error",
+      "endpoints": [
+        "GET /api/sessions/{sessionId}"
+      ],
+      "clients": [
+        "cli"
+      ]
+    },
+    {
+      "id": "wards.leave-and-delete",
+      "title": "POST /api/sessions/{sessionId}/leave-ward and DELETE /api/wards/{name} — a session that entered a ward leaves it; the ward is deleted",
+      "endpoints": [
+        "POST /api/sessions/{sessionId}/leave-ward",
+        "DELETE /api/wards/{name}",
+        "GET /api/sessions/{sessionId}"
+      ],
+      "clients": []
+    },
+    {
+      "id": "session.warden-marker",
+      "title": "Session representations carry is_warden — true for a ward's warden (list, detail, state), false for every other session",
+      "endpoints": [
+        "GET /api/sessions",
+        "GET /api/sessions/{sessionId}",
+        "GET /api/sessions/{sessionId}/state"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "sessions.state",
+      "title": "GET /api/sessions/{id}/state answers the session with its executions",
+      "endpoints": [
+        "GET /api/sessions/{sessionId}/state"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "transcript.paging",
+      "title": "GET /api/chat/messages pages forward with after_seq / next_cursor / truncated, and BACKWARD with before_seq (0 = the last page; next_cursor = the lowest returned seq; truncated = rows below); both cursors together are 400",
+      "endpoints": [
+        "GET /api/chat/messages"
+      ],
+      "clients": [
+        "cli"
+      ],
+      "web_note": "The web client's transcript mock never truncates; its remount test (sessions.spec.ts) covers cursor continuity only — a tag stays as a ledger of the partial coverage."
+    },
+    {
+      "id": "preferences.get-reserves",
+      "title": "GET /api/ui/preferences reserves an epoch (no seq) and never writes the document",
+      "endpoints": [
+        "GET /api/ui/preferences"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "preferences.put-409",
+      "title": "PUT /api/ui/preferences with a non-greater (epoch, seq) is 409 stale_write",
+      "endpoints": [
+        "PUT /api/ui/preferences"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "models.catalog-refresh",
+      "title": "POST /api/models/catalog/refresh answers 404 not_found when no catalog URL is configured (the fixture disables it: the suite never fetches); the bundled snapshot still answers through GET /api/models",
+      "endpoints": [
+        "POST /api/models/catalog/refresh"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "models.list",
+      "title": "GET /api/models answers the catalog (empty when no provider is configured)",
+      "endpoints": [
+        "GET /api/models"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "chat.send.provider-failure",
+      "title": "POST /api/chat/messages (sync send) without a provider answers 502 as ChatExchangeFailure — the exchange with error present; a generated client decodes code and reason typed",
+      "endpoints": [
+        "POST /api/chat/messages"
+      ],
+      "clients": [
+        "cli"
+      ]
+    },
+    {
+      "id": "chat.stream.provider-failure",
+      "title": "POST /api/chat/send (Accept: text/event-stream) without a provider answers 200 text/event-stream whose terminal chat_exchange frame carries the failure as error",
+      "endpoints": [
+        "POST /api/chat/send (Accept: text/event-stream)"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "events.opens",
+      "title": "GET /api/sessions/{id}/events opens a text/event-stream: the durable replay, then ONE replay_done control frame (count, last_event_id), then live frames; the stream stays open until cancelled",
+      "endpoints": [
+        "GET /api/sessions/{sessionId}/events"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "events.unknown-session",
+      "title": "GET /api/sessions/{id}/events for an unknown id answers 404 not_found before any stream header",
+      "endpoints": [
+        "GET /api/sessions/{sessionId}/events"
+      ],
+      "clients": [
+        "cli"
+      ]
+    },
+    {
+      "id": "knowledge.types",
+      "title": "The knowledge types surface: the registry lists with definitions, a proposal is accepted against its revision, a stale revision is the typed 409 stale_revision (knowledge-ontology D-O10)",
+      "endpoints": [
+        "GET /api/knowledge/types",
+        "GET /api/knowledge/types/{id}",
+        "PATCH /api/knowledge/types/{id}"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "memory.search",
+      "title": "The memory browse surface: the agent's hybrid recall over the seeded memory with lanes and distiller provenance, filters, the typed 400 on a bad kind or a malformed limit, the revision chain and the 404 of an unknown anchor (memory-browse)",
+      "endpoints": [
+        "GET /api/memory/records",
+        "GET /api/memory/records/{id}/history"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "knowledge.entities",
+      "title": "The knowledge browse surface: entity search by prefix and coarse root, the dossier with its records and neighbourhood, the 404 of an unknown entity (memory-browse)",
+      "endpoints": [
+        "GET /api/knowledge/entities",
+        "GET /api/knowledge/entities/{id}"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    },
+    {
+      "id": "knowledge.relationship",
+      "title": "The relationship detail (distill-relations): a seeded edge carries its support summary and type status, its contribution lists the supporting records, an unknown edge is 404",
+      "endpoints": [
+        "GET /api/knowledge/relationships/{id}"
+      ],
+      "clients": [
+        "cli",
+        "web"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "id": "tokenizer.cache-location",
+      "derived": "PARTIALLY closed (daemon-parity-2): the embedding cache is under the home; the tokenizer library creates its cache dir at ITS package init from $HOME/.cache (GO_TOKENIZER overrides) — `zbot daemon start` and the conformance fixture pin it under the home, but a directly launched zbotd still creates an empty ~/.cache/tokenizer.",
+      "fix": "Vendor/patch sugarme/tokenizer's init (like third_party/go-ladybug) so the dir follows the daemon home."
+    },
+    {
+      "id": "chat.default-model",
+      "derived": "The web client hand-rolls GET /api/chat/default-model (agent-jk/ui/src/shared/api/client.ts:1213) — the endpoint is not in the contract, so a contract-only client (the TUI) cannot learn the picker's last-used model; the TUI uses the catalog's first model.",
+      "fix": "Add the endpoint to contracts/openapi.yaml (CONTRACT_CHANGE=1) and route the web client through the generated client."
+    }
+  ]
+}
